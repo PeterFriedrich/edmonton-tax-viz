@@ -988,6 +988,10 @@ preload still holds (12/12). What is left:
 One small tools/tests PR, Peter merges. Neither touches a published number.
 
 - [ ] Smaller, optional, same PR if cheap: `_overpass` treats a 200 with `remark: "runtime error…"` as success, so it never tries a mirror (pre-existing; `HIGHWAY_MIN_KM` 700 catches most truncation). `verify.js --serve`: no spawn `'error'` listener; the `python3` fallback is 3.6 on Oracle (no `--directory`); the page fetch has no timeout; `--page` without `--serve` is silently ignored.
+- [ ] Two comment overclaims, same PR (from `template`'s cold re-review of the dismissed J-trial findings, 2026-11-29; `/home/opc/research/cc-data-project-template/af_step0_result_2026-11-29.md`; both checked on master):
+  - `.github/workflows/vintage-digest.yml:14` says "An issue is filed EVERY month". A crash in `scripts/vintage_report.py` files none: the title output is written last and the workflow has no `if: failure()` step, so GitHub's failed-run email is the only signal. Fix the comment, or add the failure step (that one changes CI: propose first).
+  - `tools/profiling/verify.js:128-132` calls the md5 comparison "the point", then says port 0 already makes the collision impossible. Reword the comment; the check stays.
+- [ ] **Report session (`edmonton-tax-viz-report`):** each verified notebook hard-codes its own `*.figures.json` name (`02_methods.py:507`, `03_assumptions.py:319`, `04_roads_lens.py:336`). All three are right today, but no test checks the name against the notebook stem and `render_report_figures` doesn't either, so a copy slip would credit figures to the wrong notebook without any error. Derive it from `__file__`, or add a test. Same source as above.
 
 ### Merge-gate guard gaps (OPEN 2026-11-11, from `template`'s guards audit, template PR #82 `docs/FINDINGS_merge_gate_guards.md`)
 
