@@ -392,6 +392,37 @@ item says whether it is worth settling first.
   the notice has legal or other implications (wording, disclaimers).
   Reader-facing copy, so it gets a row in `docs/COPY_DECISIONS.md`. Web change: Peter merges.
 
+### Social sharing (OPEN 2026-11-30 S266, Peter's ask; not scoped yet)
+- [ ] **T-122. Make views shareable on social media: a link to a combo, an image of a
+  view, and a preview that pops up with the right thing.** Peter: "I want people to be
+  able to extract views and links to combos and stuff, with relevant things popping up."
+  **What exists:** Copy link (`#share`, since 2026-10-01) already copies a hash link to
+  the view and its options (`docs/CONTROLS_MATRIX.md` §8, guarded by
+  `verify-url-state.js`). **What's missing**, as three separable pieces:
+  - **(a) Link previews.** `web/index.html` has no `og:`/`twitter:` meta tags, so a
+    pasted link unfurls as bare text. ⚠️ Crawlers don't run JS and drop the `#hash`, so
+    one static tag set gives every link the same card. A card per view would need
+    static pages per view (e.g. `/v/<view>.html`, made by `build_site.py`, each with
+    its own `og:image` and redirecting to the hash link). That changes the build, so
+    propose it first.
+  - **(b) Extract a view as an image.** A "Save image" next to Copy link: deck canvas
+    plus title, legend and source line, so a screenshot posted alone still says what
+    it shows and where it came from. The canvas needs `preserveDrawingBuffer` or a
+    redraw-then-read, and the basemap tiles must allow CORS. Measure both first.
+  - **(c) "Relevant things popping up"**, Peter to confirm which is meant: the shared
+    link opening with a neighbourhood selected and its panel open, and/or the camera
+    framed on it. Both are **excluded from the URL by decision** (DECISIONS 2026-09-28
+    and §8's "possible level 3"), so this reopens that row: ask, don't assume.
+  - **(d) Places to share it.** Today the only route is Copy link. On phones,
+    `navigator.share` opens the system share sheet (every installed app, no list to
+    maintain). On desktop, share buttons are plain intent URLs (Bluesky, Reddit, X,
+    Facebook, LinkedIn, email), with no third-party scripts. Which platforms is Peter's
+    call. Each one unfurls through (a), so build (a) first or the buttons share bare text.
+  - The link format is frozen (§8 "a shared link is a contract"). New keys add to it,
+    never rename. T-54's audit of the hash is still owed and reads the same code.
+  - Reader-facing copy (card titles and descriptions, button label) gets a row in
+    `docs/COPY_DECISIONS.md`. Web change: Peter merges.
+
 ### A data graph for each lens (OPEN 2026-10-17 S233, Peter's ask; not scoped yet)
 - [ ] **T-26. One graph per lens whose nodes are its sources, pipeline steps and joins**
   (source dataset → `load_*` → clean/classify → spatial join or key join →
