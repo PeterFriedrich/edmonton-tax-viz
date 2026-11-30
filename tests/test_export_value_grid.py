@@ -989,7 +989,7 @@ def test_a_sliver_of_unknown_land_never_exports_as_fully_known(tmp_path):
 def test_a_missing_no_limit_flag_is_not_read_as_no_limit():
     df = _frame([
         _scale_row(A, 3000.0, 16.0, 2.3, False),
-        _scale_row(A2, 1000.0, 16.0, 2.3, None),  # flag lost in a merge
+        _scale_row(A2, 1000.0, 16.0, 2.3, float("nan")),  # flag lost in a merge
     ])
     df["far_no_limit"] = df["far_no_limit"].astype(object)
     g = build_value_grid(df).iloc[0]
