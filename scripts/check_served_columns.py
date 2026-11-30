@@ -52,10 +52,15 @@ stop drawing, on a clean publish (#803's review). Their baseline is
 ``grid_columns``; each listed column must be in every grid's ``columns`` and
 non-null on at least one cell, and every row must be as long as ``columns``
 (rows are positional, so a short one misreads every column after the gap). A
-baseline whose ``grid_columns`` is absent or empty while grids are checked is
-drift, not a skip. ``dev_grid.json`` is columnar too and is NOT covered yet
-(TODO.md). ``--write-baseline`` warns for every column it unpins, in either half,
-so a re-pin cannot retire a column without saying so.
+grid whose pin is absent or empty is drift, not a skip. ``dev_grid.json`` is
+columnar too and is NOT covered yet (TODO.md). ``--write-baseline`` warns for
+every column it unpins, in either half, so a re-pin cannot retire a column
+without saying so.
+
+``grid_columns`` maps each grid's FILE NAME to its own list (2026-11-30). It
+was one list, the intersection of both grids, until T-123 step 2 put four
+columns in the 100 m grid only, by decision: a shared list could not require
+them without failing the 50 m grid, so they shipped unguarded.
 
 Runs in CI (refresh.yml) AFTER regeneration, so it sees the file the site is
 about to serve. Re-pin with ``--write-baseline`` when a change is intentional.
@@ -192,7 +197,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--baseline", type=Path, default=DEFAULT_BASELINE)
     p.add_argument(
         "--grid", type=Path, nargs="*", default=DEFAULT_GRIDS,
-        help="columnar grids to check against grid_columns (pass none to skip)",
+        help="columnar grids, each checked against its own grid_columns pin (pass none to skip)",
     )
     p.add_argument(
         "--write-baseline",
@@ -238,18 +243,20 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.write_baseline:
         old = json.loads(args.baseline.read_text()) if args.baseline.exists() else {}
-        if grids:
-            # Only what EVERY grid carries can be required of every grid.
-            grid_columns = sorted(
-                set.intersection(*(set(g.get("columns", [])) for g in grids.values())))
-            if not grid_columns:
-                logger.error("The grids share no columns; refusing to pin an empty grid baseline.")
+        old_grids = old.get("grid_columns")
+        # Grids not passed keep their pin: re-pinning one must not wipe another.
+        grid_columns = dict(old_grids) if isinstance(old_grids, dict) else {}
+        for name, grid in grids.items():
+            if not grid.get("columns"):
+                logger.error("%s has no columns; refusing to pin an empty grid baseline.", name)
                 return EXIT_DRIFT
-        else:
-            # No grids given: keep the existing grid pin rather than wipe it.
-            grid_columns = old.get("grid_columns")
-        for key, new in (("columns", sorted(counts)), ("grid_columns", grid_columns or [])):
-            for column in sorted(set(old.get(key, [])) - set(new)):
+            grid_columns[name] = sorted(grid["columns"])
+        unpins = [("columns", old.get("columns", []), sorted(counts))]
+        if isinstance(old_grids, dict):
+            unpins += [(f"grid_columns[{n}]", old_grids[n], grid_columns.get(n, []))
+                       for n in old_grids]
+        for key, before, after in unpins:
+            for column in sorted(set(before) - set(after)):
                 logger.warning("  %-28s UNPINNED — removed from %s", column, key)
         payload = {
             "_note": (
@@ -271,13 +278,19 @@ def main(argv: list[str] | None = None) -> int:
     missing, partial, added = compare_to_baseline(counts, total, baseline)
     empty = empty_columns(features, baseline)
 
-    grid_baseline = pinned.get("grid_columns") or []
+    grid_pins = pinned.get("grid_columns")
+    if not isinstance(grid_pins, dict):
+        grid_pins = {}
     grid_bad: list[str] = []
-    if grids and not grid_baseline:
-        logger.error("Baseline %s has no grid_columns (absent or empty); re-pin it.",
-                     args.baseline)
-        grid_bad.append("<no grid_columns baseline>")
+    n_grid_cols = 0
     for name, grid in grids.items():
+        grid_baseline = grid_pins.get(name) or []
+        if not grid_baseline:
+            logger.error("Baseline %s pins no grid_columns for %s (absent or empty); "
+                         "re-pin it.", args.baseline, name)
+            grid_bad.append(f"{name}:<no grid_columns baseline>")
+            continue
+        n_grid_cols += len(grid_baseline)
         d = grid_drift(grid, grid_baseline)
         for column in d["added"]:
             logger.warning("  %s: %-28s NEW — not in grid_columns (re-pin)", name, column)
@@ -316,7 +329,7 @@ def main(argv: list[str] | None = None) -> int:
             "dropped rows, a loader that returned early). Re-pin only once the "
             "removal is understood AND intended.",
             len(missing), len(partial), len(empty), len(baseline), total,
-            len(grid_bad), len(grid_baseline), len(grids),
+            len(grid_bad), n_grid_cols, len(grids),
         )
         _write_github_output(
             result="drift", missing=",".join(missing), partial=",".join(partial),
@@ -328,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
         "Served-column guard OK: all %d baselined columns present on all %d features%s; "
         "%d grid columns in %d grid(s).",
         len(baseline), total, f" ({len(added)} new, unpinned)" if added else "",
-        len(grid_baseline), len(grids),
+        n_grid_cols, len(grids),
     )
     _write_github_output(result="ok")
     return EXIT_OK
