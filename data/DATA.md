@@ -2343,3 +2343,36 @@ the filed base for the right year and ~10% off for a neighbouring one.
 - **Column positions are checked, not trusted.** `_check_header` raises if
   Schedule MR's headers stop matching the expected substrings, rather than
   reading a shifted column blind.
+
+## 22. Zone permitted scale (permitted-scale lens, added 2026-11-30)
+
+`data/zone_permitted_scale.json`: the maximum height and maximum floor area ratio
+(FAR) that each zone code permits, from Zoning Bylaw 20001's online consolidation
+(`zoningbylaw.edmonton.ca`, each code's page = the `url` column of §5). Manual
+reviewed input (mill-rates pattern): NOT auto-fetched, NOT in the weekly refresh.
+Retrieved 2026-11-30 from this box. For T-123 (permitted scale near LRT).
+
+- **Covered:** the 10 standard Part 2 zones RS, RSF, RSM, RM, RL, MU, MUN, CN, CB,
+  CG = **97.3%** of the res + com + mix zoned area (25,629 of 26,346 ha), but
+  **86.6%** once Direct Control is counted in (of 29,594 ha). DC (3,248 ha) clusters
+  downtown and near stations, so the unknown share near LRT is larger still. Part 3
+  special areas, DC and non-developed codes are not entered, and **a missing code
+  means unknown scale, never a default.** `max_far: "no_limit"` (RS, RSF, RSM) means
+  the bylaw sets no FAR limit; it never means unknown.
+- **Three forms**, because the bylaw uses three: a fixed limit (RS 9.5 m, RSF 12 m,
+  MUN/CB/CG 16 m, CN 12 m); a table keyed by the map's height modifier (RSM h12/h14,
+  RM h16/h23/h28 with FAR 2.3/3.0/3.8, RL h50/h65 with FAR 4.5/5.5); and MU, where
+  the bylaw sets no number and the map's `h` and `f` modifiers ARE the limits
+  (`MU h16 f3.5 cf`). Measured once, 2026-11-30: every modifier on the map then was
+  in its table, and 4 polygons (RSM 2, RM 1, MU 1) carried none. Nothing re-checks
+  this yet: T-123 step 2 flags an unmatched modifier on every pipeline run.
+- ⚠️ **RS (9.5 m) is lower than RSF (12 m).** The mature-area small-scale zone
+  permits less height than the suburban flex one. The RS page marks 4.1.6 as
+  amended, so this can move: re-read the page when the bylaw changes.
+- **Base limits only.** FAR bonuses (+0.7 or +1.0 for inclusive design or
+  supportive housing) and the 30 m hotel height in CB/CG depend on what a project
+  builds, not on the zone, so they are noted, not applied (DECISIONS 2026-11-30).
+- Shape guard: `tests/test_zone_permitted_scale.py` (a code outside
+  `ZONE_CATEGORY`'s developed set, a limit in two forms, a non-positive limit, and an
+  `h23` row that does not say 23 m each fail it). It cannot check the values
+  against the bylaw: that is a page read.

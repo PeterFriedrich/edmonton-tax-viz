@@ -1,0 +1,99 @@
+{
+  "_purpose": "What each zone code PERMITS: maximum height and maximum floor area ratio (FAR) from Edmonton Zoning Bylaw 20001. Manual, reviewed input (mill-rates pattern, DATA.md §22): NOT auto-fetched, NOT in the weekly refresh. Feeds the planned permitted-scale lens (TODO T-123). `max_far: \"no_limit\"` means the bylaw sets no FAR limit for the zone; it never means unknown (an unknown code is absent from `codes`). Base limits only: the FAR bonuses for inclusive design or supportive housing (+0.7 or +1.0) are not applied, because a bonus depends on what a project builds, not on the zone.",
+  "source": {
+    "document": "City of Edmonton Zoning Bylaw 20001, online consolidation",
+    "site": "https://zoningbylaw.edmonton.ca/",
+    "retrieved": "2026-11-30",
+    "retrieved_from": "Oracle box (HTTP 200, certifi bundle)",
+    "method": "Each code's page (the `url` column of fixa-tstc) fetched and its Site and Building Regulations table read. Section numbers below are the page's own."
+  },
+  "coverage": {
+    "entered": "The 10 standard (Part 2) residential, mixed-use and commercial zones: 97.3% of the res + com + mix zoned area (25,629 of 26,346 ha), and 86.6% once Direct Control is counted in (25,629 of 29,594 ha), measured 2026-11-30. DC clusters downtown and near stations, so near LRT the unknown share is larger than either figure.",
+    "not_entered": "Part 3 special-area codes (Griesbach, Blatchford, downtown, Clareview Campus and others), Direct Control (DC, DC1, DC2: 3,248 ha, a bespoke bylaw per site) and every industrial, institutional and open-space code. A code that is not entered has UNKNOWN permitted scale, never a default."
+  },
+  "codes": {
+    "RS": {
+      "name": "Small Scale Residential",
+      "max_height_m": 9.5,
+      "max_far": "no_limit",
+      "section": "4.1.6",
+      "note": "The page marks 4.1.6 as amended (a leading 'a'). Purpose: up to 3 storeys. No FAR limit; max site coverage 45% (4.1.7).",
+      "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/residential-zones/210-rs-small-scale-residential-zone"
+    },
+    "RSF": {
+      "name": "Small Scale Flex Residential",
+      "max_height_m": 12.0,
+      "max_far": "no_limit",
+      "section": "4.1.7",
+      "note": "Purpose: up to 3 storeys. No FAR limit; max site coverage 55% (4.1.8).",
+      "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/residential-zones/220-rsf-small-scale-flex-residential-zone"
+    },
+    "RSM": {
+      "name": "Small-Medium Scale Transition Residential",
+      "by_modifier": {
+        "h12": {"max_height_m": 12.0, "max_far": "no_limit"},
+        "h14": {"max_height_m": 14.0, "max_far": "no_limit"}
+      },
+      "section": "Table 4.1",
+      "note": "No FAR limit; minimum density 45 dwellings/ha (4.2.4). 2 polygons carry no modifier on the zoning map: their scale is unknown.",
+      "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/residential-zones/230-rsm-small-medium-scale-transition-residential-zone"
+    },
+    "RM": {
+      "name": "Medium Scale Residential",
+      "by_modifier": {
+        "h16": {"max_height_m": 16.0, "max_far": 2.3},
+        "h23": {"max_height_m": 23.0, "max_far": 3.0},
+        "h28": {"max_height_m": 28.0, "max_far": 3.8}
+      },
+      "section": "Table 4.1",
+      "note": "Minimum density 45 / 75 / 90 dwellings/ha for h16 / h23 / h28. The map writes h16, the table h16.0. 1 polygon carries no modifier: its scale is unknown.",
+      "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/residential-zones/240-rm-medium-scale-residential-zone"
+    },
+    "RL": {
+      "name": "Large Scale Residential",
+      "by_modifier": {
+        "h50": {"max_height_m": 50.0, "max_far": 4.5},
+        "h65": {"max_height_m": 65.0, "max_far": 5.5}
+      },
+      "section": "Table 4.1",
+      "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/residential-zones/250-rl-large-scale-residential-zone"
+    },
+    "MU": {
+      "name": "Mixed Use",
+      "from_map_modifiers": {"max_height_m": "h", "max_far": "f"},
+      "section": "4.1.1, 4.1.3",
+      "note": "The bylaw sets no number: height is the number after 'h' and FAR the number after 'f' on the zoning map (e.g. 'MU h16 f3.5 cf'). Residential floor area is excluded from FAR where 10% of dwellings meet inclusive design (4.2). 1 polygon carries no modifier: its scale is unknown.",
+      "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/mixed-use-zones/280-mu-mixed-use-zone"
+    },
+    "MUN": {
+      "name": "Neighbourhood Mixed Use",
+      "max_height_m": 16.0,
+      "max_far": 3.5,
+      "section": "4.1.2, 4.1.4",
+      "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/mixed-use-zones/270-mun-neighbourhood-mixed-use-zone"
+    },
+    "CN": {
+      "name": "Neighbourhood Commercial",
+      "max_height_m": 12.0,
+      "max_far": 2.0,
+      "section": "4.1.2, 4.1.3",
+      "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/commercial-zones/290-cn-neighbourhood-commercial-zone"
+    },
+    "CB": {
+      "name": "Business Commercial",
+      "max_height_m": 16.0,
+      "max_far": 3.5,
+      "section": "4.1.1, 4.1.3",
+      "note": "Hotels 30.0 m (4.1.2), not used here: a use-specific allowance, not the zone's scale.",
+      "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/commercial-zones/2110-cb-business-commercial-zone"
+    },
+    "CG": {
+      "name": "General Commercial",
+      "max_height_m": 16.0,
+      "max_far": 3.5,
+      "section": "4.1.1, 4.1.3",
+      "note": "Hotels 30.0 m (4.1.2), not used here. Residential FAR is capped at 2.0 within the 3.5 total (4.1.4).",
+      "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/commercial-zones/2100-cg-general-commercial-zone"
+    }
+  }
+}
