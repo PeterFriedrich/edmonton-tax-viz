@@ -9,6 +9,7 @@ heuristics.
 
 import json
 import logging
+import re
 from pathlib import Path
 
 import geopandas as gpd
@@ -507,3 +508,116 @@ def export_zoning_web(
         len(features), out.stat().st_size / 1e6, simplify_tolerance_m, precision, out_path,
     )
     return len(features)
+
+
+# ---------------------------------------------------------------------------
+# Permitted scale (TODO T-123, DATA.md §22): what each zone code PERMITS, from
+# the manual reviewed file data/zone_permitted_scale.json.
+ZONE_PERMITTED_SCALE_PATH = Path(__file__).resolve().parent.parent / "data" / "zone_permitted_scale.json"
+
+_SCALE_MODIFIER = re.compile(r"^([hf])(\d+(?:\.\d+)?)$")
+
+# Map tokens that say nothing about scale. `cf` rides on MU polygons only
+# (DATA.md §22); any OTHER unrecognised token makes the code's scale unknown,
+# because a suffix we have not read may change the limit.
+SCALE_IGNORED_TOKENS = {"MU": frozenset({"cf"})}
+
+
+def _resolve_scale(code: str, table: dict) -> tuple[float, float, bool, str]:
+    """One raw zoning string -> (height m, FAR, FAR-has-no-limit, status).
+
+    ``status`` is "ok", "not_entered" (base code absent from the file),
+    "no_modifier" (the code's limit is keyed by a modifier the map omits) or
+    "bad_modifier" (a modifier the file has no row for, or a token we cannot
+    read). Anything but "ok" returns NaN limits: unknown, never a default.
+    """
+    nan = float("nan")
+    tokens = code.split()
+    base, mods = tokens[0], tokens[1:]
+    entry = table.get(base)
+    if entry is None:
+        return nan, nan, False, "not_entered"
+    ignored = SCALE_IGNORED_TOKENS.get(base, frozenset())
+    parsed, bad = {}, False
+    for t in mods:
+        m = _SCALE_MODIFIER.match(t)
+        if m and m.group(1) not in parsed:
+            parsed[m.group(1)] = (t, float(m.group(2)))
+        elif t not in ignored:
+            bad = True
+    if bad:
+        return nan, nan, False, "bad_modifier"
+
+    if "by_modifier" in entry:
+        if "f" in parsed:
+            return nan, nan, False, "bad_modifier"
+        if "h" not in parsed:
+            return nan, nan, False, "no_modifier"
+        row = entry["by_modifier"].get(parsed["h"][0])
+        if row is None:
+            return nan, nan, False, "bad_modifier"
+    elif "from_map_modifiers" in entry:
+        if "h" not in parsed or "f" not in parsed:
+            return nan, nan, False, "no_modifier"
+        row = {"max_height_m": parsed["h"][1], "max_far": parsed["f"][1]}
+    else:
+        if parsed:
+            return nan, nan, False, "bad_modifier"
+        row = entry
+
+    far = row["max_far"]
+    if far == "no_limit":
+        return float(row["max_height_m"]), nan, True, "ok"
+    return float(row["max_height_m"]), float(far), False, "ok"
+
+
+def permitted_scale(
+    codes: pd.Series, scale_path: str | Path = ZONE_PERMITTED_SCALE_PATH
+) -> pd.DataFrame:
+    """Per property: the permitted height and FAR of its raw zone code.
+
+    ``codes`` is ``revenue_by_zone.property_zone_codes`` (NaN = no polygon).
+    Returns, indexed like ``codes``:
+
+        permitted_h_m   float  max height, m; NaN where the scale is unknown
+        permitted_far   float  max FAR; NaN where unknown OR where the bylaw
+                               sets no FAR limit (tell them apart by the next)
+        far_no_limit    bool   the bylaw sets no FAR for this zone (RS/RSF/RSM)
+
+    Never defaults: a code not in the file, or one whose modifier is missing or
+    unreadable, is unknown. The modifier cases are the drift a bylaw or map
+    change produces, so they WARN with the codes and counts every run; the
+    not-entered codes (DC, Part 3, industrial, ...) are expected and logged at
+    INFO.
+    """
+    table = json.loads(Path(scale_path).read_text())["codes"]
+    unique = codes.dropna().unique()
+    resolved = {c: _resolve_scale(c, table) for c in unique}
+    nan_row = (float("nan"), float("nan"), False, "not_entered")
+    rows = [resolved.get(c, nan_row) if isinstance(c, str) else nan_row for c in codes]
+    out = pd.DataFrame(
+        rows, index=codes.index,
+        columns=["permitted_h_m", "permitted_far", "far_no_limit", "_status"],
+    )
+
+    counts = codes.fillna("<no zone>").groupby(out["_status"]).value_counts()
+    for status in ("no_modifier", "bad_modifier"):
+        if status in counts.index.get_level_values(0):
+            c = counts.loc[status]
+            logger.warning(
+                "Permitted scale: %d propert(ies) in %d zone code(s) with %s — "
+                "scale unknown, not defaulted (data/zone_permitted_scale.json): %s",
+                int(c.sum()), len(c), status.replace("_", " "), c.to_dict(),
+            )
+    if "not_entered" in counts.index.get_level_values(0):
+        c = counts.loc["not_entered"]
+        logger.info(
+            "Permitted scale: %d propert(ies) in codes not entered (unknown "
+            "scale); largest: %s",
+            int(c.sum()), c.head(8).to_dict(),
+        )
+    logger.info(
+        "Permitted scale: %d of %d properties resolved",
+        int((out["_status"] == "ok").sum()), len(out),
+    )
+    return out.drop(columns="_status")

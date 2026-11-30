@@ -112,6 +112,10 @@ MULTI_UNIT_MIN_LOT_M2 = 10.0
 # cells from carrying full float repr for a number nobody sums.
 INST_FRAC_DECIMALS = 4
 
+# Permitted scale per cell (TODO T-123): display precision only.
+SCALE_COLUMNS = ("permitted_h_m", "permitted_far", "scale_known_frac", "built_far")
+SCALE_DECIMALS = {"permitted_h_m": 1, "permitted_far": 2, "scale_known_frac": 4, "built_far": 3}
+
 # Road-network metres to the nearest amenity, attached per property upstream by
 # amenity_distance. Listed in emission order; absent columns degrade gracefully
 # like every other optional input.
@@ -298,9 +302,13 @@ def build_value_grid(df: pd.DataFrame, cell_m: float = 100.0) -> pd.DataFrame:
     if not np.isclose(grid["assessed_value"].sum(), pts["assessed_value"].sum()):
         raise RuntimeError("grid cell sums do not conserve total assessed value")
 
-    if "lot_size" in pts.columns:
+    has_lot_size = "lot_size" in pts.columns
+    has_scale = has_lot_size and "permitted_h_m" in pts.columns
+    has_gross = has_lot_size and "gross_area" in pts.columns
+    if has_lot_size:
         grid = grid.merge(
-            _cell_lot_metrics(pts, cells, has_levy, has_res, has_nonres),
+            _cell_lot_metrics(pts, cells, has_levy, has_res, has_nonres,
+                              has_scale=has_scale, has_gross=has_gross),
             on=["ix", "iy"], how="left",
         )
 
@@ -354,6 +362,11 @@ def build_value_grid(df: pd.DataFrame, cell_m: float = 100.0) -> pd.DataFrame:
         ).round(INST_FRAC_DECIMALS)
     for col in dist_cols:
         out[col] = grid[col]
+    if has_scale:
+        for col in ("permitted_h_m", "permitted_far", "scale_known_frac"):
+            out[col] = grid[col]
+    if has_gross:
+        out["built_far"] = grid["built_far"]
 
     logger.info(
         "Value grid: %d properties -> %d occupied %.0f m cells (%d rows without coordinates)",
@@ -368,11 +381,27 @@ def _cell_lot_metrics(
     has_levy: bool,
     has_res: bool = False,
     has_nonres: bool = False,
+    *,
+    has_scale: bool = False,
+    has_gross: bool = False,
 ) -> pd.DataFrame:
     """Per-cell lot acres + eligible dollar sums (FINDINGS_lot_dedupe heuristic).
 
     ``cells`` carries the already-computed ix/iy for each row of ``pts``
     (positionally aligned).
+
+    With ``has_scale`` (``permitted_h_m``/``permitted_far``/``far_no_limit``
+    from load_zoning.permitted_scale), also the cell's permitted scale, weighted
+    by the deduped lot area of its eligible points (TODO T-123):
+
+        scale_known_frac  share of that lot area whose permitted scale is known
+        permitted_h_m     lot-weighted max height over the KNOWN land only
+        permitted_far     same for FAR; NaN if any known land is a zone with no
+                          FAR limit, since "no limit" has no number to average
+
+    With ``has_gross``, ``built_far``: Σ gross_area over eligible rows ÷ deduped
+    lot m², the neighbourhood ``far`` formula one level down, NaN where no row
+    records a floor area (build_hood_lot_acres explains why not 0).
     """
     per_point = _point_lot_stats(pts)
     ineligible = per_point[~per_point["eligible"]]
@@ -390,6 +419,11 @@ def _cell_lot_metrics(
         rows["res_levy"] = pts["res_levy"].to_numpy()
     if has_nonres:
         rows["nonres_levy"] = pts["nonres_levy"].to_numpy()
+    if has_scale:
+        for col in ("permitted_h_m", "permitted_far", "far_no_limit"):
+            rows[col] = pts[col].to_numpy()
+    if has_gross:
+        rows["gross_area"] = pts["gross_area"].to_numpy()
     rows = rows.merge(per_point, on=["latitude", "longitude"], how="left")
 
     if len(ineligible):
@@ -416,13 +450,62 @@ def _cell_lot_metrics(
         agg["nonres_levy"] = "sum"
     dollars = elig.groupby(["ix", "iy"]).agg(agg)
 
-    out = dollars.join(lot_by_cell.rename("lot_acres")).reset_index()
+    out = dollars.join(lot_by_cell.rename("lot_acres"))
+    if has_scale:
+        out = out.join(_cell_scale(elig, point_lots))
+    if has_gross:
+        gross = (
+            elig["gross_area"].where(elig["gross_area"] > 0)
+            .groupby([elig["ix"], elig["iy"]]).sum(min_count=1)
+        )
+        out["built_far"] = gross / (out["lot_acres"] * SQ_M_PER_ACRE)
+    out = out.reset_index()
     out = out.rename(columns={
         "assessed_value": "value_eligible", "levy": "levy_eligible",
         "res_levy": "res_levy_eligible",
         "nonres_levy": "nonres_levy_eligible",
     })
     return out
+
+
+def _cell_scale(elig: pd.DataFrame, point_lots: pd.DataFrame) -> pd.DataFrame:
+    """Lot-weighted permitted scale per cell; see ``_cell_lot_metrics``.
+
+    A point is ONE location, so it sits in one zone polygon and all its rows
+    carry the same code. Rows that disagree would mean the zone join split a
+    point; that is counted and the point's first row kept, not averaged.
+    """
+    scale_cols = ["permitted_h_m", "permitted_far", "far_no_limit"]
+    split = (
+        elig.groupby(["latitude", "longitude"], sort=False)[scale_cols]
+        .nunique(dropna=False).gt(1).any(axis=1)
+    )
+    if split.any():
+        logger.warning(
+            "Permitted scale: %d point(s) carry more than one zone's limits "
+            "across their rows — kept the first row's", int(split.sum()),
+        )
+    p = point_lots
+    known = p["permitted_h_m"].notna()
+    w = p["lot_m2"]
+    wk = w.where(known, 0.0)
+    df = pd.DataFrame({
+        "ix": p["ix"], "iy": p["iy"],
+        "w": w, "wk": wk,
+        "wh": wk * p["permitted_h_m"].fillna(0.0),
+        "wf": wk * p["permitted_far"].fillna(0.0),
+        "no_limit": known & p["far_no_limit"].astype(bool),
+    })
+    g = df.groupby(["ix", "iy"]).agg(
+        w=("w", "sum"), wk=("wk", "sum"), wh=("wh", "sum"), wf=("wf", "sum"),
+        no_limit=("no_limit", "any"),
+    )
+    wk_pos = g["wk"].where(g["wk"] > 0)
+    return pd.DataFrame({
+        "scale_known_frac": g["wk"] / g["w"],
+        "permitted_h_m": g["wh"] / wk_pos,
+        "permitted_far": (g["wf"] / wk_pos).where(~g["no_limit"]),
+    })
 
 
 def build_hood_lot_acres(df: pd.DataFrame) -> pd.DataFrame:
@@ -613,6 +696,7 @@ def export_value_grid(
     has_year = "median_year_built" in grid.columns
     has_exempt = "exempt_frac" in grid.columns
     dist_cols = [c for c in DIST_COLUMNS if c in grid.columns]
+    scale_cols = [c for c in SCALE_COLUMNS if c in grid.columns]
     exempt_cls_cols = [f"exempt_frac_{c}" for c in EXEMPT_LEVY_CLASSES
                        if f"exempt_frac_{c}" in grid.columns]
 
@@ -640,6 +724,7 @@ def export_value_grid(
         columns.append("exempt_frac")
     columns.extend(dist_cols)
     columns.extend(exempt_cls_cols)
+    columns.extend(scale_cols)
 
     def _int(v) -> int | None:
         return None if pd.isna(v) else round(v)
@@ -675,6 +760,9 @@ def export_value_grid(
         for col in exempt_cls_cols:
             v = getattr(t, col)
             row.append(None if pd.isna(v) else v)
+        for col in scale_cols:
+            v = getattr(t, col)
+            row.append(None if pd.isna(v) else round(float(v), SCALE_DECIMALS[col]))
         rows.append(row)
 
     payload = {
@@ -699,6 +787,7 @@ def export_value_grid(
         "has_exempt": has_exempt,
         "dist_columns": dist_cols,
         "exempt_class_columns": exempt_cls_cols,
+        "scale_columns": scale_cols,
         "bytes": out_path.stat().st_size,
     }
     if has_lot:
@@ -707,7 +796,7 @@ def export_value_grid(
         stats["n_cells_without_year"] = int(grid["median_year_built"].isna().sum())
     if has_exempt:
         stats["n_cells_without_exempt"] = int(grid["exempt_frac"].isna().sum())
-    for col in dist_cols + exempt_cls_cols:
+    for col in dist_cols + exempt_cls_cols + scale_cols:
         stats[f"n_cells_without_{col}"] = int(grid[col].isna().sum())
     logger.info(
         "Wrote %s: %d cells, %.1f MB", out_path.name, stats["n_cells"], stats["bytes"] / 1e6
