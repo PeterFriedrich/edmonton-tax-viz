@@ -429,6 +429,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-11-20** — **A regenerated `docs/BRIEF.md` rides in the handoff PR and is self-merged; it no longer gets a PR of its own** (Peter, S260: "1. … Rejected: a separate brief PR per handoff (two piled up unmerged, #854 and #861); regenerating only before a web chat (the brief would usually be stale when used).
 - **2026-11-23** — **The About sentence calls exempt land the likely main cause of the 11% levy gap, not the established one** (Peter: "okay soften i guess").
 - **2026-11-29** — **Open TODO items carry stable IDs (`T-<n>`), ported by hand from the template** (Peter: "yeah sure", S265; template #105).
+- **2026-11-30** — **Zone permitted scale is the zone's BASE limit: no FAR bonuses, no use-specific heights, and an unentered code is unknown, never a default** (S266, T-123 step 1, under Peter's "start on step 1"; his … … Rejected: bonus-inclusive FAR (it would rank every zone by a project choice).
 
 ## Open work
 
@@ -480,6 +481,12 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 
 **Alpha-build notice on the specialist build (OPEN 2026-10-10 S227, Peter's ask; not scoped yet)**
 - **T-25. Anyone who lands on the specialist (full) build gets a pop-up on arrival.** Peter's wording: "you've been linked to the alpha build, experimental lenses intended for development or specialist use only". Full build only; the public build shows nothing. Peter called it a …
+
+**Social sharing (OPEN 2026-11-30 S266, Peter's ask; not scoped yet)**
+- **T-122. Make views shareable on social media: a link to a combo, an image of a view, and a preview that pops up with the right thing.** Peter: "I want people to be able to extract views and links to combos and stuff, with relevant things popping up." **What exists:** Copy link …
+
+**Permitted scale near LRT (OPEN 2026-11-30 S266, Peter's ask; step 1 done)**
+- **T-123. Show which LRT station areas are underzoned: what the zoning permits within a walk of each station, dev build first.** Peter: "the main thing we want is the corridors that are underzoned." A first look (S266, scratch, cell-centre zone, 600 m network walk from the 33 …
 
 **A data graph for each lens (OPEN 2026-10-17 S233, Peter's ask; not scoped yet)**
 - **T-26. One graph per lens whose nodes are its sources, pipeline steps and joins** (source dataset → `load_*` → clean/classify → spatial join or key join → aggregate → served column). Peter: "it may just be notebooks, but maybe something more". The prose already exists: the …
