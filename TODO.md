@@ -433,12 +433,18 @@ item says whether it is worth settling first.
   Small cell counts (1–40 per station); not a published number. Steps:
   1. ✅ **Permitted limits per zone code** (`data/zone_permitted_scale.json`, DATA.md §22):
      10 standard zones, 97.3% of res + com + mix area.
-  2. **Pipeline:** each 100 m cell gets its zone code and permitted height / FAR. A
-     code or modifier missing from the file is flagged and counted, never defaulted
-     (no silent drops). Output-schema change: propose first.
+  2. ✅ **Pipeline** (S267, PR open): `value_grid.json` gains `permitted_h_m`,
+     `permitted_far`, `scale_known_frac` and `built_far`, weighted by lot area
+     (DATA.md §22, DECISIONS 2026-11-30). A missing or unreadable modifier WARNs
+     every run. Local run on stale raw data: only 550 cells within 600 m of a
+     station, 310 with known scale. After the first refresh that serves them:
+     add the four to `check_served_columns`' `grid_columns` baseline.
   3. **Dev-build mode** (in Uses): cells coloured by permitted scale, with the Infill
      600 m / 800 m LRT walk filter reused. Full-only first, as Infill and Change over time
-     were. Web change: Peter merges.
+     were. Grey for unknown scale (`scale_known_frac`), never low. Web change: Peter
+     merges. Also here: the weekly issue for a new zone code or modifier (the
+     `check_permit_names` pattern; Peter: "whatever is easier", so deferred to when
+     the numbers become visible).
   4. **Station ranking:** permitted scale against actual value per acre (the Money
      grid), so "underzoned" is permitted vs. built, not code names alone.
 

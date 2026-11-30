@@ -4,12 +4,16 @@ The values themselves are checked by reading the bylaw page (DATA.md §22); what
 a test can catch is a transcription slip that contradicts the file itself.
 """
 import json
+import logging
+import math
 import re
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 sys.path.insert(0, "src")
-from load_zoning import ZONE_CATEGORY
+from load_zoning import ZONE_CATEGORY, permitted_scale
 
 PATH = Path(__file__).resolve().parent.parent / "data" / "zone_permitted_scale.json"
 CODES = json.loads(PATH.read_text())["codes"]
@@ -60,3 +64,31 @@ def test_a_height_modifier_matches_the_height_it_maps_to():
             m = re.fullmatch(r"h(\d+(?:\.\d+)?)", mod)
             assert m, (code, mod)
             assert row["max_height_m"] == float(m.group(1)), (code, mod)
+
+
+# --- permitted_scale: raw zone string -> limits (T-123 step 2) --------------
+
+
+def _scale(*codes):
+    return permitted_scale(pd.Series(list(codes), dtype=object))
+
+
+def test_resolves_each_of_the_three_forms():
+    out = _scale("RS", "RM h23", "MU h45 f7 cf")
+    assert out["permitted_h_m"].tolist() == [9.5, 23.0, 45.0]
+    assert math.isnan(out["permitted_far"][0]) and out["far_no_limit"][0]
+    assert out["permitted_far"][1:].tolist() == [3.0, 7.0]
+    assert not out["far_no_limit"][1:].any()
+
+
+def test_unknown_scale_is_never_defaulted(caplog):
+    caplog.set_level(logging.INFO, logger="load_zoning")
+    cases = ["", "  ", "RM", "RM h99", "RS h12", "MU h16", "MU h16 f3 xx", "RM h16 cf",
+             "DC2 (1234)", None]
+    out = _scale(*cases)
+    assert out["permitted_h_m"].isna().all(), out.assign(code=cases)
+    assert out["permitted_far"].isna().all()
+    assert not out["far_no_limit"].any()
+    warned = " ".join(r.getMessage() for r in caplog.records if r.levelno == logging.WARNING)
+    assert "no modifier" in warned and "bad modifier" in warned
+    assert "'RM h99'" in warned and "'MU h16'" in warned

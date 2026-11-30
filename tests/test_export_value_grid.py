@@ -1,4 +1,5 @@
 import json
+import logging
 import sys
 
 import numpy as np
@@ -887,3 +888,109 @@ def test_sq_m_per_acre_is_the_international_acre():
     test is the one that compares it to something that does not move.
     """
     assert SQ_M_PER_ACRE == 4046.8564224
+
+
+# --- permitted scale + built FAR per cell (T-123 step 2) ---------------------
+# A and A2 share a cell; lot sizes are parcel-sized so each point counts once.
+def _scale_row(pt, lot, h, far, no_limit, gross=None):
+    return {**pt, "assessed_value": 100.0, "lot_size": lot, "gross_area": gross,
+            "permitted_h_m": h, "permitted_far": far, "far_no_limit": no_limit}
+
+
+def test_cell_scale_is_lot_weighted_over_known_land():
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 3000.0, 16.0, 2.3, False),   # RM h16
+        _scale_row(A2, 1000.0, nan, nan, False),   # DC: unknown
+    ])
+    g = build_value_grid(df).iloc[0]
+    assert g["scale_known_frac"] == pytest.approx(0.75)
+    assert g["permitted_h_m"] == pytest.approx(16.0)
+    assert g["permitted_far"] == pytest.approx(2.3)
+
+
+def test_cell_scale_mixes_heights_and_drops_far_where_a_zone_has_no_limit():
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 3000.0, 9.5, nan, True),     # RS
+        _scale_row(A2, 1000.0, 23.0, 3.0, False),  # RM h23
+    ])
+    g = build_value_grid(df).iloc[0]
+    assert g["scale_known_frac"] == pytest.approx(1.0)
+    assert g["permitted_h_m"] == pytest.approx((3000 * 9.5 + 1000 * 23.0) / 4000)
+    assert pd.isna(g["permitted_far"])
+
+
+def test_cell_with_no_known_scale_is_null_not_zero():
+    nan = float("nan")
+    df = _frame([_scale_row(A, 3000.0, nan, nan, False)])
+    g = build_value_grid(df).iloc[0]
+    assert g["scale_known_frac"] == 0.0
+    assert pd.isna(g["permitted_h_m"]) and pd.isna(g["permitted_far"])
+
+
+def test_cell_built_far_matches_the_hood_formula():
+    nan = float("nan")
+    rows = [
+        _scale_row(A, 5000.0, 16.0, 2.3, False, gross=120.0),
+        _scale_row(A, 5000.0, 16.0, 2.3, False, gross=130.0),  # condo: same parcel
+        _scale_row(A2, 3000.0, 16.0, 2.3, False, gross=None),
+        _scale_row(B, 3000.0, 16.0, 2.3, False, gross=None),   # own cell, no floor area
+    ]
+    grid = build_value_grid(_frame(rows))
+    by_lat = grid.sort_values("lat")
+    assert by_lat.iloc[0]["built_far"] == pytest.approx(250.0 / 8000.0)
+    assert pd.isna(by_lat.iloc[1]["built_far"])
+    hood = build_hood_lot_acres(_frame([{**r, "neighbourhood_name": "H"} for r in rows[:3]]))
+    assert by_lat.iloc[0]["built_far"] == pytest.approx(hood["far"].iloc[0])
+
+
+def test_export_appends_scale_columns_last_with_nulls(tmp_path):
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 3000.0, 9.5, nan, True, gross=600.0),
+        _scale_row(B, 3000.0, nan, nan, False),
+    ])
+    out = tmp_path / "g.json"
+    stats = export_value_grid(df, out)
+    data = json.loads(out.read_text())
+    assert data["columns"][-4:] == ["permitted_h_m", "permitted_far",
+                                    "scale_known_frac", "built_far"]
+    cells = sorted(data["cells"], key=lambda c: c[1])
+    assert cells[0][-4:] == [9.5, None, 1.0, 0.2]
+    assert cells[1][-4:] == [None, None, 0.0, None]
+    assert stats["scale_columns"][-1] == "built_far"
+
+
+def test_a_point_split_across_zones_is_reported_and_keeps_its_first_row(caplog):
+    caplog.set_level(logging.WARNING, logger="export_value_grid")
+    df = _frame([
+        _scale_row(A, 3000.0, 16.0, 2.3, False),
+        _scale_row(A, 3000.0, 23.0, 3.0, False),
+    ])
+    g = build_value_grid(df).iloc[0]
+    assert g["permitted_h_m"] == pytest.approx(16.0)
+    assert "1 point(s) carry more than one zone" in caplog.text
+
+
+def test_a_sliver_of_unknown_land_never_exports_as_fully_known(tmp_path):
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 200000.0, 16.0, 2.3, False),
+        _scale_row(A2, 5.0, nan, nan, False),
+    ])
+    out = tmp_path / "g.json"
+    export_value_grid(df, out)
+    data = json.loads(out.read_text())
+    frac = data["cells"][0][data["columns"].index("scale_known_frac")]
+    assert frac < 1.0
+
+
+def test_a_missing_no_limit_flag_is_not_read_as_no_limit():
+    df = _frame([
+        _scale_row(A, 3000.0, 16.0, 2.3, False),
+        _scale_row(A2, 1000.0, 16.0, 2.3, float("nan")),  # flag lost in a merge
+    ])
+    df["far_no_limit"] = df["far_no_limit"].astype(object)
+    g = build_value_grid(df).iloc[0]
+    assert g["permitted_far"] == pytest.approx(2.3)
