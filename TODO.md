@@ -423,6 +423,25 @@ item says whether it is worth settling first.
   - Reader-facing copy (card titles and descriptions, button label) gets a row in
     `docs/COPY_DECISIONS.md`. Web change: Peter merges.
 
+### Permitted scale near LRT (OPEN 2026-11-30 S266, Peter's ask; step 1 done)
+- [ ] **T-123. Show which LRT station areas are underzoned: what the zoning permits within
+  a walk of each station, dev build first.** Peter: "the main thing we want is the
+  corridors that are underzoned." A first look (S266, scratch, cell-centre zone, 600 m
+  network walk from the 33 stations): the Valley Line SE mature stops (Avonmore 98%,
+  Holyrood 89%, Strathearn 78%, Grey Nuns 72%, Bonnie Doon 69%) plus McKernan Belgravia
+  and Southgate are mostly small-scale residential; north and downtown stations are not.
+  Small cell counts (1–40 per station); not a published number. Steps:
+  1. ✅ **Permitted limits per zone code** (`data/zone_permitted_scale.json`, DATA.md §22):
+     10 standard zones, 97.3% of res + com + mix area.
+  2. **Pipeline:** each 100 m cell gets its zone code and permitted height / FAR. A
+     code or modifier missing from the file is flagged and counted, never defaulted
+     (no silent drops). Output-schema change: propose first.
+  3. **Dev-build mode** (in Uses): cells coloured by permitted scale, with the Infill
+     600 m / 800 m LRT walk filter reused. Full-only first, as Infill and Change over time
+     were. Web change: Peter merges.
+  4. **Station ranking:** permitted scale against actual value per acre (the Money
+     grid), so "underzoned" is permitted vs. built, not code names alone.
+
 ### A data graph for each lens (OPEN 2026-10-17 S233, Peter's ask; not scoped yet)
 - [ ] **T-26. One graph per lens whose nodes are its sources, pipeline steps and joins**
   (source dataset → `load_*` → clean/classify → spatial join or key join →
