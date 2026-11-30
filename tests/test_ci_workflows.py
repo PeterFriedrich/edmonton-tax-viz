@@ -175,58 +175,75 @@ def test_the_refresh_case_labels_match_the_scripts_exit_codes(script, module):
     assert _case_labels(run) == {ok, mod.EXIT_HOLD, mod.EXIT_INCONCLUSIVE}
 
 
-# --- the refresh commit step's rebase-and-retry -------------------------------
-# ⚠️ These assert the SHAPE only. The behaviour was proved by running the real
-# step body against a throwaway bare repo (2026-09-21): a concurrent push is
-# rebased over and lands, an unreachable remote fails, a conflict aborts and
-# fails, 3 exhausted attempts fail, and "nothing to commit" stays green — each
-# with a green control. What a test in this file CAN do is stop the retry being
-# quietly deleted, and stop it being "simplified" into a form that swallows a
-# real failure, which is the specific regression that matters.
+# --- the refresh lands its data through a PR ---------------------------------
+# ⚠️ These assert the SHAPE only; the step's behaviour can only be proved by a
+# real run. What they CAN do is stop the step drifting back to a direct push to
+# master (refused since enforce_admins went on, 2026-11-29: the 11-30 refresh
+# died on GH006), and stop it being "simplified" into a form that swallows a
+# real failure, which takes the heartbeat down silently.
+
+
+def _commit_step_def() -> dict:
+    steps = [s for job in _load("refresh.yml")["jobs"].values() for s in job["steps"]]
+    return next(s for s in steps if "Commit regenerated data" in s.get("name", ""))
 
 
 def _commit_step() -> str:
-    steps = [s for job in _load("refresh.yml")["jobs"].values() for s in job["steps"]]
-    return next(s["run"] for s in steps if "Commit regenerated data" in s.get("name", ""))
+    return _commit_step_def()["run"]
 
 
-def test_the_refresh_push_is_rebased_and_retried():
-    """A bare push loses the whole run to a merge that lands mid-job.
-
-    Measured 2026-09-21: checkout 17:40:45, a PR merged 17:42:39, push rejected
-    17:48:30 — ~8 minutes of regeneration gone, unrecoverable once the runner
-    dies. Manual dispatches are usually run while someone is merging.
-    """
+def test_the_refresh_lands_through_a_pr_never_a_push_to_master():
     run = _commit_step()
-    assert "git rebase origin/master" in run
-    assert "git fetch origin master" in run
-    # Bounded: an unbounded retry against a genuinely broken push never exits.
-    assert re.search(r"for attempt in 1 2 3", run)
+    pushes = re.findall(r"git push[^\n]*", run)
+    assert pushes, "the refresh pushes nothing"
+    for push in pushes:
+        assert "master" not in push, push
+        assert '"$branch"' in push, f"every push names the refresh branch: {push}"
+    assert "gh pr create --base master" in run
+    assert "gh pr merge" in run
 
 
-def test_the_refresh_push_still_fails_the_run_on_a_real_failure():
-    """⚠️ THE HALF A RETRY LOOP IS MOST LIKELY TO DELETE.
+def test_the_refresh_pr_is_opened_and_merged_with_the_pat():
+    """A PR opened with GITHUB_TOKEN triggers no workflows, so its required
+    checks never report and the merge can never happen."""
+    step = _commit_step_def()
+    assert step["env"]["PAT"] == "${{ secrets.HEARTBEAT_TOKEN }}"
+    run = step["run"]
+    for cmd in ("gh pr create", "gh pr merge"):
+        line = next(l for l in run.splitlines() if cmd in l)
+        assert 'GH_TOKEN="$PAT"' in line, line
+    assert 'if [ "$HAS_PAT" != "true" ]' in run
 
-    The step's own comment says commit and push are allowed to fail the run,
-    because an expired token that reported green would take the heartbeat down
-    silently — the exact failure the heartbeat exists to catch. A retry that
-    ended in `|| true`, or that had no exhaustion branch, would reintroduce it.
-    """
+
+def test_the_refresh_waits_on_exactly_the_required_jobs():
+    """The names are branch protection's required contexts. Each must be a
+    job's own reporting name in tests.yml, or the wait never sees it pass."""
     run = _commit_step()
-    assert "|| true" not in run.split("git push")[-1].split("git rebase --abort")[0]
-    # Every non-race exit is explicit and nonzero.
-    assert run.count("exit 1") == 3, "expected fetch-failed, conflict and exhausted branches"
-    assert "::error::" in run
-    # The success flag is what the exhaustion branch reads; without it the loop
-    # falls through green after three rejected pushes.
-    assert 'pushed=""' in run and "if [ -z \"$pushed\" ]" in run
+    required = re.search(r'^\s*required="([^"]+)"', run, re.M).group(1).split()
+    assert required == ["test", "url-state"]
+    jobs = _load("tests.yml")["jobs"]
+    for name in required:
+        assert name in jobs and "name" not in jobs[name], name
 
 
-def test_the_refresh_conflict_path_aborts_the_rebase():
-    """A conflict must not leave the runner mid-rebase — the next step would
-    run against a detached, half-applied tree."""
+def test_the_refresh_pr_step_still_fails_the_run_on_a_real_failure():
+    """⚠️ THE HALF MOST LIKELY TO BE DELETED. A failed check, the deadline, a
+    refused merge, a missing token and a PR that did not merge each exit 1;
+    without them the deploy would run on data that never reached master."""
     run = _commit_step()
-    assert "git rebase --abort" in run
+    assert "|| true" not in run
+    assert run.count("exit 1") == 5, "expected no-token, failed-check, deadline, merge-refused and not-merged exits"
+    assert re.search(r"\*\) echo \"::error::required check", run), "an unknown bucket must fail, not wait"
+    assert "deadline=$((SECONDS + " in run and '"$SECONDS" -ge "$deadline"' in run, "the wait must be bounded"
+    assert '"$state" != "MERGED"' in run
+
+
+def test_the_refresh_job_outlives_its_wait():
+    """The wait's own deadline must fire before the job timeout kills the run
+    with no message."""
+    budget = int(re.search(r"deadline=\$\(\(SECONDS \+ (\d+)\)\)", _commit_step()).group(1))
+    timeout = _load("refresh.yml")["jobs"]["build"]["timeout-minutes"]
+    assert timeout * 60 >= budget + 25 * 60, (timeout, budget)
 
 
 def _shards():
