@@ -218,7 +218,7 @@ def _write_with_grid(tmp_path, grid, grid_baseline=GRID_COLS):
     geo, base = _write(tmp_path, _full())
     pinned = {"columns": COLUMNS}
     if grid_baseline is not None:
-        pinned["grid_columns"] = list(grid_baseline)
+        pinned["grid_columns"] = {"value_grid.json": list(grid_baseline)}
     base.write_text(json.dumps(pinned))
     g = tmp_path / "value_grid.json"
     g.write_text(json.dumps(grid))
@@ -264,7 +264,7 @@ def test_main_fails_when_the_grid_baseline_is_an_empty_list(tmp_path):
     assert _run_grid(geo, base, g) == EXIT_DRIFT
 
 
-def test_write_baseline_refuses_when_the_grids_share_no_columns(tmp_path):
+def test_write_baseline_refuses_to_pin_a_grid_with_no_columns(tmp_path):
     geo, base, g = _write_with_grid(tmp_path, {"cells": []})
     assert main(["--geojson", str(geo), "--baseline", str(base), "--grid", str(g),
                  "--write-baseline"]) == EXIT_DRIFT
@@ -274,7 +274,7 @@ def test_write_baseline_without_grids_keeps_the_existing_grid_pin(tmp_path):
     geo, base, _ = _write_with_grid(tmp_path, _grid())
     assert main(["--geojson", str(geo), "--baseline", str(base), "--grid",
                  "--write-baseline"]) == EXIT_OK
-    assert json.loads(base.read_text())["grid_columns"] == GRID_COLS
+    assert json.loads(base.read_text())["grid_columns"] == {"value_grid.json": GRID_COLS}
 
 
 def test_write_baseline_warns_for_every_column_it_unpins(tmp_path, caplog):
@@ -314,16 +314,50 @@ def test_main_fails_when_grids_are_checked_but_no_grid_baseline_is_pinned(tmp_pa
     assert _run_grid(geo, base, g) == EXIT_DRIFT
 
 
-def test_write_baseline_pins_only_columns_every_grid_carries(tmp_path):
-    geo, base, g = _write_with_grid(tmp_path, _grid())
+# The grids differ by decision (2026-11-30: T-123's scale columns are 100 m
+# only), so each is pinned to its own columns, not to what both share.
+
+def test_write_baseline_pins_each_grid_its_own_columns(tmp_path):
+    geo, base, g = _write_with_grid(tmp_path, _grid(GRID_COLS + ["only_in_100"]))
     g2 = tmp_path / "value_grid_50.json"
-    g2.write_text(json.dumps(_grid(GRID_COLS[:3])))
+    g2.write_text(json.dumps(_grid(GRID_COLS)))
     assert main(["--geojson", str(geo), "--baseline", str(base), "--grid", str(g), str(g2),
                  "--write-baseline"]) == EXIT_OK
-    assert json.loads(base.read_text())["grid_columns"] == sorted(GRID_COLS[:3])
+    assert json.loads(base.read_text())["grid_columns"] == {
+        "value_grid.json": sorted(GRID_COLS + ["only_in_100"]),
+        "value_grid_50.json": sorted(GRID_COLS)}
+    assert _run_grid(geo, base, g, g2) == EXIT_OK
 
 
-def test_the_committed_baseline_pins_the_per_cut_grid_shares():
-    pinned = json.loads((Path(__file__).resolve().parent.parent
-                         / "data" / "expected_columns.json").read_text())
-    assert {"exempt_frac_res", "exempt_frac_nonres"} <= set(pinned["grid_columns"])
+def test_main_fails_when_a_column_pinned_for_one_grid_drops_from_it(tmp_path):
+    # The case the shared list could not express: a column only ONE grid carries.
+    geo, base, g = _write_with_grid(tmp_path, _grid(GRID_COLS),
+                                    grid_baseline=GRID_COLS + ["only_in_100"])
+    assert _run_grid(geo, base, g) == EXIT_DRIFT
+
+
+def test_main_fails_when_a_checked_grid_has_no_pin_of_its_own(tmp_path):
+    # Another grid's pin must not stand in for it, and its absence is not a skip.
+    geo, base, g = _write_with_grid(tmp_path, _grid())
+    g2 = tmp_path / "value_grid_50.json"
+    g2.write_text(json.dumps(_grid()))
+    assert _run_grid(geo, base, g, g2) == EXIT_DRIFT
+
+
+def test_write_baseline_keeps_the_pin_of_a_grid_it_was_not_given(tmp_path):
+    geo, base, g = _write_with_grid(tmp_path, _grid())
+    pinned = json.loads(base.read_text())
+    pinned["grid_columns"]["value_grid_50.json"] = GRID_COLS[:3]
+    base.write_text(json.dumps(pinned))
+    assert main(["--geojson", str(geo), "--baseline", str(base), "--grid", str(g),
+                 "--write-baseline"]) == EXIT_OK
+    assert json.loads(base.read_text())["grid_columns"]["value_grid_50.json"] == GRID_COLS[:3]
+
+
+def test_the_committed_baseline_pins_each_grids_columns():
+    pins = json.loads((Path(__file__).resolve().parent.parent
+                       / "data" / "expected_columns.json").read_text())["grid_columns"]
+    for name in ("value_grid.json", "value_grid_50.json"):
+        assert {"exempt_frac_res", "exempt_frac_nonres"} <= set(pins[name]), name
+    assert {"permitted_h_m", "permitted_far", "scale_known_frac", "built_far"} \
+        <= set(pins["value_grid.json"])

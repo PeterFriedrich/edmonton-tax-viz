@@ -437,8 +437,8 @@ item says whether it is worth settling first.
      `permitted_far`, `scale_known_frac` and `built_far`, weighted by lot area
      (DATA.md §22, DECISIONS 2026-11-30). A missing or unreadable modifier WARNs
      every run. Local run on stale raw data: only 550 cells within 600 m of a
-     station, 310 with known scale. After the first refresh that serves them:
-     add the four to `check_served_columns`' `grid_columns` baseline.
+     station, 310 with known scale. ✅ The four are pinned for `value_grid.json` in
+     `check_served_columns` (S269; the pin is per grid now, DECISIONS 2026-11-30).
   3. **Dev-build mode** (in Uses): cells coloured by permitted scale, with the Infill
      600 m / 800 m LRT walk filter reused. Full-only first, as Infill and Change over time
      were. Grey for unknown scale (`scale_known_frac`), never low. Web change: Peter
