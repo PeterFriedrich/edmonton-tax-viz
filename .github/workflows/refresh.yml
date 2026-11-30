@@ -32,19 +32,20 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75   # ~20 min of regeneration + up to 40 min waiting on the PR's checks
     steps:
-      # HEARTBEAT_TOKEN (repo secret, contents:write on this repo only) is the
-      # credential the heartbeat commit pushes with — see SPEC_deployment
-      # "Staying awake". GitHub auto-disables cron workflows after 60 days of
-      # repo inactivity, and commits pushed with the default GITHUB_TOKEN are
-      # not reliably counted as activity; a PAT push is. FALLS BACK to
-      # github.token when the secret is absent, so the workflow behaves exactly
-      # as before on a fork, or if the token is revoked/never set.
+      # HEARTBEAT_TOKEN (repo secret; Contents + Pull requests write on this repo
+      # only) is the credential the refresh branch is pushed, and its PR opened
+      # and merged, with — see SPEC_deployment "Staying awake". GitHub
+      # auto-disables cron workflows after 60 days of repo inactivity, and
+      # activity by the default GITHUB_TOKEN is not reliably counted; a PAT's is.
+      # The checkout falls back to github.token when the secret is absent, but
+      # the commit step then fails with that reason (see its comment).
       #
-      # Unlike GITHUB_TOKEN, a PAT push DOES trigger workflows — safe here
-      # because the commit step stages `web/data` only, and deploy.yml excludes
-      # `web/data/**`. Widening what gets staged would start a deploy loop.
+      # Unlike GITHUB_TOKEN, a PAT push DOES trigger workflows — that is what
+      # makes the PR's required checks run, and it is safe because the commit
+      # step stages data paths only, which deploy.yml excludes. Widening what
+      # gets staged would start a deploy loop.
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           token: ${{ secrets.HEARTBEAT_TOKEN || github.token }}
@@ -281,12 +282,34 @@ jobs:
           BANNER: ${{ steps.rollyear.outputs.banner || steps.yearcheck.outputs.banner }}
         run: python scripts/generate_status.py --banner "$BANNER"
 
+      # ⚠️ THE DATA LANDS THROUGH A PULL REQUEST, NOT A PUSH TO master (2026-11-30).
+      # master requires the `test` and `url-state` checks, and since 2026-11-29
+      # `enforce_admins` is ON (server-ops HARDENING.md), so not even an admin
+      # token can push past them. A direct push carries no check results and is
+      # refused with GH006, which is how the 11-30 refresh failed. So: commit to
+      # a fresh branch, open a PR, wait for the required checks, merge.
+      #
+      # ⚠️ HEARTBEAT_TOKEN, NOT github.token, OPENS THE PR. A PR opened with
+      # GITHUB_TOKEN triggers no workflows, so `test` would never report and the
+      # wait would run to its deadline. The token needs Contents AND Pull
+      # requests: Read and write (RUNBOOK §3). Without the secret the step fails
+      # at once with that reason instead of waiting 40 minutes to say nothing.
+      # Polling uses github.token: it only reads.
+      #
+      # ⚠️ IT MUST FAIL LOUDLY. A failed or cancelled check, a missing check at
+      # the deadline, or a refused merge each exit 1 and LEAVE THE PR OPEN, so the
+      # data is still there for a human and the deploy below does not run. An
+      # expired token fails the branch push. Nothing here ends in `|| true`.
       - name: Commit regenerated data + heartbeat if changed
+        env:
+          HAS_PAT: ${{ secrets.HEARTBEAT_TOKEN != '' }}
+          PAT: ${{ secrets.HEARTBEAT_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name  "data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Stage web/data — deploy.yml excludes web/data/**, so this is what
-          # keeps a PAT-authenticated push from triggering a second deploy.
+          # Stage web/data — deploy.yml excludes web/data/**, so the merge of
+          # this PR does not trigger a second deploy.
           git add web/data
           # ...and the rendered verified notebooks — DATA in the same sense as
           # web/data, just excluded from deploy.yml's trigger under its own path
@@ -301,51 +324,58 @@ jobs:
           # git is the change detector: status.json's last_checked bumps every
           # run (the heartbeat), so this normally has something to commit; a
           # same-day re-run with identical output legitimately has nothing.
-          # Tested explicitly rather than with `|| echo`, because that form also
-          # swallows REAL failures — an expired HEARTBEAT_TOKEN would fail the
-          # push, report green, and take the heartbeat down silently. That is
-          # the exact failure mode this heartbeat exists to prevent, so both
-          # commit and push are allowed to fail the run.
           if git diff --cached --quiet; then
             echo "No changes to commit (same-day re-run with identical output)."
-          else
-            git commit -m "Auto-refresh map data ($(date -u +%Y-%m-%d))"
-            # ⚠️ REBASE-AND-RETRY, because a bare push loses the WHOLE RUN to a
-            # merge that landed while we worked. Measured 2026-09-21: this job
-            # checked out master at 17:40:45, a PR merged at 17:42:39, and the
-            # push at 17:48:30 was rejected `(fetch first)` — ~8 minutes of
-            # regeneration gone, unrecoverable, because the runner dies with it.
-            # The window is the whole job, and manual dispatches are usually run
-            # while someone is actively merging, so this is routine here rather
-            # than exotic.
-            #
-            # ⚠️ IT MUST STILL FAIL LOUDLY ON A REAL FAILURE — that is the point
-            # of the `|| echo` warning above, and a retry loop is the other way
-            # to lose it. So: only a REJECTED push is retried, the count is
-            # bounded, a rebase CONFLICT aborts and fails (the refresh's data
-            # collided with something a human must look at), and exhausting the
-            # attempts fails. An expired token cannot be swallowed here: it
-            # fails the fetch inside the loop as well as the push, so every
-            # attempt fails and the step exits nonzero.
-            pushed=""
-            for attempt in 1 2 3; do
-              if git push; then pushed=1; break; fi
-              echo "::warning::push rejected (attempt $attempt/3) — master moved; rebasing onto it and retrying"
-              if ! git fetch origin master; then
-                echo "::error::cannot fetch origin/master — this is not a race (auth/network), failing"
-                exit 1
-              fi
-              if ! git rebase origin/master; then
-                git rebase --abort || true
-                echo "::error::regenerated data conflicts with origin/master — a human must resolve this"
-                exit 1
-              fi
+            exit 0
+          fi
+          if [ "$HAS_PAT" != "true" ]; then
+            echo "::error::HEARTBEAT_TOKEN is not set — a PR opened with github.token triggers no checks, so it could never merge (RUNBOOK §3)"
+            exit 1
+          fi
+          day=$(date -u +%Y-%m-%d)
+          branch="bot/refresh-$day-$GITHUB_RUN_ID"
+          git switch -c "$branch"
+          git commit -m "Auto-refresh map data ($day)"
+          git push origin "$branch"
+          url=$(GH_TOKEN="$PAT" gh pr create --base master --head "$branch" \
+            --title "Auto-refresh map data ($day)" \
+            --body "Weekly data refresh from run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Merged by the run once the required checks pass.")
+          echo "Opened $url"
+
+          # The contexts branch protection requires. Kept in step with
+          # tests.yml's job names by tests/test_ci_workflows.py; checks can take
+          # ~3 minutes to appear at all, so "missing" means wait, not fail.
+          required="test url-state"
+          deadline=$((SECONDS + 2400))
+          while :; do
+            checks=$(gh pr checks "$url" --json name,bucket 2>/dev/null) || checks="${checks:-[]}"
+            waiting=""
+            for name in $required; do
+              bucket=$(jq -r --arg n "$name" '[.[] | select(.name == $n) | .bucket] | first // "missing"' <<< "$checks")
+              case "$bucket" in
+                pass) ;;
+                pending|missing) waiting="$waiting $name" ;;
+                *) echo "::error::required check '$name' is '$bucket' — the refresh PR is left open: $url"; exit 1 ;;
+              esac
             done
-            if [ -z "$pushed" ]; then
-              echo "::error::push still rejected after 3 rebase attempts — master is moving faster than this job can land"
+            [ -z "$waiting" ] && break
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::required checks still not passed after 40 min:$waiting — the refresh PR is left open: $url"
               exit 1
             fi
+            sleep 20
+          done
+
+          if ! GH_TOKEN="$PAT" gh pr merge "$url" --merge; then
+            echo "::error::merge refused — the refresh PR is left open: $url"
+            exit 1
           fi
+          state=$(gh pr view "$url" --json state --jq .state)
+          if [ "$state" != "MERGED" ]; then
+            echo "::error::PR reads $state after the merge call — the refresh PR is left open: $url"
+            exit 1
+          fi
+          git push origin --delete "$branch" || echo "::warning::merged, but could not delete $branch"
 
       # Deliberately AFTER the commit: the guard ran before it (it had to — see
       # its step), but an issue should only exist for data that actually landed.

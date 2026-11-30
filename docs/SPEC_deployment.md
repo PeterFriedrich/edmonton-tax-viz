@@ -219,6 +219,11 @@ That is the entire backend.
 2. **Commit if changed.** `git add web/data && git commit || true && git push`.
    The commit only lands if output actually changed, so **git is the change
    detector** — a redundant run pushes nothing.
+   ⚠️ **Since 2026-11-30 the commit lands through a PR, not `git push` to
+   `master`.** `enforce_admins` went on, so the required checks bind admins too.
+   The run pushes a `bot/refresh-*` branch, opens a PR with `HEARTBEAT_TOKEN`,
+   waits for `test` + `url-state`, and merges it; any failure leaves the PR open
+   and skips the deploy (`RUNBOOK.md` §2).
 3. **Emit the two builds.** `scripts/build_site.py --src web --out _site` — the
    shared code-shaping step (`deploy.yml` runs the same one). It also stamps the
    stylesheet link with a content-hash cache-buster (2026-08-02, `RUNBOOK.md` §3c).
