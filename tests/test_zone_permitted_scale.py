@@ -4,12 +4,16 @@ The values themselves are checked by reading the bylaw page (DATA.md §22); what
 a test can catch is a transcription slip that contradicts the file itself.
 """
 import json
+import logging
+import math
 import re
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 sys.path.insert(0, "src")
-from load_zoning import ZONE_CATEGORY
+from load_zoning import ZONE_CATEGORY, permitted_scale
 
 PATH = Path(__file__).resolve().parent.parent / "data" / "zone_permitted_scale.json"
 CODES = json.loads(PATH.read_text())["codes"]
@@ -63,12 +67,6 @@ def test_a_height_modifier_matches_the_height_it_maps_to():
 
 
 # --- permitted_scale: raw zone string -> limits (T-123 step 2) --------------
-import logging
-import math
-
-import pandas as pd
-
-from load_zoning import permitted_scale
 
 
 def _scale(*codes):
@@ -85,7 +83,7 @@ def test_resolves_each_of_the_three_forms():
 
 def test_unknown_scale_is_never_defaulted(caplog):
     caplog.set_level(logging.INFO, logger="load_zoning")
-    cases = ["RM", "RM h99", "RS h12", "MU h16", "MU h16 f3 xx", "RM h16 cf",
+    cases = ["", "  ", "RM", "RM h99", "RS h12", "MU h16", "MU h16 f3 xx", "RM h16 cf",
              "DC2 (1234)", None]
     out = _scale(*cases)
     assert out["permitted_h_m"].isna().all(), out.assign(code=cases)

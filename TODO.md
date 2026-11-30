@@ -433,7 +433,7 @@ item says whether it is worth settling first.
   Small cell counts (1–40 per station); not a published number. Steps:
   1. ✅ **Permitted limits per zone code** (`data/zone_permitted_scale.json`, DATA.md §22):
      10 standard zones, 97.3% of res + com + mix area.
-  2. ✅ **Pipeline** (S267, PR open): `value_grid*.json` gain `permitted_h_m`,
+  2. ✅ **Pipeline** (S267, PR open): `value_grid.json` gains `permitted_h_m`,
      `permitted_far`, `scale_known_frac` and `built_far`, weighted by lot area
      (DATA.md §22, DECISIONS 2026-11-30). A missing or unreadable modifier WARNs
      every run. Local run on stale raw data: only 550 cells within 600 m of a

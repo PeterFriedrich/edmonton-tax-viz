@@ -1,4 +1,5 @@
 import json
+import logging
 import sys
 
 import numpy as np
@@ -959,3 +960,27 @@ def test_export_appends_scale_columns_last_with_nulls(tmp_path):
     assert cells[0][-4:] == [9.5, None, 1.0, 0.2]
     assert cells[1][-4:] == [None, None, 0.0, None]
     assert stats["scale_columns"][-1] == "built_far"
+
+
+def test_a_point_split_across_zones_is_reported_and_keeps_its_first_row(caplog):
+    caplog.set_level(logging.WARNING, logger="export_value_grid")
+    df = _frame([
+        _scale_row(A, 3000.0, 16.0, 2.3, False),
+        _scale_row(A, 3000.0, 23.0, 3.0, False),
+    ])
+    g = build_value_grid(df).iloc[0]
+    assert g["permitted_h_m"] == pytest.approx(16.0)
+    assert "1 point(s) carry more than one zone" in caplog.text
+
+
+def test_a_sliver_of_unknown_land_never_exports_as_fully_known(tmp_path):
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 200000.0, 16.0, 2.3, False),
+        _scale_row(A2, 5.0, nan, nan, False),
+    ])
+    out = tmp_path / "g.json"
+    export_value_grid(df, out)
+    data = json.loads(out.read_text())
+    frac = data["cells"][0][data["columns"].index("scale_known_frac")]
+    assert frac < 1.0

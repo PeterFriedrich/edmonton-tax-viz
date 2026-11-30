@@ -499,15 +499,20 @@ def _cell_scale(elig: pd.DataFrame, point_lots: pd.DataFrame) -> pd.DataFrame:
         "w": w, "wk": wk,
         "wh": wk * p["permitted_h_m"].fillna(0.0),
         "wf": wk * p["permitted_far"].fillna(0.0),
-        "no_limit": known & p["far_no_limit"].astype(bool),
+        # eq(True), not astype(bool): a missing flag must not read as "no limit".
+        "no_limit": known & p["far_no_limit"].eq(True),
     })
     g = df.groupby(["ix", "iy"]).agg(
         w=("w", "sum"), wk=("wk", "sum"), wh=("wh", "sum"), wf=("wf", "sum"),
         no_limit=("no_limit", "any"),
     )
     wk_pos = g["wk"].where(g["wk"] > 0)
+    frac = g["wk"] / g["w"]
+    # Floored, not rounded: a sliver of unknown land must not export as 1.0.
+    step = 10 ** SCALE_DECIMALS["scale_known_frac"]
+    frac = frac.where(frac >= 1.0, np.floor(frac * step) / step)
     return pd.DataFrame({
-        "scale_known_frac": g["wk"] / g["w"],
+        "scale_known_frac": frac,
         "permitted_h_m": g["wh"] / wk_pos,
         "permitted_far": (g["wf"] / wk_pos).where(~g["no_limit"]),
     })

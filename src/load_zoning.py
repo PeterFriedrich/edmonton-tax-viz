@@ -533,6 +533,8 @@ def _resolve_scale(code: str, table: dict) -> tuple[float, float, bool, str]:
     """
     nan = float("nan")
     tokens = code.split()
+    if not tokens:
+        return nan, nan, False, "not_entered"
     base, mods = tokens[0], tokens[1:]
     entry = table.get(base)
     if entry is None:

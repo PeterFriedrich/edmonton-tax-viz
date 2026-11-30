@@ -2378,7 +2378,8 @@ Retrieved 2026-11-30 from this box. For T-123 (permitted scale near LRT).
   `ZONE_CATEGORY`'s developed set, a limit in two forms, a non-positive limit, and an
   `h23` row that does not say 23 m each fail it). It cannot check the values
   against the bylaw: that is a page read.
-- **On the 100 m and 50 m grids** (`value_grid*.json`, T-123 step 2, appended last):
+- **On the 100 m grid** (`value_grid.json`, T-123 step 2, appended last; kept off
+  the 50 m grid, which nothing reads them from and which they grow ~11% gzipped):
   `permitted_h_m`, `permitted_far`, `scale_known_frac` and `built_far`. Each
   property takes its zone from the same point-in-polygon join as the revenue-by-zone
   shares. The cell is weighted by the deduped lot area of its lot-eligible points,

@@ -568,7 +568,13 @@ def run(
         # Both resolutions, from the same grid_input — the second pass re-bins
         # the identical rows, so the two files cannot disagree about the levy.
         export_value_grid(grid_input, GRID_WEB_OUT, cell_m=GRID_CELL_M)
-        export_value_grid(grid_input, GRID_FINE_WEB_OUT, cell_m=GRID_FINE_CELL_M)
+        # The T-123 scale columns stay off the 50 m grid: nothing reads them
+        # there, and they add ~11% gzipped to the Glass fine download.
+        export_value_grid(
+            grid_input.drop(columns=["permitted_h_m", "permitted_far", "far_no_limit",
+                                     "gross_area"], errors="ignore"),
+            GRID_FINE_WEB_OUT, cell_m=GRID_FINE_CELL_M,
+        )
         # Per-neighbourhood assessment over time (docs/SPEC_temporal.md). A side
         # branch: it never enters the hood join, it just writes its own compact
         # file. Needs the historical aggregate, which download_data.py fetches;
