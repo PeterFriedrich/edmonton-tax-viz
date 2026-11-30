@@ -2,8 +2,8 @@
   "data_year": 2026,
   "rate_year": 2026,
   "zoning_year": 2024,
-  "generated": "2026-11-23",
-  "last_checked": "2026-11-23",
+  "generated": "2026-11-30",
+  "last_checked": "2026-11-30",
   "banner": null,
   "municipal_rates": {
     "unit": "per $1,000 assessed",
@@ -76,5 +76,5 @@
       "unzoned": 9239
     }
   },
-  "_geojson_sha256": "87d54261f9c60afb430fe8e06a9a9d5d5b8f6c02c7267ee2b685110c4b8f2256"
+  "_geojson_sha256": "d0f873a6ee88d37ac910641f65e4057c708f92042d5ff85b885b491998a45eda"
 }
