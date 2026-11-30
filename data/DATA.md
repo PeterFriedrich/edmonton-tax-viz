@@ -2364,8 +2364,10 @@ Retrieved 2026-11-30 from this box. For T-123 (permitted scale near LRT).
   RM h16/h23/h28 with FAR 2.3/3.0/3.8, RL h50/h65 with FAR 4.5/5.5); and MU, where
   the bylaw sets no number and the map's `h` and `f` modifiers ARE the limits
   (`MU h16 f3.5 cf`). Measured once, 2026-11-30: every modifier on the map then was
-  in its table, and 4 polygons (RSM 2, RM 1, MU 1) carried none. Nothing re-checks
-  this yet: T-123 step 2 flags an unmatched modifier on every pipeline run.
+  in its table, and 4 polygons (RSM 2, RM 1, MU 1) carried none. Since T-123 step 2,
+  `load_zoning.permitted_scale` re-checks it on every pipeline run: a missing or
+  unreadable modifier WARNs with the codes and property counts (2026-11-30 run: RM 1,
+  MU 1). That warning goes only to the log; a weekly issue is planned for step 3.
 - ⚠️ **RS (9.5 m) is lower than RSF (12 m).** The mature-area small-scale zone
   permits less height than the suburban flex one. The RS page marks 4.1.6 as
   amended, so this can move: re-read the page when the bylaw changes.
@@ -2376,3 +2378,15 @@ Retrieved 2026-11-30 from this box. For T-123 (permitted scale near LRT).
   `ZONE_CATEGORY`'s developed set, a limit in two forms, a non-positive limit, and an
   `h23` row that does not say 23 m each fail it). It cannot check the values
   against the bylaw: that is a page read.
+- **On the 100 m and 50 m grids** (`value_grid*.json`, T-123 step 2, appended last):
+  `permitted_h_m`, `permitted_far`, `scale_known_frac` and `built_far`. Each
+  property takes its zone from the same point-in-polygon join as the revenue-by-zone
+  shares. The cell is weighted by the deduped lot area of its lot-eligible points,
+  the Glass lot-acre basis. `scale_known_frac` is the share of that land whose scale
+  is known. Height and FAR average over the known land only, so DC or industrial
+  land greys a cell out instead of pulling it low. `permitted_far` is null when any
+  known land is RS/RSF/RSM, which have no FAR limit to average. `built_far` is the
+  neighbourhood `far` formula per cell (null where no floor area is recorded).
+  2026-11-30 local run, on stale raw data: 26,047 of 34,662 cells have a permitted
+  height, 2,137 a permitted FAR, 8,586 have no known scale, and only 550 cells lie
+  within a 600 m walk of a station, 310 of them with known scale.

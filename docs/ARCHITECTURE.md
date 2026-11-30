@@ -405,6 +405,12 @@ parks, river valley). Returns a stats dict.
   exists to replace. `null` where no property in the cell can reach an
   amenity — never a large sentinel, which a filter would read as a real
   "far away".
+- **Permitted scale + built FAR** (when `permitted_h_m` / `gross_area` are
+  present with `lot_size` — `main.py` attaches `load_zoning.permitted_scale`
+  per property from the revenue-by-zone join): `permitted_h_m`,
+  `permitted_far`, `scale_known_frac` weighted by the deduped lot area of the
+  cell's eligible points; `built_far` = Σ `gross_area` ÷ lot m². Unknown scale is
+  null, never a default (data/DATA.md §22).
 - `check_lot_acre_bounds(df, boundaries)`: physical-bound validation —
   per-hood deduped lot acres ≤ boundary acres, `KNOWN_BOUND_OUTLIERS`
   (PEMBINA) exempt; RAISES on any new violation. `main.py` runs it before

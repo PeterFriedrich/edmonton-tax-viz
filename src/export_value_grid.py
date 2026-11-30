@@ -66,6 +66,11 @@ LRT station / catchment school, from amenity_distance attached upstream per
 property) are omitted when those columns are absent. They are the MEDIAN of
 the cell's properties, and ``null`` where no amenity is reachable — never a
 large sentinel, which a filter would read as a real "far away".
+
+``permitted_h_m`` / ``permitted_far`` / ``scale_known_frac`` / ``built_far``
+(TODO T-123, data/DATA.md §22) come last, need ``lot_size``, and are omitted
+without ``permitted_h_m`` (the scale three) or ``gross_area`` (``built_far``).
+See ``_cell_lot_metrics`` for how a cell is weighted.
 """
 
 import json
