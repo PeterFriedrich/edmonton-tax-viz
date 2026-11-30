@@ -255,9 +255,6 @@ def main(argv: list[str] | None = None) -> int:
         if isinstance(old_grids, dict):
             unpins += [(f"grid_columns[{n}]", old_grids[n], grid_columns.get(n, []))
                        for n in old_grids]
-        elif old_grids:
-            # The pre-2026-11-30 shared list: every grid had to carry all of it.
-            unpins += [(f"grid_columns[{n}]", old_grids, grid_columns[n]) for n in grids]
         for key, before, after in unpins:
             for column in sorted(set(before) - set(after)):
                 logger.warning("  %-28s UNPINNED — removed from %s", column, key)
