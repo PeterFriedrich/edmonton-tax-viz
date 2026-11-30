@@ -33,7 +33,23 @@ def test_limits_are_positive_or_explicitly_absent():
         for row in rows:
             if "max_height_m" in row:
                 assert row["max_height_m"] > 0, code
-                assert row["max_far"] is None or row["max_far"] > 0, code
+                # "no_limit" = the bylaw sets none; null would read as unknown.
+                assert row["max_far"] == "no_limit" or row["max_far"] > 0, code
+
+
+def test_map_modifier_codes_read_height_from_h_and_far_from_f():
+    for code, entry in CODES.items():
+        if "from_map_modifiers" in entry:
+            assert entry["from_map_modifiers"] == {"max_height_m": "h", "max_far": "f"}, code
+
+
+def test_limits_are_the_zone_base_not_bonuses_or_use_allowances():
+    # DECISIONS 2026-11-30: hotel height (30 m), the CG residential FAR cap (2.0)
+    # and the inclusive-design FAR bonuses depend on the project, not the zone.
+    assert CODES["CB"]["max_height_m"] == CODES["CG"]["max_height_m"] == 16.0
+    assert CODES["CG"]["max_far"] == 3.5
+    assert CODES["RM"]["by_modifier"]["h16"]["max_far"] == 2.3
+    assert CODES["RL"]["by_modifier"]["h50"]["max_far"] == 4.5
 
 
 def test_a_height_modifier_matches_the_height_it_maps_to():
