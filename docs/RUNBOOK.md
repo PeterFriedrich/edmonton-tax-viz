@@ -782,37 +782,35 @@ Triage by which step failed, in the run log:
   node tools/profiling/verify-smoke.js http://localhost:8931/index.html
   node tools/profiling/verify-smoke.js http://localhost:8931/full/index.html
   ```
-- **"Commit regenerated data + heartbeat if changed"** with **`GH006: Protected
-  branch update failed` / `Required status check "test" is expected`** (first
-  seen 2026-08-31) — **not a data failure.** Every guard above it passed and the
-  GeoJSON regenerated; the push to `master` was refused by branch protection.
-  A commit pushed straight to `master` carries no check results yet, so a
-  required `test` context can never be satisfied by a direct push — only an
-  identity that BYPASSES protection can land it.
-  - **Cause:** `master` gained a required status check
-    (`gh api repos/PeterFriedrich/edmonton-tax-viz/branches/master/protection`)
-    while the run was pushing as the `github-actions` bot, which is not an
-    admin. ⚠️ **Check `gh secret list` first** — if it is empty,
-    `HEARTBEAT_TOKEN` is unset and `refresh.yml` fell back to `github.token`
-    (see §3; the fallback is silent).
-  - **Fix:** set `HEARTBEAT_TOKEN` to a fine-grained PAT of an admin (§3 has the
-    exact scopes). Protection is configured `enforce_admins: false`, so a push
-    authenticated as the owner bypasses the required check while PR merges stay
-    gated.
-  - ⚠️ **Then DISPATCH A FRESH RUN — do not `gh run rerun` the failed one**
-    (learned the hard way 2026-08-31). A re-run checks out the SHA its ORIGINAL
-    trigger fired at, so once `master` has moved since — and it will have, if
-    you merged the fix — the push fails again with a *different* error,
-    `! [rejected] master -> master (fetch first)`. That is a stale base, not a
-    permissions problem, and it says nothing about whether the token worked.
-    Use `gh workflow run refresh.yml --ref master`.
-  - ⚠️ **It is not self-healing and not urgent.** The site keeps serving
-    last-good data, but `last_checked` never bumped, so the **staleness banner
-    appears to visitors 14 days after the last SUCCESSFUL run** — and every
-    following Monday fails identically until the token is set.
-  - Distinguish from an **expired** PAT, which fails the push with a 403 auth
-    error rather than `GH006`. `GH006` means authentication succeeded and
-    *protection* declined.
+- **"Commit regenerated data + heartbeat if changed"** — since 2026-11-30 the
+  refresh lands its data through a PR, not a push to `master`. The step pushes
+  a `bot/refresh-<date>-<run id>` branch, opens a PR with `HEARTBEAT_TOKEN`,
+  waits up to 40 min for the required `test` and `url-state` checks, and merges
+  it. **Every failure leaves the PR open** with the data in it, and the deploy
+  does not run. The `::error::` line names the case:
+  - **`HEARTBEAT_TOKEN is not set`**: see §3. A PR opened with `github.token`
+    triggers no checks, so it could never merge.
+  - **`required check '<name>' is 'fail'`** (or `cancel`): open the PR and
+    read that check. A red `test` on a data-only PR is a real failure. A red
+    `url-state` means the new data broke a render. When it's fixed, merge the
+    PR yourself and run `deploy.yml` (Actions → Deploy → Run workflow). The
+    merge alone deploys nothing, because `deploy.yml` excludes `web/data/**`.
+  - **`still not passed after 40 min`**: the checks were slow or never
+    started. If they are green now, merge the PR and run `deploy.yml`.
+  - **`merge refused` / `PR reads OPEN`**: usually a conflict with something
+    merged mid-run. Resolve it on the PR, merge, run `deploy.yml`.
+  - **A 403 or auth error on the branch push or `gh pr create`**: the token
+    expired, or it lacks **Pull requests: Read and write** (§3).
+  - ⚠️ **Don't leave a failed refresh PR open past the next Monday.** The next
+    run opens its own PR from `master`, and two open refresh PRs touch the same
+    files. Close the older one once the newer one merges.
+  - **History, for the old `GH006` error:** until 2026-11-29 the step pushed
+    straight to `master` with an admin token, relying on `enforce_admins:
+    false` to skip the required checks. A server-ops hardening batch turned
+    `enforce_admins` on (`~/server-ops/security/HARDENING.md`, 2026-11-29), and
+    the 11-30 run died on `GH006 … 2 of 2 required status checks are expected`.
+    Its retry loop then misreported that as "master moved". If `GH006` shows up
+    again, something is pushing to `master` directly. Find it.
 - **Commit/deploy steps, otherwise** — transient GitHub issues; re-run.
 
 **Loud warnings worth a look even on green runs:** unknown zone / road-class
@@ -858,17 +856,18 @@ workflow. The banner clears itself on the next successful run — there is no
 falls back to `github.token` when it doesn't. A push authenticated by a PAT
 counts as repo activity; one by `GITHUB_TOKEN` may not.
 
-⚠️ **The secret used to be an *upgrade*; since `master` gained a required status
-check it is a DEPENDENCY** (2026-08-31). The `github.token` fallback cannot push
-to a protected `master` — it is not an admin, so it cannot bypass the required
-`test` context, and a direct push can never satisfy it. The fallback makes an
-unset secret **silent**: the workflow ran for months as the bot and only turned
-red when protection arrived. If `gh secret list` is empty, this is unset. See §2
-for the `GH006` triage.
+⚠️ **The secret is a DEPENDENCY, not an upgrade.** It is how the refresh PR gets
+its required checks: a PR opened with `github.token` triggers no workflows, so
+`test` would never report and the PR could never merge. The commit step checks
+for the secret and fails at once, saying so (2026-11-30). Before that, the
+fallback made an unset secret silent for months (2026-08-31). If
+`gh secret list` is empty, it is unset. See §2 for the commit-step triage.
 
 To create or rotate it: GitHub → Settings → Developer settings →
 **Fine-grained tokens** → repo access limited to `edmonton-tax-viz`, repository
-permission **Contents: Read and write** (nothing else). Add it at repo →
+permissions **Contents: Read and write** and **Pull requests: Read and
+write** (nothing else; the second since 2026-11-30, when the refresh started
+landing through a PR). Add it at repo →
 Settings → Secrets and variables → Actions → `HEARTBEAT_TOKEN`.
 
 **Fine-grained tokens expire (366 days max), and that is fine here.** When it
