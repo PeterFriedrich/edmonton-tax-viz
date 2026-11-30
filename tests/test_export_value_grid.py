@@ -984,3 +984,13 @@ def test_a_sliver_of_unknown_land_never_exports_as_fully_known(tmp_path):
     data = json.loads(out.read_text())
     frac = data["cells"][0][data["columns"].index("scale_known_frac")]
     assert frac < 1.0
+
+
+def test_a_missing_no_limit_flag_is_not_read_as_no_limit():
+    df = _frame([
+        _scale_row(A, 3000.0, 16.0, 2.3, False),
+        _scale_row(A2, 1000.0, 16.0, 2.3, None),  # flag lost in a merge
+    ])
+    df["far_no_limit"] = df["far_no_limit"].astype(object)
+    g = build_value_grid(df).iloc[0]
+    assert g["permitted_far"] == pytest.approx(2.3)
