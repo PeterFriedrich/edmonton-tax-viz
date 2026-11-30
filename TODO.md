@@ -439,12 +439,33 @@ item says whether it is worth settling first.
      every run. Local run on stale raw data: only 550 cells within 600 m of a
      station, 310 with known scale. ✅ The four are pinned for `value_grid.json` in
      `check_served_columns` (S269; the pin is per grid now, DECISIONS 2026-11-30).
-  3. **Dev-build mode** (in Uses): cells coloured by permitted scale, with the Infill
-     600 m / 800 m LRT walk filter reused. Full-only first, as Infill and Change over time
-     were. Grey for unknown scale (`scale_known_frac`), never low. Web change: Peter
-     merges. Also here: the weekly issue for a new zone code or modifier (the
-     `check_permit_names` pattern; Peter: "whatever is easier", so deferred to when
-     the numbers become visible).
+  3. **Dev-build mode** (in Uses). Plan locked S269 (Peter picked all three
+     recommended options; DECISIONS rows land with the PR, citing its tests):
+     - A `#usesmode` toggle in Uses, *Land use* / *Permitted height*, following the
+       `#devmode` pattern: an internal view (like `infill`) with the Uses button kept
+       active. Full-only comes free (Uses is full-only).
+     - A flat 100 m grid from `value_grid.json` only (the scale columns are not in the
+       50 m grid); pinned to `CELLS.cellGlass` as Infill is.
+     - **Colour: six stepped classes** on the bylaw steps, ≤10 · ≤12 · ≤16 · ≤23 · ≤45 ·
+       >45 m, sampled from the chosen palette. Served cells cluster at 10/12/16/23 m
+       with a tail to 85 m, so a continuous ramp would spend its range on the tail.
+     - **Grey where `scale_known_frac` < 0.5 or null** (~1,140 partial + ~8,600 none).
+       A NEW grey, guarded distinct from `SET_ASIDE_COLOR` and `GLASS_PLANE_COLOR` in
+       `tests/test_set_aside_colour.py`.
+     - **Walk filter: LRT 600 m AND a new LRT 800 m band** in Uses; the school band
+       stays Infill-only and Infill is unchanged. This amends DECISIONS 2026-08-26
+       (amenity filter Infill-only; `verify-amenity.js` asserts it) — mark that row.
+       Note `AMENITY_BANDS` holds one LRT value today.
+     - Tooltip: permitted height, permitted FAR (or "no FAR limit"), known share,
+       built FAR. Blurb via a new COPY_DECISIONS row (B8 shape) before the copy ships.
+     - A verify script: coloured / grey / in-band counts re-derived from the raw
+       columns (the `verify-amenity.js` pattern); URL state (`view=uses&mode=height`).
+     - Touch points in `web/index.html`: `applyView`, `syncAmenityControls`,
+       `amenityInBand`, `buildLayers` (uses ~4736), tooltip (~6446/6549),
+       `refreshLegend` (`usesLegendCats`), blurb dispatch (~1647), URL write/read
+       (~8284/8386), CONTROLS_MATRIX §2/§4.
+     - Then, separately (CI change, own plan): the weekly issue for a new zone code or
+       modifier (the `check_permit_names` pattern).
   4. **Station ranking:** permitted scale against actual value per acre (the Money
      grid), so "underzoned" is permitted vs. built, not code names alone.
 

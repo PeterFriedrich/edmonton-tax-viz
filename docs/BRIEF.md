@@ -431,6 +431,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-11-30** — **Zone permitted scale is the zone's BASE limit: no FAR bonuses, no use-specific heights, and an unentered code is unknown, never a default** (S266, T-123 step 1, under Peter's "start on step 1"; his … … Rejected: bonus-inclusive FAR (it would rank every zone by a project choice).
 - **2026-11-30** — **The 100 m grid carries permitted scale weighted by lot area, plus built FAR, in the PUBLIC `value_grid.json` (not the 50 m grid: +11% gzipped for nothing that reads it); unknown scale is null and … … Rejected: the cell-centre zone (S266 scratch), which misreads cells straddling a boundary, and stations sit on arterials where zones change; also a dev-build-only file, which kept the numbers private …
 - **2026-11-30** — **The weekly refresh lands its data through a PR that waits for the required checks, not a direct push to `master`; `enforce_admins` stays ON** (Peter, S268: "we can just do 2 right away", option 2 … … Rejected: undoing `enforce_admins` (reopens the bypass the hardening closed); repo auto-merge (off in settings, and an in-job wait keeps the deploy after the merge).
+- **2026-11-30** — **Each value grid is pinned to its own columns: `grid_columns` maps the grid's file name to its list** (Peter, S269: "yeah sure").
 
 ## Open work
 
