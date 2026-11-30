@@ -346,7 +346,6 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-09-21** — **Road overlay pieces shorter than 1 m are dropped from the metric — the same artefact `load_bike.py` fixed on 2026-09-20, in the module where the cleanup had been applied to the display half only.**
 - **2026-09-21** — **Two readouts outside the decided S7 set get `<` floors — road metres at `<0.1` and the residential revenue share at `<1%` — on Peter's rule: "I don't want to hide activity from people, just say its …
 - **2026-09-21** — **The specialist build moves from `/full/` to `/dev-build-full/`, and the old path is a CLEAN 404 — no redirect stub.**
-- **2026-09-21** — **`refresh.yml`'s push is REBASED AND RETRIED, because a bare push loses the entire run to any merge that lands mid-job — and the retry is built so a REAL failure still fails loudly.** … ⚠️ **Measured, not anticipated:** a manual dispatch checked out master at **17:40:45**, a PR merged at **17:42:39**, and the push at **17:48:30** was rejected `!
 - **2026-09-21** — **REOPENED 2026-10-08 — the light-mode hold is lifted; see that row.**
 - **2026-09-22** — **REOPENED 2026-10-08 — readers want it, so the hold is lifted; the costing below still holds and shapes the plan.**
 - **2026-09-22** — **The full build's `$ revenue / road metre` tooltip row gates on the Ratio lens's own floor (`RATIO_DENOMS.roads.floor`, 5 m/acre), not on `> 0`, because the two surfaces compute the same quotient …
@@ -431,6 +430,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-11-29** — **Open TODO items carry stable IDs (`T-<n>`), ported by hand from the template** (Peter: "yeah sure", S265; template #105).
 - **2026-11-30** — **Zone permitted scale is the zone's BASE limit: no FAR bonuses, no use-specific heights, and an unentered code is unknown, never a default** (S266, T-123 step 1, under Peter's "start on step 1"; his … … Rejected: bonus-inclusive FAR (it would rank every zone by a project choice).
 - **2026-11-30** — **The 100 m grid carries permitted scale weighted by lot area, plus built FAR, in the PUBLIC `value_grid.json` (not the 50 m grid: +11% gzipped for nothing that reads it); unknown scale is null and … … Rejected: the cell-centre zone (S266 scratch), which misreads cells straddling a boundary, and stations sit on arterials where zones change; also a dev-build-only file, which kept the numbers private …
+- **2026-11-30** — **The weekly refresh lands its data through a PR that waits for the required checks, not a direct push to `master`; `enforce_admins` stays ON** (Peter, S268: "we can just do 2 right away", option 2 … … Rejected: undoing `enforce_admins` (reopens the bypass the hardening closed); repo auto-merge (off in settings, and an in-job wait keeps the deploy after the merge).
 
 ## Open work
 
