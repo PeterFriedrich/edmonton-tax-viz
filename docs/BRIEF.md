@@ -430,6 +430,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-11-23** — **The About sentence calls exempt land the likely main cause of the 11% levy gap, not the established one** (Peter: "okay soften i guess").
 - **2026-11-29** — **Open TODO items carry stable IDs (`T-<n>`), ported by hand from the template** (Peter: "yeah sure", S265; template #105).
 - **2026-11-30** — **Zone permitted scale is the zone's BASE limit: no FAR bonuses, no use-specific heights, and an unentered code is unknown, never a default** (S266, T-123 step 1, under Peter's "start on step 1"; his … … Rejected: bonus-inclusive FAR (it would rank every zone by a project choice).
+- **2026-11-30** — **The 100 m grid carries permitted scale weighted by lot area, plus built FAR, in the PUBLIC `value_grid.json` (not the 50 m grid: +11% gzipped for nothing that reads it); unknown scale is null and … … Rejected: the cell-centre zone (S266 scratch), which misreads cells straddling a boundary, and stations sit on arterials where zones change; also a dev-build-only file, which kept the numbers private …
 
 ## Open work
 
