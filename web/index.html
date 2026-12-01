@@ -1946,7 +1946,9 @@
                     // Infill amenity bands, each independent (SPEC_development.md
                     // "Amenity distance"). Persist across view switches like the
                     // rest of the layers panel.
-                    amenity: { lrt: false, lrt800: false, school: false },
+                    // One set of bands PER VIEW: both views offer a 600 m LRT row, and a
+                    // shared flag let a tick in one filter the other (#894 review).
+                    amenity: { infill: { lrt: false, school: false }, height: { lrt: false, lrt800: false } },
                     ratioDenom: "roads", // Ratio-view denominator (RATIO_DENOMS); persists like denom
                     devMetric: "units", // Development-view sub-metric: units | permits per acre
                     devWindow: "long", // Development-view activity window: 3yr (recent) | 5yr | long (WINDOWS.permitsLong, the default)
@@ -2123,10 +2125,11 @@
     const AMENITY_BANDS = { lrt: 600, lrt800: 800, school: 800 };
     // Which rows each view offers (DECISIONS 2026-12-01, amending 2026-08-26's
     // Infill-only rule): Infill asks "room near transit and schools?", Permitted
-    // height asks "what may be built within a walk of a station?". The state
-    // persists across views, so a band ticked in one view must not filter the
-    // other — every test below goes through this list.
+    // height asks "what may be built within a walk of a station?". Each view
+    // keeps its own bands (state.amenity[view]), so a band ticked in one view
+    // never filters the other, even the 600 m row both offer.
     const AMENITY_ROWS = { infill: ["lrt", "school"], height: ["lrt", "lrt800"] };
+    const amenityOf = (v = state.view) => state.amenity[v] || {};
     const AMENITY_COL = { lrt: "dist_lrt_m", lrt800: "dist_lrt_m", school: "dist_school_m" };
     // Whether a row can be offered at all: this view lists it, and the column
     // is in the file.
@@ -2134,7 +2137,7 @@
       (AMENITY_ROWS[state.view] || []).includes(k) &&
       (k === "school" ? gridData.hasDistSchool : gridData.hasDistLrt);
     const amenityOn = () => Object.keys(AMENITY_BANDS)
-      .filter(k => state.amenity[k] && amenityOfferable(k));
+      .filter(k => amenityOf()[k] && amenityOfferable(k));
     // Whether any band is actually filtering right now.
     const amenityActive = () => amenityOn().length > 0;
     // A cell is in band when it clears EVERY active band. ⚠️ A null distance
@@ -2958,7 +2961,7 @@
         getPosition: d => [d[0], d[1]], // cell SW corner
         getFillColor: d => amenityInBand(d) ? tc(AMENITY_HIGHLIGHT_COLOR) : [0, 0, 0, 0],
         pickable: false, // the hood hover layer keeps the tooltip
-        updateTriggers: { getFillColor: [state.amenity.lrt, state.amenity.school, state.theme] },
+        updateTriggers: { getFillColor: [state.amenity.infill.lrt, state.amenity.infill.school, state.theme] },
       });
     }
 
@@ -7869,11 +7872,13 @@
     // never reach here. State persists across view switches like the rest of
     // the layers panel.
     function applyAmenity(which, checked) {
-      state.amenity[which] = checked;
+      const s = amenityOf();
+      if (!Object.hasOwn(s, which)) return;
+      s[which] = checked;
       // The two LRT bands nest (600 m sits inside 800 m), so both on would just
       // be the 600 m band under two ticks. One at a time.
-      if (checked && which === "lrt" && state.view === "height") state.amenity.lrt800 = false;
-      if (checked && which === "lrt800") state.amenity.lrt = false;
+      if (checked && which === "lrt" && Object.hasOwn(s, "lrt800")) s.lrt800 = false;
+      if (checked && which === "lrt800") s.lrt = false;
       syncAmenityControls(state.view);
       // Blurb before layers — the label sweep measures the title's live rect.
       setBlurb(currentBlurb());
@@ -7892,7 +7897,7 @@
         // amenityOfferable reads state.view; v is always it (applyView sets it first).
         const show = v === state.view && amenityOfferable(k);
         document.getElementById(`amenity-${k}-row`).style.display = show ? "block" : "none";
-        document.getElementById(`amenity-${k}-on`).checked = state.amenity[k];
+        document.getElementById(`amenity-${k}-on`).checked = !!amenityOf()[k];
         if (show) shown++;
       });
       document.getElementById("amenity-hd").style.display = shown ? "block" : "none";
@@ -7909,7 +7914,9 @@
       const inUses = v === "uses" || v === "height";
       if (inUses && !gridStore[CELLS.cellGlass])
         loadGridData(CELLS.cellGlass).then(() => {
-          if (state.view === "uses" || state.view === "height") syncUsesMode();
+          // Only on a landed grid: a failed fetch resolves with gridStore still
+          // empty, and re-syncing then would loop forever on the settled promise.
+          if (gridStore[CELLS.cellGlass] && (state.view === "uses" || state.view === "height")) syncUsesMode();
         });
       const show = inUses && heightOfferable();
       document.getElementById("usesmode-hd").style.display = show ? "block" : "none";
@@ -8454,7 +8461,7 @@
         if (state.devMetric !== "units") put("metric", state.devMetric);
         if (state.devWindow !== "long") put("window", state.devWindow);
         if (v === "development" && !state.devGrid) put("detail", "hood");
-        const am = Object.keys(state.amenity).filter(k => state.amenity[k]);
+        const am = amenityOn();
         if (v === "infill" && am.length) put("amenity", am.join(","));
       } else if (v === "services") {
         put("view", "services");
@@ -8552,7 +8559,7 @@
         if (state.view === "development" && offered(q('#devdetail button[data-devdetail="%"]', dd)))
           applyDevDetail(dd);
         for (const k of (p.get("amenity") || "").split(","))
-          if (Object.hasOwn(state.amenity, k)) tick(document.getElementById(`amenity-${k}-on`));
+          if (Object.hasOwn(amenityOf(), k)) tick(document.getElementById(`amenity-${k}-on`));
       } else if (view === "services") {
         await applyView("services");
         const on = p.get("on");
@@ -8579,7 +8586,7 @@
           syncUsesMode();
           if (offered(q('#usesmode button[data-usesmode="%"]', "height"))) await applyView("height");
           for (const k of (p.get("amenity") || "").split(","))
-            if (Object.hasOwn(state.amenity, k)) tick(document.getElementById(`amenity-${k}-on`));
+            if (Object.hasOwn(amenityOf(), k)) tick(document.getElementById(`amenity-${k}-on`));
         } else if (p.get("prisms") === "1") tick(document.getElementById("uses-prisms-on"));
       } else if (view === "lab") {
         await applyView(LAB_VIEWS.includes(p.get("exp")) ? p.get("exp") : state.lab);

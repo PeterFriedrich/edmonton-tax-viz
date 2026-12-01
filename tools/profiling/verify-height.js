@@ -54,7 +54,8 @@ function check(name, ok, detail) {
       schoolRow: ${shown('amenity-school-row')},
       lrtChecked: document.getElementById('amenity-lrt-on').checked,
       lrt800Checked: document.getElementById('amenity-lrt800-on').checked,
-      amenity: JSON.parse(JSON.stringify(state.amenity)),
+      amenity: JSON.parse(JSON.stringify(state.amenity.height)),
+      infillAmenity: JSON.parse(JSON.stringify(state.amenity.infill)),
       title: document.getElementById('title-h').textContent,
       blurb: document.getElementById('title-p').textContent,
       legend: [...document.querySelectorAll('#legend-cats .cat')].map(e => e.textContent),
@@ -183,6 +184,27 @@ function check(name, ok, detail) {
   check('infill: no 800 m row, and the 800 m state does not filter',
     !c.lrt800Row && !c.layers.includes('infill-amenity-grid') && c.amenity.lrt800,
     JSON.stringify({ row: c.lrt800Row, layers: c.layers, amenity: c.amenity }));
+  check('infill: the link does not carry height\'s 800 m band', c.hash === 'view=development&mode=infill', c.hash);
+
+  // 6b. The 600 m row is offered by BOTH views. Ticking it in Infill must not
+  // filter Permitted height, nor turn on next to height's 800 m band.
+  await click('#amenity-lrt-on');
+  await page.waitForTimeout(1000);
+  c = await chrome();
+  check('infill: 600 m ticked there is Infill\'s own', c.infillAmenity.lrt && !c.amenity.lrt && c.amenity.lrt800,
+    JSON.stringify({ infill: c.infillAmenity, height: c.amenity }));
+  await click('#views button[data-view="uses"]');
+  await page.waitForTimeout(1500);
+  await click('#usesmode button[data-usesmode="height"]');
+  await page.waitForTimeout(3000);
+  c = await chrome();
+  r = await raw(800);
+  check('height again: only its own 800 m band is on (600 m box unticked)',
+    c.lrt800Checked && !c.lrtChecked && c.hash === 'view=uses&mode=height&amenity=lrt800',
+    JSON.stringify({ lrt: c.lrtChecked, lrt800: c.lrt800Checked, hash: c.hash }));
+  check('height again: drawn = the raw 800 m band, not 600 m', c.drawn === r.n, `drawn=${c.drawn} raw800=${r.n}`);
+  await click('#amenity-lrt800-on');  // untick: step 7 expects no band
+  await page.waitForTimeout(1000);
 
   // 7. Back to Uses: Land use is unchanged.
   await click('#views button[data-view="uses"]');

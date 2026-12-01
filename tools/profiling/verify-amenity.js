@@ -69,7 +69,7 @@ function check(name, ok, detail) {
       schoolRow: getComputedStyle(document.getElementById('amenity-school-row')).display !== 'none',
       lrtChecked: document.getElementById('amenity-lrt-on').checked,
       schoolChecked: document.getElementById('amenity-school-on').checked,
-      amenity: JSON.parse(JSON.stringify(state.amenity)),
+      amenity: JSON.parse(JSON.stringify(state.amenity.infill)),
       hasDistLrt: typeof gridData !== 'undefined' && !!(gridData && gridData.hasDistLrt),
       hasDistSchool: typeof gridData !== 'undefined' && !!(gridData && gridData.hasDistSchool),
       blurb: document.getElementById('title-p').textContent,
