@@ -439,7 +439,10 @@ item says whether it is worth settling first.
      every run. Local run on stale raw data: only 550 cells within 600 m of a
      station, 310 with known scale. ✅ The four are pinned for `value_grid.json` in
      `check_served_columns` (S269; the pin is per grid now, DECISIONS 2026-11-30).
-  3. **Dev-build mode** (in Uses). Plan locked S269 (Peter picked all three
+  3. ✅ **Dev-build mode** (in Uses). **Built S270 (2026-12-01), PR open** as planned below;
+     `verify-height.js` (32 checks), DECISIONS 2026-12-01, COPY_DECISIONS BH1. First read:
+     249 of the 546 cells within 600 m are grey (DC/special areas near stations), so
+     step 4's ranking must carry the known share. Plan locked S269 (Peter picked all three
      recommended options; DECISIONS rows land with the PR, citing its tests):
      - A `#usesmode` toggle in Uses, *Land use* / *Permitted height*, following the
        `#devmode` pattern: an internal view (like `infill`) with the Uses button kept
@@ -455,6 +458,12 @@ item says whether it is worth settling first.
      - **Walk filter: LRT 600 m AND a new LRT 800 m band** in Uses; the school band
        stays Infill-only and Infill is unchanged. This amends DECISIONS 2026-08-26
        (amenity filter Infill-only; `verify-amenity.js` asserts it) — mark that row.
+     - ⚠️ **Open (Peter's call): no readout on a phone.** Hover is per cell and touch has
+       no hover, and a tapped cell names no hood, so `temporalClick` only closes the peek
+       card: on a phone no height can be read anywhere. Found by `/code-review` on #894;
+       CONTROLS_MATRIX §4 records "no touch readout" but no decision does. Options: a
+       small cell card on tap (the Services lesson: the card is a phone's only readout),
+       or decide it stays full-build/desktop-only and add a DECISIONS row.
        Note `AMENITY_BANDS` holds one LRT value today.
      - Tooltip: permitted height, permitted FAR (or "no FAR limit"), known share,
        built FAR. Blurb via a new COPY_DECISIONS row (B8 shape) before the copy ships.

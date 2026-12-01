@@ -141,3 +141,43 @@ def test_shared_set_aside_is_distinct_from_glass_plane_and_diverging_ramp(theme)
     for end in (_const("INFILL_POS", theme), _const("INFILL_NEG", theme)):
         arm = _sample([(0.0, centre), (1.0, end)])
         assert min(de2000(aside, c) for c in arm) >= FLOOR
+
+
+def _height_classes(stops):
+    # Permitted height samples the active ramp at start + (1 - start) * i / n,
+    # i = 0..n (heightRampAt: heightColor, the legend). Read the step count and
+    # the start, so a new class or a moved start is checked.
+    m = re.search(r"const HEIGHT_STEPS = \[([^\]]+)\]", HTML)
+    assert m, "HEIGHT_STEPS"
+    n = len(m.group(1).split(","))
+    m = re.search(r"const HEIGHT_RAMP_START = ([0-9.]+);", HTML)
+    assert m, "HEIGHT_RAMP_START"
+    start = float(m.group(1))
+    out = []
+    for i in range(n + 1):
+        t = start + (1 - start) * i / n
+        for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+            if t <= t1:
+                f = (t - t0) / (t1 - t0)
+                out.append(tuple(round(c0[k] + f * (c1[k] - c0[k])) for k in range(3)))
+                break
+    assert len(out) == n + 1, (start, n, out)
+    return out
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_unknown_scale_grey_is_distinct_from_everything_beside_it(theme):
+    """Permitted height (T-123 step 3) greys cells whose zoning limit is known
+    for under half their land. That grey must not read as a height class in
+    any palette, nor as the plane it sits on, nor as set-aside land."""
+    unknown = _const("UNKNOWN_SCALE_COLOR", theme)
+    others = {"GLASS_PLANE_COLOR": _const("GLASS_PLANE_COLOR", theme),
+              "SET_ASIDE_COLOR": _const("SET_ASIDE_COLOR", theme)}
+    for name, (stops, own) in RAMPS[theme].items():
+        if own:
+            others[f"{name}.setAside"] = own
+        for i, c in enumerate(_height_classes(stops)):
+            others[f"{name} class {i}"] = c
+    worst = min(others, key=lambda k: de2000(unknown, others[k]))
+    assert de2000(unknown, others[worst]) >= FLOOR, (
+        theme, worst, others[worst], round(de2000(unknown, others[worst]), 1))
