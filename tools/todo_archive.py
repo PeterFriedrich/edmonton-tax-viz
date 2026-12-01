@@ -82,12 +82,33 @@ def main(allow_open_children=False):
             segments.append(cur)
         else:
             cur[1].append(l)
+    # An item's trailing blank lines are layout, not item. Archived with it,
+    # they took the blank line before the next `###` along (T-24). Split them
+    # off as a "gap": a closed item's gap stays only where the kept text before
+    # it doesn't already end blank, so blank-separated items don't double up.
+    split = []
+    for kind, s in segments:
+        n = len(s)
+        while kind == "item" and n > 1 and not s[n - 1].strip():
+            n -= 1
+        split.append((kind, s[:n]))
+        if n < len(s):
+            split.append(("gap", s[n:]))
+    segments = split
     blocks = [s for kind, s in segments if kind == "item"]
 
     closed = [b for b in blocks if ITEM.match(b[0]).group(1) == "x"]
     still_open = [b for b in blocks if ITEM.match(b[0]).group(1) == " "]
-    kept_body = [l for kind, s in segments
-                 if kind == "text" or ITEM.match(s[0]).group(1) == " " for l in s]
+    kept_body, dropped_gaps, prev_closed = [], [], False
+    for kind, s in segments:
+        if kind == "item":
+            prev_closed = ITEM.match(s[0]).group(1) == "x"
+            if not prev_closed:
+                kept_body += s
+        elif kind == "gap" and prev_closed and (not kept_body or not kept_body[-1].strip()):
+            dropped_gaps += s
+        else:
+            kept_body += s
     if not closed:
         print("todo_archive: nothing closed to move")
         return 0
@@ -180,9 +201,10 @@ def main(allow_open_children=False):
     # --- accounting: no closed line may vanish ---
     moved = sum(len(b) for b in closed)
     kept = sum(len(b) for b in still_open)
-    if moved + len(kept_body) != len(body):
+    if moved + len(kept_body) + len(dropped_gaps) != len(body):
         print(f"todo_archive: REFUSING TO WRITE — {len(body)} body lines in, "
-              f"{moved} moved + {len(kept_body)} kept out")
+              f"{moved} moved + {len(kept_body)} kept + "
+              f"{len(dropped_gaps)} blank dropped out")
         return 1
     # The archive only ever grows. This is the guard that would have caught the
     # overwrite bug above on its first destructive run, so it checks the SIZE of

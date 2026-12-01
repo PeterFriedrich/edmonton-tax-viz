@@ -126,3 +126,31 @@ def test_the_archive_on_this_branch_is_not_shorter_than_on_master():
         f"append-only and the only full copy of every closed item; restore the "
         f"lost text (git show <base>:{path}) and append, don't overwrite."
     )
+
+
+# Layout around archived items (T-24, ported from cc-data-project-template
+# #110). Both layouts are live: items packed line after line, and items with a
+# blank line between them (this repo). Closing an item must leave exactly one
+# blank line wherever there was one.
+def _archive_layout(tmp_path, monkeypatch, work):
+    todo = tmp_path / "TODO.md"
+    todo.write_text(f"# TODO\n\n## Open work\n\n{work}\n## Done\n", encoding="utf-8")
+    monkeypatch.setattr(todo_archive, "TODO", todo)
+    monkeypatch.setattr(todo_archive, "ARCHIVE", tmp_path / "TODO_archive.md")
+    assert todo_archive.main() == 0
+    text = todo.read_text(encoding="utf-8")
+    return text[text.index("## Open work"):text.index("## Done")]
+
+
+def test_closing_the_last_item_of_a_group_keeps_the_blank_before_the_next_heading(
+        tmp_path, monkeypatch):
+    body = _archive_layout(tmp_path, monkeypatch,
+                           "### A\n\n- [ ] keep a\n- [x] close a\n\n### B\n\n- [ ] keep b\n")
+    assert "- [ ] keep a\n\n### B\n" in body
+
+
+def test_closing_a_blank_separated_item_leaves_one_blank_not_two(tmp_path, monkeypatch):
+    body = _archive_layout(tmp_path, monkeypatch,
+                           "### A\n\n- [ ] one\n\n- [x] two\n  detail\n\n- [ ] three\n\n"
+                           "- [x] last\n\n### B\n\n- [ ] keep b\n")
+    assert "- [ ] one\n\n- [ ] three\n\n### B\n" in body
