@@ -475,8 +475,39 @@ item says whether it is worth settling first.
        (~8284/8386), CONTROLS_MATRIX §2/§4.
      - Then, separately (CI change, own plan): the weekly issue for a new zone code or
        modifier (the `check_permit_names` pattern).
-  4. **Station ranking:** permitted scale against actual value per acre (the Money
-     grid), so "underzoned" is permitted vs. built, not code names alone.
+     - ✅ **Count stations under construction** (S272, `feat/future-lrt-stations`): a
+       modifier under the LRT bands reads `dist_lrt_future_m` (19 hand-kept stations,
+       DATA.md §23, DECISIONS 2026-12-01). It moves with the bands in step 3b.
+  3b. **Plan agreed S272: move to Development, go public, add floor area and Room to
+     build.** Peter confirmed in S272; his words are quoted in the report session's
+     message. One PR each, full build first:
+     - **P1 move:** `#devmode` = Housing built · Permitted height · Infill; `#usesmode` is
+       deleted (Uses is land use only again). The internal view stays `height`, so the
+       bands and state carry over. URL `view=development&mode=height`; old
+       `view=uses&mode=height` links forward. Amends DECISIONS 2026-12-01 (Uses
+       placement) on placement only. Peter: "may need to wrangle button order etc."
+     - **P2 data:** `zone_permitted_scale.json` gains `max_site_coverage` and `storeys`
+       (from bylaw wording, never height ÷ 3 m). `envelope_far` = coverage × storeys only
+       where `max_far` is `no_limit`; new 100 m columns `permitted_far_any` and
+       `far_est_frac`. `permitted_far` keeps its meaning. Overturns the 2026-11-30 row's
+       "for small-scale land the comparable limit is height" clause (Peter: "yes i'll
+       take the recommendations"); the estimate is always labelled as one.
+     - **P3 Permitted floor area mode.** Plain words, FAR in brackets. Peter: "if we can
+       state far as floor area, we could actually put it first", so the order (floor area
+       or height first) is decided with a render. CG at total 3.5, the 2.0 residential
+       cap in the tooltip. New COPY_DECISIONS row.
+     - **P4 Room to build** = built_far ÷ permitted_far_any. Grey when built_far is null
+       (never 0%), over 100% its own class, RS/RSF shown and marked estimated
+       ("setbacks usually allow less"). Last because it is the hardest, not a lower
+       priority (Peter).
+     - **P5 public promotion**, one mode per PR (the spirit of DECISIONS 2026-07-28 "one
+       at a time"). Infill stays full-only. Each brings its blurb under
+       `verify-blurbs.js` and the B8/BD1 shape (one caveat; BH1 has two and sits at
+       398/400), and the grey reads "not covered by the data". The phone fit of 4–5
+       buttons can't be measured on this box (no web fonts): a select past 3 buttons,
+       or a render on Peter's device.
+  4. **Station ranking** (after P4): rank stations on Room to build, each carrying its
+     known share and its estimated share.
 
 ### A data graph for each lens (OPEN 2026-10-17 S233, Peter's ask; not scoped yet)
 - [ ] **T-26. One graph per lens whose nodes are its sources, pipeline steps and joins**
