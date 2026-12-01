@@ -64,6 +64,19 @@ which hold by habit) is in §"This project's fit" below.
      | changes a colour or `THEMED` | `theme` (built tree only; red by construction on raw `web/`) |
      | changes a served file's shape | `smoke` on both builds, and every script that names the file |
      | changes the URL hash | nothing local: `url-state` is a required CI check on every `web/` PR |
+     | adds a control | the `url-state` money shard locally (~2 min): CI's walker clicks every visible control in every view, and S270's hidden-toggle bug reached CI because no local run did |
+
+     **While Peter is still iterating** (he is adding to a feature and has not
+     said he is done), keep each round short. A round runs only the build,
+     `smoke`, `tokens` and the feature's own verify script (~1–2 min), plus
+     `render-compare` when he wants to see it. Commit and push to the draft PR;
+     CI runs by itself and is read at the next turn, not waited on. Everything
+     else runs **once, on the final tree, when he says he is done** or asks to
+     merge: the change-class set above (`theme` is ~8.5 min), step 6's
+     falsification, step 7's review, and the `DECISIONS.md` /
+     `COPY_DECISIONS.md` rows. The PR stays a draft until then. A defect found
+     only at the end costs more to unpick than one found per round; that is the
+     price, and Peter chose it (S271).
 
      The whole suite (~40 min) is for a change to the harness itself
      (`verify.js`, `fast-teardown.js`, a playwright bump), not for a PR to the
@@ -82,8 +95,8 @@ which hold by habit) is in §"This project's fit" below.
 6. **Break each new or changed guard on purpose.** Commit first, then revert
    the fix or mutate the check, confirm its test goes red, then restore it. A
    test that passes either way guards nothing.
-7. **Review the diff** (*trial*, from 2026-10-19, for 3–5 code PRs; the
-   template's TODO J decides whether it becomes the rule). Run `/code-review`
+7. **Review the diff** (the 2026-10-19 trial closed 2026-11-04; kept as habit,
+   required only on a high-risk PR, see 2.2). Run `/code-review`
    on a diff that touches code, at the level below. Fix or resolve each finding
    with a reason. Docs-only diffs skip this step.
    - `medium`: a change to a published number, a data contract, `src/` or
@@ -135,7 +148,7 @@ which hold by habit) is in §"This project's fit" below.
      - **medium:** `web/`, other `scripts/`, `tools/`, `notebooks/`, tests
        that change;
      - **low:** tests only added.
-   - `Code review:` (*trial*, with 1.7) the level, the finding count, and what
+   - `Code review:` (with 1.7) the level, the finding count, and what
      happened to them ("medium, 4 findings: 2 fixed, 1 intended, 1
      pre-existing, now a TODO item").
    - `Tested:` what ran and what it returned (step 1.5), and old → new for any
@@ -273,14 +286,14 @@ row held only by habit says so.
 | | Verify, and show the output | adopted: pytest and guards in `tests.yml` too; the local Playwright scripts for `web/` are habit, and nothing names which to run |
 | | A moved published number shown old → new, with why | adopted: served data by `check_revenue_deltas.py` / `check_value_anchors.py`; copy and report figures by habit |
 | | Break each new or changed guard on purpose | adopted: habit (memories), no mechanism |
-| | Review the diff with `/code-review` (trial) | trial: 2 of 3–5 PRs done (#760, #761) |
-| | Fix the class, not the line | adopted with the trial: habit |
+| | Review the diff with `/code-review` | habit; required on high risk. Trial ran #760–#776 + 2 controls, closed 2026-11-04 |
+| | Fix the class, not the line | habit |
 | | Pre-existing findings go to `TODO.md` or a ledger, not this PR | adopted: habit |
 | | `/security-review` on this repo's risky paths (list them) | adopted: step 1.7 lists them; habit |
 | | A kind of finding seen twice is fixed at the source | adopted: habit |
 | | Commit each working unit | adopted: `CLAUDE.md`; habit |
 | The PR | A fresh branch from `origin/master` per PR | adopted: `.githooks/pre-push` blocks a merged branch |
-| | `Code review:` line in the description (trial) | trial: with 1.7 |
+| | `Code review:` line in the description | habit, with 1.7 |
 | | The description carries `Tested:` and `Undo:` | adopted for code PRs (Peter, 2026-10-21); docs PRs skip; habit |
 | | A bug-fix PR names its cause | adopted for code PRs (`Cause:` … `missed by:`); habit |
 | | `Risk:` tier set by this repo's path list (list them) | adopted as a label (step 2.2 lists the paths); self-merge by tier no: Peter merges code PRs |
