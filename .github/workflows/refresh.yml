@@ -130,6 +130,42 @@ jobs:
           fi
           gh issue create --title "${TITLE:0:250}" --body-file permit-names.md --label permit-names
 
+      # Future-LRT guard: a hand-kept under-construction station
+      # (data/future_lrt_stations.csv) that now sits on an open GTFS station has
+      # opened. The pipeline already drops it, so the site stays right; this
+      # files the issue that gets the stale CSV row removed (RUNBOOK §0h).
+      # Always exits 0, like the permit-name guard.
+      - name: Check future LRT stations (guard before regenerating)
+        id: futurelrt
+        run: python scripts/check_future_lrt.py --report future-lrt.md
+
+      # Same filing and per-name dedup as the permit-name step above.
+      - name: Report an opened future LRT station as an issue (notification email)
+        if: steps.futurelrt.outputs.flagged != '0' && steps.futurelrt.outputs.flagged != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.futurelrt.outputs.title }}
+          NAMES: ${{ steps.futurelrt.outputs.names }}
+        run: |
+          gh label create future-lrt \
+            --description "A hand-kept future LRT station has opened" \
+            --color FBCA04 || true
+          open_titles=$(gh issue list --label future-lrt --state open --json title --jq '.[].title')
+          unreported=0
+          if [ -z "$NAMES" ]; then
+            grep -qxF -- "$TITLE" <<< "$open_titles" || unreported=1
+          fi
+          IFS='|' read -ra names <<< "$NAMES"
+          for n in "${names[@]}"; do
+            grep -qF -- "$n" <<< "$open_titles" || unreported=1
+          done
+          if [ "$unreported" = "0" ]; then
+            echo "Every flagged station is already in an open future-lrt issue — not filing."
+            exit 0
+          fi
+          gh issue create --title "${TITLE:0:250}" --body-file future-lrt.md --label future-lrt
+
       # Year-alignment guard (docs/FINDINGS_data_integrity_audit.md §3, SPEC
       # "Year alignment"): the roll year lives only in Socrata metadata, so a
       # year roll would otherwise silently apply stale rates. exit 0 = aligned,

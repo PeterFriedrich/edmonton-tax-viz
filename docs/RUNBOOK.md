@@ -365,6 +365,36 @@ new names went unchecked that week. The body carries the exception. Fix the
 cause (often the same `load_permits` error a held run would otherwise hide);
 the guard never reports the all-clear when it couldn't check.
 
+## 0h. `⚠️ Future LRT station opened` issue (a hand-kept station is now in GTFS)
+
+**What it is:** the weekly refresh ran `scripts/check_future_lrt.py`, which found
+a station in `data/future_lrt_stations.csv` within 150 m (`OPENED_M`) of an open
+station in the GTFS feed. Trains serve it now. Label `future-lrt`.
+
+⚠️ **NOTHING IS WRONG ON THE SITE.** `load_future_lrt_stations` already dropped
+the station from the future set, and no distance changes (the open station is in
+the set already). Only the CSV row is stale.
+
+**Work the issue:**
+
+1. Check the pair in the body is the same station (the open name should match
+   the future one). If it is a NEW station that happens to sit within 150 m of
+   an old one, it was dropped wrongly: lower `OPENED_M` in
+   `src/load_transit.py` instead, with the measured gap in its comment.
+2. Remove the row from `data/future_lrt_stations.csv`.
+3. Update the `#amenity-future-row` tooltip in `web/index.html` and the counts in
+   `test_future_stations_tooltip_matches_the_file`, and the "19 stations" count in
+   `test_committed_future_stations_file_loads_and_sits_in_edmonton`. Both tests
+   fail until they agree with the CSV. If a whole line has opened, drop it from
+   the tooltip.
+4. Close the issue when the PR lands. The refresh files a new issue only when a
+   station appears that no open `future-lrt` issue's title already carries.
+
+**`⚠️ Future-LRT guard could not run`** means the check did NOT happen (the body
+carries the exception, usually a GTFS file the download didn't produce). The
+loader still drops opened stations whenever the pipeline runs; only the
+reminder went unchecked.
+
 ## 0g. `Verify sweep` issue (the whole verify suite, both builds)
 
 **What it is:** `.github/workflows/verify-sweep.yml` ran every verify script

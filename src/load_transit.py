@@ -536,9 +536,11 @@ def load_future_lrt_stations(csv_path: str | Path, open_stations: pd.DataFrame) 
     (data/DATA.md "Future LRT stations"). Each row names its source.
 
     A future station that now sits within ``OPENED_M`` of an open GTFS station
-    has probably opened. It is logged, not dropped: the nearest-station distance
-    is the same with or without the duplicate, so the stale row changes no
-    number, only what the file claims.
+    has opened, and is dropped here so the set never calls a station you can
+    ride "under construction". The distance is the same with or without it (the
+    open station is in the set already), so dropping changes no number. The
+    CSV row is then stale: ``scripts/check_future_lrt.py`` files the weekly
+    issue that gets it removed (RUNBOOK §0h).
     """
     df = pd.read_csv(csv_path, dtype={"station_name": str, "status": str})
     for needed in ("station_name", "line", "status", "latitude", "longitude", "source_url"):
@@ -549,16 +551,14 @@ def load_future_lrt_stations(csv_path: str | Path, open_stations: pd.DataFrame) 
         raise ValueError(f"{csv_path}: status not in {FUTURE_STATUSES}: {bad_status}")
     if df[["latitude", "longitude"]].isna().any().any() or df["source_url"].isna().any():
         raise ValueError(f"{csv_path}: every row needs coordinates and a source_url")
-    k = np.cos(np.radians(53.5))  # metres per degree of longitude at Edmonton, relative
-    for _, f in df.iterrows():
-        d = np.hypot((open_stations["latitude"] - f["latitude"]) * 111_320,
-                     (open_stations["longitude"] - f["longitude"]) * 111_320 * k)
-        if len(d) and d.min() <= OPENED_M:
-            logger.warning(
-                "future LRT station %r is %.0f m from open station %r — it has probably "
-                "opened; remove it from %s", f["station_name"], d.min(),
-                open_stations["station_name"].iloc[int(d.argmin())], csv_path,
-            )
+    opened = opened_future_stations(df, open_stations)
+    for r in opened.itertuples():
+        logger.warning(
+            "future LRT station %r is %.0f m from open station %r — it has opened; "
+            "dropped from the future set (remove it from %s)",
+            r.station_name, r.dist_m, r.open_station, csv_path,
+        )
+    df = df.loc[~df["station_name"].isin(opened["station_name"])].reset_index(drop=True)
     logger.info("future LRT stations: %d (%s)", len(df),
                 ", ".join(f"{n} {c}" for n, c in df["line"].value_counts().items()))
     return pd.DataFrame({
@@ -573,3 +573,17 @@ def load_future_lrt_stations(csv_path: str | Path, open_stations: pd.DataFrame) 
 # (Alex Decoteau to Corona); a station that has opened lands within metres of
 # its own GTFS parent.
 OPENED_M = 150
+
+
+def opened_future_stations(future: pd.DataFrame, open_stations: pd.DataFrame) -> pd.DataFrame:
+    """Future stations within ``OPENED_M`` of an open one, as ``station_name,
+    open_station, dist_m``: the ones GTFS now serves."""
+    k = np.cos(np.radians(53.5))  # metres per degree of longitude at Edmonton, relative
+    rows = []
+    for f in future.itertuples():
+        d = np.hypot((open_stations["latitude"] - f.latitude) * 111_320,
+                     (open_stations["longitude"] - f.longitude) * 111_320 * k)
+        if len(d) and d.min() <= OPENED_M:
+            rows.append((f.station_name, open_stations["station_name"].iloc[int(d.argmin())],
+                         float(d.min())))
+    return pd.DataFrame(rows, columns=["station_name", "open_station", "dist_m"])

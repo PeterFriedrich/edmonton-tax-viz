@@ -430,7 +430,17 @@ def test_future_station_that_has_opened_is_named(tmp_path, caplog):
                                    53.54150, -113.49790, "x", "https://x"]])
     with caplog.at_level(logging.WARNING, logger="load_transit"):
         load_future_lrt_stations(near, _OPEN)
-    assert "probably opened" in caplog.text and "Corona Station" in caplog.text
+    assert "has opened" in caplog.text and "Corona Station" in caplog.text
+
+
+def test_future_station_that_has_opened_is_dropped(tmp_path):
+    # GTFS serves it now, so the future set must not call it under construction.
+    near = _future_csv(tmp_path, [
+        ["Corona", "Capital Line", "under construction", 53.54150, -113.49790, "x", "https://x"],
+        ["Glenora", "Valley Line West", "under construction", 53.54624, -113.55127, "x", "https://x"],
+    ])
+    out = load_future_lrt_stations(near, _OPEN)
+    assert list(out["station_name"]) == ["Glenora"]
 
 
 def test_committed_future_stations_file_loads_and_sits_in_edmonton():
