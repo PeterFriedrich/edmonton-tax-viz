@@ -1,0 +1,199 @@
+// Verify Uses → Permitted height (T-123 step 3, 2026-12-01): the 100 m grid
+// coloured by the height the zoning permits, in six stepped classes, grey where
+// the limit is known for under half the cell, with an LRT 600 m / 800 m walk
+// filter. FULL BUILD ONLY (Uses is):
+//   node verify.js --serve <site> --page dev-build-full/index.html height
+// Every count is re-derived from the RAW grid columns with literal thresholds
+// (0.5, 10/12/16/23/45, 600/800), never through the page's own helpers — a
+// re-derivation with the rule under test proves nothing. The literals are what
+// the legend and blurb promise, so moving a constant without the copy fails.
+const { chromium } = require('playwright');
+const [url] = process.argv.slice(2);
+
+let pass = 0, fail = 0;
+function check(name, ok, detail) {
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`);
+  ok ? pass++ : fail++;
+}
+
+(async () => {
+  const browser = await chromium.launch({
+    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+           '--ignore-gpu-blocklist', '--enable-webgl'],
+  });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const errors = [];
+  page.on('pageerror', e => { errors.push(e.message); console.log('PAGE EXCEPTION:', e.message); });
+  page.on('console', m => { if (m.type() === 'error') console.log('PAGE ERROR:', m.text()); });
+  await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  await page.waitForTimeout(4000);
+
+  const click = sel => page.$eval(sel, b => b.click()); // swiftshader hangs page.click
+  const shown = id => `getComputedStyle(document.getElementById('${id}')).display !== 'none'`;
+  const chrome = () => page.evaluate(`(() => {
+    const layers = overlay._deck.props.layers.filter(Boolean);
+    const grid = layers.find(l => l.id === 'height-grid') || null;
+    let drawn = null, grey = null, byClass = null;
+    if (grid) {
+      const f = grid.props.getFillColor, data = grid.props.data;
+      const greyRgb = tc(UNKNOWN_SCALE_COLOR).join();
+      drawn = data.length;
+      grey = data.filter(d => f(d).join() === greyRgb).length;
+      byClass = {};
+      data.forEach(d => { const k = f(d).join(); byClass[k] = (byClass[k] || 0) + 1; });
+    }
+    return {
+      view: state.view,
+      usesActive: document.querySelector('#views button[data-view="uses"]').classList.contains('active'),
+      modeShown: ${shown('usesmode')},
+      heightActive: document.querySelector('#usesmode button[data-usesmode="height"]').classList.contains('active'),
+      prismsShown: ${shown('uses-prisms')},
+      amenityShown: ${shown('amenity')},
+      lrtRow: ${shown('amenity-lrt-row')},
+      lrt800Row: ${shown('amenity-lrt800-row')},
+      schoolRow: ${shown('amenity-school-row')},
+      lrtChecked: document.getElementById('amenity-lrt-on').checked,
+      lrt800Checked: document.getElementById('amenity-lrt800-on').checked,
+      amenity: JSON.parse(JSON.stringify(state.amenity)),
+      title: document.getElementById('title-h').textContent,
+      blurb: document.getElementById('title-p').textContent,
+      legend: [...document.querySelectorAll('#legend-cats .cat')].map(e => e.textContent),
+      legendSw: [...document.querySelectorAll('#legend-cats .cat .sw')].map(e => e.style.background),
+      layers: layers.map(l => l.id),
+      drawn, grey, byClass,
+      hash: urlHash(),
+    };
+  })()`);
+  // The raw-column answer: which cells, how many grey, how many per class.
+  const raw = band => page.evaluate(band => {
+    const g = gridStore[100], c = g.columns;
+    const cells = g.cells.filter(d => band == null ||
+      (d[c.dist_lrt_m] != null && d[c.dist_lrt_m] <= band));
+    const known = d => d[c.scale_known_frac] != null && d[c.scale_known_frac] >= 0.5
+      && d[c.permitted_h_m] != null;
+    const cls = h => h <= 10 ? 0 : h <= 12 ? 1 : h <= 16 ? 2 : h <= 23 ? 3 : h <= 45 ? 4 : 5;
+    const classes = [0, 0, 0, 0, 0, 0];
+    cells.filter(known).forEach(d => classes[cls(d[c.permitted_h_m])]++);
+    return { n: cells.length, grey: cells.filter(d => !known(d)).length, classes };
+  }, band);
+
+  // 1. Uses opens on Land use; the toggle appears once the grid has landed.
+  await click('#views button[data-view="uses"]');
+  await page.waitForTimeout(5000);
+  let c = await chrome();
+  check('uses: opens on Land use', c.view === 'uses' && !c.heightActive, c.view);
+  check('uses: Land use / Permitted height toggle shown', c.modeShown);
+  check('uses: no amenity rows in Land use', !c.amenityShown);
+  if (!c.modeShown) {
+    console.log(`\n${pass} passed, ${fail} failed`);
+    console.log('PARTIAL — the served value_grid.json has no permitted_h_m; the toggle correctly stays hidden');
+    await browser.close();
+    process.exit(fail ? 1 : 0);
+  }
+
+  // 2. Permitted height, no band.
+  await click('#usesmode button[data-usesmode="height"]');
+  await page.waitForTimeout(3000);
+  c = await chrome();
+  let r = await raw(null);
+  check('height: internal view, Uses button stays active', c.view === 'height' && c.usesActive && c.heightActive);
+  check('height: grid drawn over a plane, no hood hover layer',
+    c.layers.includes('height-grid') && c.layers.includes('height-plane') && !c.layers.includes('hood-hover'),
+    JSON.stringify(c.layers));
+  check('height: every cell drawn when no band is on', c.drawn === r.n, `drawn=${c.drawn} raw=${r.n}`);
+  check('height: grey count matches the raw known-share column (< 0.5 or null)',
+    c.grey === r.grey, `rendered=${c.grey} raw=${r.grey}`);
+  // Six classes + grey: exactly seven distinct fills, and the coloured ones'
+  // counts are the raw per-class counts (as a multiset — order is the ramp's).
+  const coloured = Object.values(c.byClass).sort((a, b) => a - b);
+  const expect = [...r.classes.filter(n => n > 0), r.grey].sort((a, b) => a - b);
+  check('height: per-class counts match the raw column at 10/12/16/23/45 m',
+    JSON.stringify(coloured) === JSON.stringify(expect),
+    `rendered=${JSON.stringify(coloured)} raw=${JSON.stringify(expect)}`);
+  check('height: grey is a real minority, not the map', r.grey / r.n < 0.5,
+    `${(100 * r.grey / r.n).toFixed(1)}%`);
+  check('height: legend has six classes plus the grey row',
+    c.legend.length === 7 && /10 m or less/.test(c.legend[0]) && /Over 45 m/.test(c.legend[5]) &&
+    /not known/.test(c.legend[6]), JSON.stringify(c.legend));
+  check('height: prisms toggle hidden', !c.prismsShown);
+  check('height: amenity offers the two LRT rows, never school',
+    c.amenityShown && c.lrtRow && c.lrt800Row && !c.schoolRow,
+    JSON.stringify({ lrt: c.lrtRow, lrt800: c.lrt800Row, school: c.schoolRow }));
+  check('height: title', /Height the Zoning Permits/.test(c.title), c.title);
+  check('height: blurb names the measured thing and the grey', /height its zoning permits/.test(c.blurb) &&
+    /Grey = the limit is known for less than half the cell/.test(c.blurb) && !/Showing the/.test(c.blurb), c.blurb);
+  check('height: blurb within the 400-character budget', c.blurb.length <= 400, `${c.blurb.length}`);
+  check('height: URL state', c.hash === 'view=uses&mode=height', c.hash);
+
+  // 3. LRT 600 m.
+  await click('#amenity-lrt-on');
+  await page.waitForTimeout(1500);
+  c = await chrome();
+  r = await raw(600);
+  check('600: only in-band cells drawn (raw dist_lrt_m <= 600)', c.drawn === r.n, `drawn=${c.drawn} raw=${r.n}`);
+  check('600: grey count in band matches raw', c.grey === r.grey, `rendered=${c.grey} raw=${r.grey}`);
+  check('600: blurb carries the live count and the band',
+    c.blurb.includes(`Showing the ${r.n.toLocaleString()} cells within 600 m of an LRT station by road`), c.blurb);
+  check('600: blurb within 400 characters', c.blurb.length <= 400, `${c.blurb.length}`);
+  check('600: URL carries the band', c.hash === 'view=uses&mode=height&amenity=lrt', c.hash);
+  const n600 = r.n;
+
+  // 4. LRT 800 m replaces 600 (one LRT band at a time).
+  await click('#amenity-lrt800-on');
+  await page.waitForTimeout(1500);
+  c = await chrome();
+  r = await raw(800);
+  check('800: ticking 800 clears 600', c.amenity.lrt800 && !c.amenity.lrt && c.lrt800Checked && !c.lrtChecked,
+    JSON.stringify(c.amenity));
+  check('800: in-band cells match raw dist_lrt_m <= 800', c.drawn === r.n, `drawn=${c.drawn} raw=${r.n}`);
+  check('800: wider than 600', r.n > n600, `800=${r.n} 600=${n600}`);
+  check('800: blurb names 800 m', /within 800 m of an LRT station by road/.test(c.blurb), c.blurb);
+  await click('#amenity-lrt-on');
+  await page.waitForTimeout(1500);
+  c = await chrome();
+  check('600 again: ticking 600 clears 800', c.amenity.lrt && !c.amenity.lrt800, JSON.stringify(c.amenity));
+
+  // 5. A cell tooltip, and no hood panel offered.
+  const tip = await page.evaluate(() => {
+    const g = gridStore[100], c = g.columns;
+    const d = g.cells.find(d => d[c.scale_known_frac] === 1 && d[c.permitted_far] == null && d[c.built_far] != null);
+    const grey = g.cells.find(d => d[c.scale_known_frac] === 0);
+    const layer = { id: 'height-grid' };
+    return {
+      known: tooltipFor({ object: d, layer }).html,
+      grey: tooltipFor({ object: grey, layer }).html,
+      h: d[c.permitted_h_m],
+      panel: hoodPanelLens(),
+    };
+  });
+  check('tooltip: a known cell prints its height and the no-FAR-limit line',
+    tip.known.includes(`Permitted height ${Math.round(tip.h)} m`) && /No FAR limit/.test(tip.known), tip.known);
+  check('tooltip: a grey cell says it is not coloured, and prints no height',
+    /not coloured/.test(tip.grey) && !/Permitted height/.test(tip.grey), tip.grey);
+  check('height: no hood panel (a cell names no hood)', tip.panel === false);
+
+  // 6. Infill must not inherit an LRT-800 band from Permitted height.
+  await click('#amenity-lrt800-on');
+  await page.waitForTimeout(1000);
+  await click('#views button[data-view="development"]');
+  await page.waitForTimeout(500);
+  await click('#devmode button[data-devmode="infill"]');
+  await page.waitForTimeout(3000);
+  c = await chrome();
+  check('infill: no 800 m row, and the 800 m state does not filter',
+    !c.lrt800Row && !c.layers.includes('infill-amenity-grid') && c.amenity.lrt800,
+    JSON.stringify({ row: c.lrt800Row, layers: c.layers, amenity: c.amenity }));
+
+  // 7. Back to Uses: Land use is unchanged.
+  await click('#views button[data-view="uses"]');
+  await page.waitForTimeout(3000);
+  c = await chrome();
+  check('back to uses: lands on Land use, zoning ground drawn',
+    c.view === 'uses' && c.layers.includes('zoning-ground') && !c.amenityShown, JSON.stringify(c.layers));
+
+  check('no page exceptions', errors.length === 0, errors.join(' | '));
+  console.log(`\n${pass} passed, ${fail} failed`);
+  console.log(`COMPLETE — ran ${pass + fail} checks`);
+  await browser.close();
+  process.exit(fail ? 1 : 0);
+})();

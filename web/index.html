@@ -314,19 +314,30 @@
          school band moved when the schools CSVs refreshed 2026-08-23 and
          nothing re-ran it). Nothing recomputes them — re-measure when you touch
          the bands, the grid, or the schools/LRT inputs.
-         ⚠️ INFILL ONLY (2026-08-26) — it reads the same grid file Money's
+         ⚠️ NOT IN GLASS (2026-08-26) — it reads the same grid file Money's
          Glass mode renders, so it COULD be offered there too and was until
-         today; the question it answers ("where is there room near transit?")
+         then; the question it answers ("where is there room near transit?")
          is Infill's, and two copies read as clutter rather than two questions.
+         Uses → Permitted height (2026-12-01) offers the two LRT rows, where the
+         band FILTERS the grid; AMENITY_ROWS lists each view's rows. The 800 m
+         LRT band is 1,006 cells (2.90% of the 100 m grid, measured 2026-12-01).
          Each row still self-gates on its own column. -->
     <span class="hd" id="amenity-hd">Near an amenity</span>
     <div id="amenity">
-      <label id="amenity-lrt-row" title="Highlight the {{cellGlass}} cells within 600 m of an LRT station by ROAD — the walk, not the straight line (straight-line distance says yes wrongly more than half the time at this band). 600 m is the usual transit-oriented-development walkshed; the data has no natural cut, so the number is a convention, not a finding. Stations are the 30 passenger stations, excluding a tail track and two bus-garage platforms.">
+      <label id="amenity-lrt-row" title="Pick out the {{cellGlass}} cells within 600 m of an LRT station by ROAD — the walk, not the straight line (straight-line distance says yes wrongly more than half the time at this band). 600 m is the usual transit-oriented-development walkshed; the data has no natural cut, so the number is a convention, not a finding. Stations are the 30 passenger stations, excluding a tail track and two bus-garage platforms.">
         <input type="checkbox" id="amenity-lrt-on" /> Within 600 m of LRT
+      </label>
+      <label id="amenity-lrt800-row" title="Pick out the {{cellGlass}} cells within 800 m of an LRT station by ROAD — the walk, not the straight line. 800 m is the wider walkshed planners also use for a station area; like 600 m, it is a convention, not a finding. Permitted height only, and one LRT band at a time.">
+        <input type="checkbox" id="amenity-lrt800-on" /> Within 800 m of LRT
       </label>
       <label id="amenity-school-row" title="Highlight the {{cellGlass}} cells within 800 m of a school by ROAD. Public and Catholic catchment schools only — city-wide programs (Learning Stores, hospital and outreach schools) are excluded because nobody walks to them from the next block, and private, charter and francophone schools are absent from the open data entirely.">
         <input type="checkbox" id="amenity-school-on" /> Within 800 m of a school
       </label>
+    </div>
+    <span class="hd" id="usesmode-hd">Lens</span>
+    <div id="usesmode">
+      <button data-usesmode="uses" class="active" title="The zoning fabric coloured by land-use category — what the land is designated for">Land use</button>
+      <button data-usesmode="height" title="The {{cellGlass}} grid coloured by the height the zoning permits — each zone's base limit, weighted by lot area. Grey where the limit is known for less than half the cell">Permitted height</button>
     </div>
     <span class="hd" id="uses-prisms-hd">Residential prisms</span>
     <div id="uses-prisms">
@@ -1347,6 +1358,14 @@
                "a neighbourhood for its land-use composition.",
         opacity: 35, // residential-prism default; the slider shows while they're on
       },
+      // Permitted height (T-123 step 3): a render-mode of Uses, like Infill is
+      // of Development — the Uses #views button stays active. Full build only,
+      // because Uses is.
+      height: {
+        title: "Edmonton: Height the Zoning Permits",
+        blurb: null, // band-driven — see heightBlurb()
+        opacity: null, // flat grid, no prisms
+      },
       development: {
         title: `Edmonton: New Housing Built (${WIN.permits})`,
         blurb: null, // metric-, window- and detail-driven — see devBlurb()
@@ -1517,12 +1536,9 @@
     // Phrase it as what KEEPS the highlight. The negative form does not
     // survive two bands: "further than 600 m of LRT and within 800 m of a
     // school" reads as a contradiction.
-    const amenityWhichPhrase = () => [
-      state.amenity.lrt && amenityOfferable("lrt")
-        ? AMENITY_BANDS.lrt + " m of an LRT station" : null,
-      state.amenity.school && amenityOfferable("school")
-        ? AMENITY_BANDS.school + " m of a school" : null,
-    ].filter(Boolean).join(" and ");
+    const amenityWhichPhrase = () => amenityOn()
+      .map(k => AMENITY_BANDS[k] + (k === "school" ? " m of a school" : " m of an LRT station"))
+      .join(" and ");
     const glassBlurb = () => glassLead() + "\n\n" + withColourClause(
       (camFlat ? "Brighter cells" : "Taller, brighter spikes") + " are higher; colour is " +
       "square-root scaled to show the low end. Grey = set-aside land.") + glassInstBlurb();
@@ -1544,6 +1560,20 @@
     // Uses blurb: the base zoning caveat, plus the height sentence while the
     // residential prisms are on (honesty: the render gains a magnitude, so
     // the prose must say what it is).
+    // Permitted height blurb, B8 shape (COPY_DECISIONS BH1). P3 appears only
+    // while a band filters, and carries the live count like Infill's.
+    const heightBlurb = () => {
+      const lead = `Each ${CELL.cellGlass} cell is coloured by the **height its zoning ` +
+        "permits**: the zone's base limit in the 2024 Zoning Bylaw, averaged over " +
+        "the cell's lots.";
+      const read = "Colour steps up at 10, 12, 16, 23 and 45 m. Grey = the limit is " +
+        "known for less than half the cell (Direct Control and special areas are " +
+        "not entered).";
+      if (!(gridData && amenityActive())) return lead + "\n\n" + read;
+      const kept = heightCells().length;
+      return lead + "\n\n" + read + "\n\nShowing the " + kept.toLocaleString() +
+        " cells within " + amenityWhichPhrase() + " by road.";
+    };
     const usesBlurb = () => VIEWS.uses.blurb + (state.usesPrisms
       ? " Translucent prisms rise with each neighbourhood's residential " +
         "share of its zoned land — a full-height prism would be 100% " +
@@ -1645,6 +1675,7 @@
         v === "services" ? servicesBlurb() :
         v === "ratio" ? ratioBlurb() :
         v === "uses" ? usesBlurb() :
+        v === "height" ? heightBlurb() :
         v === "development" ? devBlurb() :
         v === "change" ? changeBlurb() :
         v === "deviation" ? deviationBlurb() :
@@ -1797,6 +1828,13 @@
               // and each amenity row stays hidden on its own.
               dist_lrt_m: p.columns.indexOf("dist_lrt_m"),
               dist_school_m: p.columns.indexOf("dist_school_m"),
+              // Permitted scale (pipeline 2026-11-30, T-123 step 2; DATA.md
+              // §22) — the 100 m file only, so the 50 m grid reads -1 and
+              // Permitted height is not offered from it.
+              permitted_h_m: p.columns.indexOf("permitted_h_m"),
+              permitted_far: p.columns.indexOf("permitted_far"),
+              scale_known_frac: p.columns.indexOf("scale_known_frac"),
+              built_far: p.columns.indexOf("built_far"),
             },
             cells: p.cells,
           };
@@ -1807,6 +1845,7 @@
           g.hasExempt = g.columns.exempt_frac >= 0;
           g.hasDistLrt = g.columns.dist_lrt_m >= 0;
           g.hasDistSchool = g.columns.dist_school_m >= 0;
+          g.hasScale = g.columns.permitted_h_m >= 0 && g.columns.scale_known_frac >= 0;
         })
         .catch(() => {});
       return gridFetches[cellM];
@@ -1907,7 +1946,7 @@
                     // Infill amenity bands, each independent (SPEC_development.md
                     // "Amenity distance"). Persist across view switches like the
                     // rest of the layers panel.
-                    amenity: { lrt: false, school: false },
+                    amenity: { lrt: false, lrt800: false, school: false },
                     ratioDenom: "roads", // Ratio-view denominator (RATIO_DENOMS); persists like denom
                     devMetric: "units", // Development-view sub-metric: units | permits per acre
                     devWindow: "long", // Development-view activity window: 3yr (recent) | 5yr | long (WINDOWS.permitsLong, the default)
@@ -2081,28 +2120,30 @@
     // 800 m the usual school-walk figure; the distributions have no cliff at
     // either. Changing a number here changes what the tooltip promises, so
     // change both together.
-    const AMENITY_BANDS = { lrt: 600, school: 800 };
-    // Whether a row can be offered at all: the column has to be in the file.
+    const AMENITY_BANDS = { lrt: 600, lrt800: 800, school: 800 };
+    // Which rows each view offers (DECISIONS 2026-12-01, amending 2026-08-26's
+    // Infill-only rule): Infill asks "room near transit and schools?", Permitted
+    // height asks "what may be built within a walk of a station?". The state
+    // persists across views, so a band ticked in one view must not filter the
+    // other — every test below goes through this list.
+    const AMENITY_ROWS = { infill: ["lrt", "school"], height: ["lrt", "lrt800"] };
+    const AMENITY_COL = { lrt: "dist_lrt_m", lrt800: "dist_lrt_m", school: "dist_school_m" };
+    // Whether a row can be offered at all: this view lists it, and the column
+    // is in the file.
     const amenityOfferable = k => !!gridData &&
-      (k === "lrt" ? gridData.hasDistLrt : gridData.hasDistSchool);
+      (AMENITY_ROWS[state.view] || []).includes(k) &&
+      (k === "school" ? gridData.hasDistSchool : gridData.hasDistLrt);
+    const amenityOn = () => Object.keys(AMENITY_BANDS)
+      .filter(k => state.amenity[k] && amenityOfferable(k));
     // Whether any band is actually filtering right now.
-    const amenityActive = () =>
-      (state.amenity.lrt && amenityOfferable("lrt")) ||
-      (state.amenity.school && amenityOfferable("school"));
+    const amenityActive = () => amenityOn().length > 0;
     // A cell is in band when it clears EVERY active band. ⚠️ A null distance
     // (the 0.1% of properties that reach no amenity over the road graph) is
     // OUT of band — "unknown" must never read as "near".
-    const amenityInBand = d => {
-      if (state.amenity.lrt && amenityOfferable("lrt")) {
-        const v = d[gridData.columns.dist_lrt_m];
-        if (v == null || v > AMENITY_BANDS.lrt) return false;
-      }
-      if (state.amenity.school && amenityOfferable("school")) {
-        const v = d[gridData.columns.dist_school_m];
-        if (v == null || v > AMENITY_BANDS.school) return false;
-      }
-      return true;
-    };
+    const amenityInBand = d => amenityOn().every(k => {
+      const v = d[gridData.columns[AMENITY_COL[k]]];
+      return v != null && v <= AMENITY_BANDS[k];
+    });
     // The cells actually drawn for a column, cached so the layer's data
     // identity is stable across rebuilds (a moveend label re-cull must diff to
     // a no-op, not re-tessellate 34k cells). Lot-acre mode drops the cells with
@@ -2918,6 +2959,60 @@
         getFillColor: d => amenityInBand(d) ? tc(AMENITY_HIGHLIGHT_COLOR) : [0, 0, 0, 0],
         pickable: false, // the hood hover layer keeps the tooltip
         updateTriggers: { getFillColor: [state.amenity.lrt, state.amenity.school, state.theme] },
+      });
+    }
+
+    // --- permitted height (T-123 step 3; DECISIONS 2026-12-01) ---------------
+    // Six STEPPED classes on the bylaw's own steps, not a continuous ramp: the
+    // served cells cluster at 10/12/16/23 m with a tail to 85 m, so a ramp would
+    // spend its range on the tail and paint 87% of cells one colour. A class is
+    // "≤ step" because the cell value is a lot-weighted mean (RS's 9.5 m reads
+    // ≤10). The colours are sampled from the active palette at 0, .2 … 1.
+    const HEIGHT_STEPS = [10, 12, 16, 23, 45]; // upper bounds; the 6th is "over 45"
+    const heightClass = h => {
+      const i = HEIGHT_STEPS.findIndex(s => h <= s);
+      return i < 0 ? HEIGHT_STEPS.length : i;
+    };
+    const HEIGHT_CLASS_LABELS = ["10 m or less", "12 m", "16 m", "23 m", "45 m", "Over 45 m"];
+    // A cell is coloured only when its scale is known for at least half its lot
+    // area. Below that the mean describes a minority of the cell (DC, Part 3 or
+    // non-developed land is not entered — DATA.md §22, "a missing code means
+    // unknown scale, never a default"), so it greys out rather than reading low.
+    const SCALE_KNOWN_MIN = 0.5;
+    // ⚠️ A NEW grey, not SET_ASIDE_COLOR: unknown zoning is not set-aside land.
+    // tests/test_set_aside_colour.py holds it ≥ 10 ΔE2000 from every class colour
+    // of every palette, the Glass plane it sits on, SET_ASIDE_COLOR and
+    // cividis's own grey — measured 13.1 (dark) and 15.6 (light) at the time.
+    const UNKNOWN_SCALE_COLOR = themed([88, 96, 88], [150, 132, 138]);
+    const heightKnown = d => {
+      const k = d[gridData.columns.scale_known_frac];
+      return k != null && k >= SCALE_KNOWN_MIN && d[gridData.columns.permitted_h_m] != null;
+    };
+    const heightColor = d => heightKnown(d)
+      ? rampColorAt(heightClass(d[gridData.columns.permitted_h_m]) / HEIGHT_STEPS.length)
+      : tc(UNKNOWN_SCALE_COLOR);
+    // The cells drawn: every cell, or only those inside the LRT band. Cached per
+    // band so the layer's data identity holds across rebuilds that do not move
+    // the band (a label re-cull must not re-tessellate 34k cells). Filtered, not
+    // made transparent, so an out-of-band cell can never be hovered.
+    const heightCells = () => {
+      const key = amenityOn().join() || "all";
+      gridData.heightCells ??= {};
+      return (gridData.heightCells[key] ??=
+        key === "all" ? gridData.cells : gridData.cells.filter(amenityInBand));
+    };
+    function heightGridLayer() {
+      return new deck.GridCellLayer({
+        id: "height-grid",
+        data: heightCells(),
+        cellSize: gridData.cell,
+        extruded: false,
+        getPosition: d => [d[0], d[1]], // cell SW corner
+        getFillColor: heightColor,
+        pickable: true, // the cell carries the tooltip here, not the hood
+        autoHighlight: true,
+        highlightColor: tc(HOVER_COLOR_SOFT),
+        updateTriggers: { getFillColor: [state.ramp, state.theme] },
       });
     }
 
@@ -4733,6 +4828,24 @@
     }
 
     function buildViewLayers() {
+      if (state.view === "height") {
+        // A neutral plane (the Glass one, without its set-aside grey: set-aside
+        // is a fiscal-scale idea this lens does not use) under the flat grid.
+        // No hood hover layer — it would win every pick from the cells.
+        const plane = new deck.GeoJsonLayer({
+          id: "height-plane",
+          data: state.data,
+          filled: true,
+          stroked: false,
+          extruded: false,
+          getFillColor: tc(GLASS_PLANE_COLOR),
+          updateTriggers: { getFillColor: [state.theme] },
+          pickable: false,
+        });
+        return gridData && gridData.hasScale
+          ? [plane, heightGridLayer(), ...labelLayer()]
+          : [plane, ...labelLayer()];
+      }
       if (state.view === "uses") {
         // Real zoning geometry, flat, coloured by category; the invisible
         // hood layer on top carries hover/tooltips at the neighbourhood unit
@@ -5302,8 +5415,10 @@
     // Services and Ratio both open a cost panel, so both need the cost columns;
     // without them there is no panel rather than a fall-through to the
     // assessment history, a chart of another subject (Peter, 2026-09-24).
-    const hoodPanelLens = () => (!serviceLens() && state.view !== "ratio")
-      || state.hasRoadsLife;
+    // Permitted height has none: its hover is a CELL, and a click on one names
+    // no hood, so a panel would be an invitation nothing can answer.
+    const hoodPanelLens = () => state.view !== "height" &&
+      ((!serviceLens() && state.view !== "ratio") || state.hasRoadsLife);
 
     // Decoded series for one hood, or null when the lens can't speak for it
     // (no file, public build, or a name with no history row).
@@ -6885,6 +7000,31 @@
     // are already in. The hover collapses to the headline number instead, which
     // is what keeps hood-to-hood browsing useful while the panel stays the one
     // dense surface.
+    // One cell's permitted scale. FAR null with a known height means the known
+    // land includes RS/RSF/RSM, which set no FAR limit (DATA.md §22) — never
+    // "unknown"; the unknown case is the known-share line.
+    function heightTip(d) {
+      const c = gridData.columns;
+      const k = d[c.scale_known_frac], h = d[c.permitted_h_m], far = d[c.permitted_far];
+      const built = d[c.built_far], lrt = d[c.dist_lrt_m];
+      const pct = k == null ? null : Math.round(k * 100);
+      const rows = [];
+      if (heightKnown(d)) {
+        rows.push(`Permitted height ${Math.round(h)} m`);
+        rows.push(far == null ? `<span class="muted">No FAR limit (small-scale zoning)</span>`
+                              : `Permitted ${fmtFar(far)}`);
+        if (pct < 100) rows.push(`<span class="muted">Known for ${pct}% of the lot area</span>`);
+      } else {
+        rows.push(`<span class="muted">Limit known for ${pct == null ? "none" : pct + "%"} ` +
+                  "of the lot area — not coloured</span>");
+      }
+      rows.push(built == null ? `<span class="muted">No built floor area recorded</span>`
+                              : `Built ${fmtFar(built)}`);
+      if (lrt != null) rows.push(`<span class="muted">${Math.round(lrt).toLocaleString()} m ` +
+                                 "to an LRT station by road</span>");
+      return { className: "tip", html: `<b>${CELL.cellGlass} cell</b><br/>` + rows.join("<br/>") };
+    }
+
     function tooltipFor(info) {
       if (!info.object) return null;
       // TOUCH HAS NO HOVER, so nothing here should fire on a finger. deck calls
@@ -6899,6 +7039,8 @@
       // The peek card is the touch preview and carries the same primaryRow line
       // this would, so suppressing the box outright loses nothing.
       if (noHover()) return null;
+      // Permitted height picks a CELL (a row of the grid file), not a hood.
+      if (info.layer && info.layer.id === "height-grid") return heightTip(info.object);
       const p = info.object.properties;
       // The reduction is the PANEL's other half — it trades tooltip detail for a
       // panel that carries it. Where no panel opens (Services), reducing would
@@ -7380,11 +7522,19 @@
       const label = document.querySelector("#legend .aside span:last-child");
       const sw = document.querySelector("#legend .aside .sw");
       // The uses view swaps the gradient machinery for categorical rows.
-      const cat = state.view === "uses";
+      const cat = state.view === "uses" || state.view === "height";
       document.querySelector("#legend .bar").style.display = cat ? "none" : "";
       document.querySelector("#legend .scale").style.display = cat ? "none" : "flex";
       document.querySelector("#legend .aside").style.display = cat ? "none" : "flex";
       document.getElementById("legend-cats").style.display = cat ? "block" : "none";
+      if (state.view === "height") {
+        document.getElementById("legend-label").textContent = "Height the zoning permits";
+        const sw = c => `<div class="cat"><span class="sw" style="background:rgb(${c.join(",")})"></span>`;
+        document.getElementById("legend-cats").innerHTML =
+          HEIGHT_CLASS_LABELS.map((l, i) => sw(rampColorAt(i / HEIGHT_STEPS.length)) + `<span>${l}</span></div>`).join("") +
+          sw(tc(UNKNOWN_SCALE_COLOR)) + "<span>Limit not known for most of the cell</span></div>";
+        return;
+      }
       if (cat) {
         // Real geometry shows every category in place; the fallback colours
         // whole hoods by their dominant category — label each honestly.
@@ -7716,8 +7866,13 @@
     // the layers panel.
     function applyAmenity(which, checked) {
       state.amenity[which] = checked;
+      // The two LRT bands nest (600 m sits inside 800 m), so both on would just
+      // be the 600 m band under two ticks. One at a time.
+      if (checked && which === "lrt" && state.view === "height") state.amenity.lrt800 = false;
+      if (checked && which === "lrt800") state.amenity.lrt = false;
+      syncAmenityControls(state.view);
       // Blurb before layers — the label sweep measures the title's live rect.
-      setBlurb(VIEWS.infill.blurb + infillAmenityBlurb());
+      setBlurb(currentBlurb());
       overlay.setProps({ layers: buildLayers() });
     }
 
@@ -7728,17 +7883,39 @@
     // be absent). The header hides when neither row survives, like the
     // services group captions.
     function syncAmenityControls(v) {
-      const rows = [["lrt", "amenity-lrt-row"], ["school", "amenity-school-row"]];
       let shown = 0;
-      rows.forEach(([k, id]) => {
-        const show = v === "infill" && amenityOfferable(k);
-        document.getElementById(id).style.display = show ? "block" : "none";
+      Object.keys(AMENITY_BANDS).forEach(k => {
+        // amenityOfferable reads state.view; v is always it (applyView sets it first).
+        const show = v === state.view && amenityOfferable(k);
+        document.getElementById(`amenity-${k}-row`).style.display = show ? "block" : "none";
+        document.getElementById(`amenity-${k}-on`).checked = state.amenity[k];
         if (show) shown++;
       });
       document.getElementById("amenity-hd").style.display = shown ? "block" : "none";
       document.getElementById("amenity").style.display = shown ? "block" : "none";
-      document.getElementById("amenity-lrt-on").checked = state.amenity.lrt;
-      document.getElementById("amenity-school-on").checked = state.amenity.school;
+    }
+
+    // Uses' Land use / Permitted height toggle (T-123 step 3), the #devmode
+    // pattern. Offered once the default grid has loaded WITH the scale columns —
+    // the 100 m file only (DATA.md §22). Not loaded yet: warm it and re-sync,
+    // so the toggle appears rather than staying hidden for the session.
+    const heightOfferable = () => !!(gridStore[CELLS.cellGlass] && gridStore[CELLS.cellGlass].hasScale);
+    function syncUsesMode() {
+      const v = state.view;
+      const inUses = v === "uses" || v === "height";
+      if (inUses && !gridStore[CELLS.cellGlass])
+        loadGridData(CELLS.cellGlass).then(() => {
+          if (state.view === "uses" || state.view === "height") syncUsesMode();
+        });
+      const show = inUses && heightOfferable();
+      document.getElementById("usesmode-hd").style.display = show ? "block" : "none";
+      document.getElementById("usesmode").style.display = show ? "flex" : "none";
+      document.querySelectorAll("#usesmode button").forEach(b =>
+        b.classList.toggle("active", b.dataset.usesmode === (v === "height" ? "height" : "uses")));
+    }
+    function applyUsesMode(mode) {
+      const target = mode === "height" ? "height" : "uses";
+      if (target !== state.view) applyView(target);
     }
 
     // Sync the Development pickers' visibility to the current mode. The
@@ -7956,6 +8133,7 @@
       // button of their own) — the parent view's button stays active in each.
       const viewBtn = (v === "glass" || v === "change") ? "money"
                     : v === "infill" ? "development"
+                    : v === "height" ? "uses"
                     : LAB_VIEWS.includes(v) ? "lab" : v;
       document.querySelectorAll("#views button").forEach(b =>
         b.classList.toggle("active", b.dataset.view === viewBtn));
@@ -8012,7 +8190,7 @@
       if (labShow) state.lab = v;
       syncLabControls(v);
       document.getElementById("layers").style.display =
-        (prisms || v === "services" || v === "uses" || moneyDetailShow || moneyDenom || devMetricShow || devWindowShow || changeShow || labShow) ? "flex" : "none";
+        (prisms || v === "services" || v === "uses" || v === "height" || moneyDetailShow || moneyDenom || devMetricShow || devWindowShow || changeShow || labShow) ? "flex" : "none";
       // Money's render toggle (Neighbourhood prisms vs the glass grid, at
       // either shipped resolution).
       document.getElementById("moneydetail-hd").style.display = moneyDetailShow ? "block" : "none";
@@ -8020,6 +8198,7 @@
       syncMoneyDetail(v);
       document.getElementById("uses-prisms-hd").style.display = v === "uses" ? "block" : "none";
       document.getElementById("uses-prisms").style.display = v === "uses" ? "block" : "none";
+      syncUsesMode();
       // The prism-opacity slider: Ratio (ghost prisms over the road network),
       // Uses with its residential prisms on, and Development's activity grid.
       // NOT Glass any more (2026-07-25): 60% is the translucency that defines the
@@ -8059,7 +8238,7 @@
       // want different resolutions (Glass follows the Detail row, Infill pins
       // the default), and a plain truthiness test would leave whichever grid
       // loaded first serving both.
-      if (v === "glass" || v === "infill") {
+      if (v === "glass" || v === "infill" || v === "height") {
         const wantCell = v === "glass" ? state.glassCell : CELLS.cellGlass;
         if (gridCell !== wantCell) {
           await ensureGridData(wantCell);
@@ -8284,6 +8463,11 @@
       } else if (v === "uses") {
         put("view", "uses");
         if (state.usesPrisms) put("prisms", "1");
+      } else if (v === "height") {
+        put("view", "uses");
+        put("mode", "height");
+        const am = amenityOn();
+        if (am.length) put("amenity", am.join(","));
       } else if (LAB_VIEWS.includes(v)) {
         put("view", "lab");
         if (v !== DEFAULT_LAB) put("exp", v);
@@ -8385,7 +8569,14 @@
         if (offered(q('#ratio-denom button[data-ratio-denom="%"]', d))) applyRatioDenom(d);
       } else if (view === "uses") {
         await applyView("uses");
-        if (p.get("prisms") === "1") tick(document.getElementById("uses-prisms-on"));
+        if (p.get("mode") === "height") {
+          // The toggle shows only once the grid has landed (syncUsesMode).
+          await loadGridData(CELLS.cellGlass);
+          syncUsesMode();
+          if (offered(q('#usesmode button[data-usesmode="%"]', "height"))) await applyView("height");
+          for (const k of (p.get("amenity") || "").split(","))
+            if (Object.hasOwn(state.amenity, k)) tick(document.getElementById(`amenity-${k}-on`));
+        } else if (p.get("prisms") === "1") tick(document.getElementById("uses-prisms-on"));
       } else if (view === "lab") {
         await applyView(LAB_VIEWS.includes(p.get("exp")) ? p.get("exp") : state.lab);
         const col = METRIC_FROM_URL.get(p.get("cut"));
@@ -8759,6 +8950,10 @@
         e => applyUsesPrisms(e.target.checked));
       document.getElementById("amenity-lrt-on").addEventListener("change",
         e => applyAmenity("lrt", e.target.checked));
+      document.getElementById("amenity-lrt800-on").addEventListener("change",
+        e => applyAmenity("lrt800", e.target.checked));
+      document.querySelectorAll("#usesmode button").forEach(b =>
+        b.addEventListener("click", () => applyUsesMode(b.dataset.usesmode)));
       document.getElementById("amenity-school-on").addEventListener("change",
         e => applyAmenity("school", e.target.checked));
       document.querySelectorAll("#services .svc").forEach(el => {
