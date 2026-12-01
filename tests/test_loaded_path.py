@@ -22,8 +22,28 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 SUMMARIES = REPO / "session-summary"
 
-# CLAUDE.md, "Token Efficiency": read only the latest, keep the 3 most recent.
+# CLAUDE.md, "Token Efficiency": read only the latest, keep the 3 most recent
+# PER ROLE. A repo with a second session on a worktree (`<repo>-<role>`) has
+# that session end its handoff names with `-<role>` and lists the role here.
+# Counted across roles, the keep-3 rule archived the second session's only
+# handoff (tax-viz S251), and its next session read the main session's as its
+# own. Roles are listed, not parsed: the text after a session number is often a
+# topic slug (`_S12_pages-deploy-split`), and a slug read as a role would never
+# be archived.
 MAX_LIVE = 3
+ROLES: tuple[str, ...] = ("report",)
+
+
+def _role(name: str, roles=ROLES) -> str:
+    stem = name[:-3]
+    return next((r for r in roles if stem.endswith(("-" + r, "_" + r))), "main")
+
+
+def _by_role(names, roles=ROLES) -> dict[str, list[str]]:
+    groups: dict[str, list[str]] = {}
+    for n in sorted(names):
+        groups.setdefault(_role(n, roles), []).append(n)
+    return groups
 
 
 def _live() -> list[str]:
@@ -34,33 +54,58 @@ def _archived() -> list[str]:
     return sorted(p.name for p in (SUMMARIES / "archive").glob("*.md"))
 
 
-def test_at_most_three_handoffs_at_top_level():
-    live = _live()
-    assert len(live) <= MAX_LIVE, (
-        f"{len(live)} handoffs at session-summary/ top level, max {MAX_LIVE} "
-        f"(CLAUDE.md). Move the oldest into session-summary/archive/ in this same "
-        f"PR — `git mv session-summary/{live[0]} session-summary/archive/`. "
-        f"Archiving is not deletion: the files stay, out of the loaded path."
-    )
+def role_problems(live, archived, roles=ROLES) -> list[str]:
+    """Per role: at most MAX_LIVE live, every archived name sorts before every
+    live one, and the role's newest handoff is live. Filenames are
+    date-prefixed, so name order is time order within a role."""
+    out = []
+    lv, ar = _by_role(live, roles), _by_role(archived, roles)
+    for role in sorted(set(lv) | set(ar)):
+        l, a = lv.get(role, []), ar.get(role, [])
+        if len(l) > MAX_LIVE:
+            out.append(
+                f"{len(l)} {role} handoffs at session-summary/ top level, max "
+                f"{MAX_LIVE} per role (CLAUDE.md). Move the oldest into "
+                f"session-summary/archive/ in this same PR — `git mv "
+                f"session-summary/{l[0]} session-summary/archive/`. Archiving is "
+                f"not deletion: the files stay, out of the loaded path.")
+        if a and not l:
+            out.append(
+                f"every {role} handoff is archived; the newest, {a[-1]}, belongs "
+                f"at session-summary/ top level — a fresh {role} session would "
+                f"otherwise read another role's handoff as its own.")
+        elif a and l and a[-1] > l[0]:
+            out.append(
+                f"session-summary/archive/{a[-1]} is newer than the live {l[0]} "
+                f"— the wrong end of the {role} handoffs was archived. The "
+                f"top-level files must be each role's {MAX_LIVE} most recent.")
+    return out
 
 
-def test_the_live_handoffs_are_the_most_recent_ones():
-    """Not just three — the three NEWEST. Filenames are date-prefixed, so every
-    archived name must sort before every live one. Catches archiving the wrong
-    end, which passes the count test while leaving a stale file in the path a
-    session is told to read."""
-    live, archived = _live(), _archived()
-    if not live or not archived:
-        return
-    assert archived[-1] < live[0], (
-        f"session-summary/archive/{archived[-1]} is newer than the live "
-        f"{live[0]} — the wrong end was archived. The top-level files must be "
-        f"the {MAX_LIVE} most recent."
-    )
+def test_each_role_keeps_its_newest_handoffs_live():
+    """Not just at most three — each role's NEWEST ones. Catches archiving the
+    wrong end, and archiving a second session's handoffs to make room for the
+    main session's, both of which pass a plain count."""
+    problems = role_problems(_live(), _archived())
+    assert not problems, "\n".join(problems)
+
+
+def test_a_role_needs_listing_to_be_counted_apart():
+    # tax-viz on 2026-11-30: s239-report archived, main s265-s267 live.
+    live = ["2026-11-30-s265.md", "2026-11-30-s266.md", "2026-11-30-s267.md"]
+    archived = ["2026-11-26-s263.md", "2026-11-27-s239-report.md", "2026-11-27-s264.md"]
+    assert role_problems(live, archived, roles=("report",))
+    assert role_problems(live + ["2026-11-27-s239-report.md"], archived[::2],
+                         roles=("report",)) == []
+    # Unlisted, a topic slug is just a main-session handoff.
+    assert _role("2026-11-01_S12_pages-deploy-split.md") == "main"
+    assert role_problems(["a.md", "b.md", "c.md", "d.md"], []) != []
+    # Archiving the wrong end: a newer file archived, an older one left live.
+    assert role_problems(["2026-01-01.md"], ["2026-02-01.md"]) != []
 
 
 def test_archive_is_where_the_history_actually_is():
-    """A floor under the two tests above: if the archive were empty, both would
+    """A floor under the role test above: if the archive were empty, it would
     pass over a repo that had DELETED its history instead of moving it. Coarse —
     only a wholesale wipe trips it — but it needs no git, so it still holds on a
     shallow checkout where the test below fails open."""
