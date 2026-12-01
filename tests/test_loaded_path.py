@@ -112,29 +112,61 @@ def test_archive_is_where_the_history_actually_is():
     assert len(_archived()) > len(_live())
 
 
-def test_archive_is_never_deleted_from():
-    """The count above cannot see a single deleted file, so ask git: no file
-    under `session-summary/archive/` may ever have been deleted. `-M` so a
-    rename (re-dating a file) is not read as a deletion. The log covers all of
-    `session-summary/`, not just the archive: with the pathspec on the archive
-    alone, git cannot see a rename's destination, so restoring an archived
-    handoff to the top level (s239-report, #893) read as a deletion. Fails open
-    without git or history — tests.yml sets fetch-depth 0 so CI actually checks.
-    Back-ported from cc-data-project-template (S173)."""
+def archive_deletions(repo) -> list[str] | None:
+    """Files ever deleted from `session-summary/archive/`, or None without git.
+    The pathspec is all of `session-summary/`, filtered after: on the archive
+    alone, git can't see where a moved-out file went, so restoring a role's
+    newest handoff (the move the per-role test asks for) read as a deletion
+    (tax-viz #893, 2026-12-01)."""
     try:
         out = subprocess.run(
             ["git", "log", "-M", "--diff-filter=D", "--name-only", "--format=",
              "--", "session-summary/"],
-            cwd=REPO, capture_output=True, text=True, timeout=30,
+            cwd=repo, capture_output=True, text=True, timeout=30,
         )
     except (OSError, subprocess.TimeoutExpired):
-        return
+        return None
     if out.returncode != 0:
-        return  # not a git checkout: nothing to check
-    deleted = [ln for ln in out.stdout.splitlines()
-               if ln.startswith("session-summary/archive/")]
+        return None  # not a git checkout: nothing to check
+    return [ln for ln in out.stdout.splitlines()
+            if ln.startswith("session-summary/archive/")]
+
+
+def test_archive_is_never_deleted_from():
+    """A floor under the tests above: they pass over a repo that DELETED its
+    history instead of moving it. A young repo (no archive yet) and a repo that
+    emptied its archive look identical on disk, so ask git: no file under
+    `session-summary/archive/` may ever have been deleted. `-M` so a rename
+    (re-dating a file, or restoring one to the top level) is not read as a
+    deletion. Fails open without git or history (a shallow CI checkout sees
+    nothing — tests.yml uses fetch-depth 0 for this reason)."""
+    deleted = archive_deletions(REPO)
+    if deleted is None:
+        return
     assert not deleted, (
         f"{len(deleted)} file(s) were DELETED from session-summary/archive/ "
         f"(e.g. {deleted[0]}). The archive is append-only: it is the only copy "
         f"of what earlier sessions did. Restore them."
     )
+
+
+def test_restoring_a_handoff_is_not_a_deletion(tmp_path):
+    def git(*a):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a],
+                       cwd=tmp_path, check=True, capture_output=True)
+    (tmp_path / "session-summary" / "archive").mkdir(parents=True)
+    for n in ("2026-01-01-s1-report.md", "2026-01-02-s2.md"):
+        (tmp_path / "session-summary" / "archive" / n).write_text(n + " body\n")
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-qm", "init")
+    git("mv", "session-summary/archive/2026-01-01-s1-report.md", "session-summary/")
+    git("commit", "-qm", "restore")
+    assert archive_deletions(tmp_path) == []
+    # A top-level handoff deleted is not the archive's loss: never was counted.
+    git("rm", "-q", "session-summary/2026-01-01-s1-report.md")
+    git("commit", "-qm", "drop live")
+    assert archive_deletions(tmp_path) == []
+    git("rm", "-q", "session-summary/archive/2026-01-02-s2.md")
+    git("commit", "-qm", "delete")
+    assert archive_deletions(tmp_path) == ["session-summary/archive/2026-01-02-s2.md"]
