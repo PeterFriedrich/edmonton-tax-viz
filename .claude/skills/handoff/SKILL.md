@@ -64,6 +64,9 @@ nothing about it.
 - **Model:** <e.g. Opus 5 (`claude-opus-5`)> — note per-phase if it changed mid-session
 - **Effort:** <value of `$CLAUDE_EFFORT`, checked not recalled>
 - **Date / session #:** <e.g. 2026-08-06, S96>
+- **Time:** paste the first line of `.venv/bin/python tools/session_timeline.py`
+  (span, owner-gap and working minutes), plus its slow-call lines worth naming
+  (a run over ~5 min, a CI wait). Peter asked for this record in S271.
 
 ## 1. Goal
 - High-level goal of the project
