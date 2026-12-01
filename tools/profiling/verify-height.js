@@ -54,6 +54,8 @@ function check(name, ok, detail) {
       schoolRow: ${shown('amenity-school-row')},
       lrtChecked: document.getElementById('amenity-lrt-on').checked,
       lrt800Checked: document.getElementById('amenity-lrt800-on').checked,
+      futureRow: ${shown('amenity-future-row')},
+      futureChecked: document.getElementById('amenity-future-on').checked,
       amenity: JSON.parse(JSON.stringify(state.amenity.height)),
       infillAmenity: JSON.parse(JSON.stringify(state.amenity.infill)),
       title: document.getElementById('title-h').textContent,
@@ -66,17 +68,17 @@ function check(name, ok, detail) {
     };
   })()`);
   // The raw-column answer: which cells, how many grey, how many per class.
-  const raw = band => page.evaluate(band => {
+  const raw = (band, col = 'dist_lrt_m') => page.evaluate(([band, col]) => {
     const g = gridStore[100], c = g.columns;
     const cells = g.cells.filter(d => band == null ||
-      (d[c.dist_lrt_m] != null && d[c.dist_lrt_m] <= band));
+      (d[c[col]] != null && d[c[col]] <= band));
     const known = d => d[c.scale_known_frac] != null && d[c.scale_known_frac] >= 0.5
       && d[c.permitted_h_m] != null;
     const cls = h => h <= 10 ? 0 : h <= 12 ? 1 : h <= 16 ? 2 : h <= 23 ? 3 : h <= 45 ? 4 : 5;
     const classes = [0, 0, 0, 0, 0, 0];
     cells.filter(known).forEach(d => classes[cls(d[c.permitted_h_m])]++);
     return { n: cells.length, grey: cells.filter(d => !known(d)).length, classes };
-  }, band);
+  }, [band, col]);
 
   // 1. Uses opens on Land use; the toggle appears once the grid has landed.
   await click('#views button[data-view="uses"]');
@@ -149,6 +151,32 @@ function check(name, ok, detail) {
   check('800: in-band cells match raw dist_lrt_m <= 800', c.drawn === r.n, `drawn=${c.drawn} raw=${r.n}`);
   check('800: wider than 600', r.n > n600, `800=${r.n} 600=${n600}`);
   check('800: blurb names 800 m', /within 800 m of an LRT station by road/.test(c.blurb), c.blurb);
+  check('800: blurb within 400 characters', c.blurb.length <= 400, `${c.blurb.length}`);
+
+  // 4b. Count stations under construction (2026-12-01): the band measures from
+  // the open + future column instead. Self-gated on the column, like the rows.
+  const hasFuture = await page.evaluate(() => gridStore[100].columns.dist_lrt_future_m >= 0);
+  if (hasFuture) {
+    check('future: row shown under a ticked LRT band', c.futureRow && !c.futureChecked);
+    await click('#amenity-future-on');
+    await page.waitForTimeout(1500);
+    c = await chrome();
+    const rf = await raw(800, 'dist_lrt_future_m');
+    check('future: drawn = raw dist_lrt_future_m <= 800', c.drawn === rf.n, `drawn=${c.drawn} raw=${rf.n}`);
+    check('future: wider than open-only 800 m', rf.n > r.n, `future=${rf.n} open=${r.n}`);
+    check('future: grey count matches raw', c.grey === rf.grey, `rendered=${c.grey} raw=${rf.grey}`);
+    check('future: blurb names open or future LRT and the live count',
+      c.blurb.includes(`Showing ${rf.n.toLocaleString()} cells within 800 m of open or future LRT by road`), c.blurb);
+    check('future: blurb within 400 characters', c.blurb.length <= 400, `${c.blurb.length}`);
+    check('future: URL carries it', c.hash === 'view=uses&mode=height&amenity=lrt800&future=1', c.hash);
+    await click('#amenity-future-on');
+    await page.waitForTimeout(1500);
+    c = await chrome();
+    check('future: unticking restores the open-only band', c.drawn === r.n && !c.hash.includes('future'),
+      `drawn=${c.drawn} raw=${r.n} hash=${c.hash}`);
+  } else {
+    check('future: no column, so no row', !c.futureRow);
+  }
   await click('#amenity-lrt-on');
   await page.waitForTimeout(1500);
   c = await chrome();

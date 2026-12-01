@@ -124,7 +124,7 @@ SCALE_DECIMALS = {"permitted_h_m": 1, "permitted_far": 2, "scale_known_frac": 4,
 # Road-network metres to the nearest amenity, attached per property upstream by
 # amenity_distance. Listed in emission order; absent columns degrade gracefully
 # like every other optional input.
-DIST_COLUMNS = ("dist_lrt_m", "dist_school_m")
+DIST_COLUMNS = ("dist_lrt_m", "dist_school_m", "dist_lrt_future_m")
 
 # Hoods allowed to exceed the physical bound in check_lot_acre_bounds.
 # PEMBINA: 1.41x — a 619-unit manufactured-home point claiming 96 lot acres

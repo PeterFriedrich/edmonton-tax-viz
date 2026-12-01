@@ -31,6 +31,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
+import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -517,3 +518,58 @@ def derive_lrt_stations(
     if out.empty:
         raise ValueError(f"no LRT stations with coordinates in {stops_csv}")
     return out
+
+
+# Statuses a hand-kept future station may carry. "Under construction" is the
+# owner's cut (2026-12-01): stations that will open whatever happens next. A
+# funded-but-not-started or long-range station does not belong in the file.
+FUTURE_STATUSES = ("under construction", "built, not open")
+
+
+def load_future_lrt_stations(csv_path: str | Path, open_stations: pd.DataFrame) -> pd.DataFrame:
+    """Hand-kept LRT stations that are not open yet (``data/future_lrt_stations.csv``),
+    as ``station_id, station_name, latitude, longitude`` — the shape of
+    ``derive_lrt_stations``, so the two concatenate into one amenity set.
+
+    No open dataset lists them: the City's stations dataset and the GTFS feed
+    carry open stations only, and OSM has unnamed platforms for part of one line
+    (data/DATA.md "Future LRT stations"). Each row names its source.
+
+    A future station that now sits within ``OPENED_M`` of an open GTFS station
+    has probably opened. It is logged, not dropped: the nearest-station distance
+    is the same with or without the duplicate, so the stale row changes no
+    number, only what the file claims.
+    """
+    df = pd.read_csv(csv_path, dtype={"station_name": str, "status": str})
+    for needed in ("station_name", "line", "status", "latitude", "longitude", "source_url"):
+        if needed not in df.columns:
+            raise ValueError(f"expected column {needed!r} not in {csv_path}")
+    bad_status = sorted(set(df["status"].fillna("<blank>")) - set(FUTURE_STATUSES))
+    if bad_status:
+        raise ValueError(f"{csv_path}: status not in {FUTURE_STATUSES}: {bad_status}")
+    if df[["latitude", "longitude"]].isna().any().any() or df["source_url"].isna().any():
+        raise ValueError(f"{csv_path}: every row needs coordinates and a source_url")
+    k = np.cos(np.radians(53.5))  # metres per degree of longitude at Edmonton, relative
+    for _, f in df.iterrows():
+        d = np.hypot((open_stations["latitude"] - f["latitude"]) * 111_320,
+                     (open_stations["longitude"] - f["longitude"]) * 111_320 * k)
+        if len(d) and d.min() <= OPENED_M:
+            logger.warning(
+                "future LRT station %r is %.0f m from open station %r — it has probably "
+                "opened; remove it from %s", f["station_name"], d.min(),
+                open_stations["station_name"].iloc[int(d.argmin())], csv_path,
+            )
+    logger.info("future LRT stations: %d (%s)", len(df),
+                ", ".join(f"{n} {c}" for n, c in df["line"].value_counts().items()))
+    return pd.DataFrame({
+        "station_id": "future:" + df["station_name"],
+        "station_name": df["station_name"],
+        "latitude": df["latitude"].astype(float),
+        "longitude": df["longitude"].astype(float),
+    })
+
+
+# Closest a future station sits to an OPEN one on the 2026-12 data is 321 m
+# (Alex Decoteau to Corona); a station that has opened lands within metres of
+# its own GTFS parent.
+OPENED_M = 150

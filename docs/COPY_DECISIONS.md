@@ -454,6 +454,9 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 | P1 | `Each 100 m cell is coloured by the **height its zoning permits**: the zone's base limit in the 2024 Zoning Bylaw, averaged over the cell's lots.` |
 | P2 | `Colour steps up at 10, 12, 16, 23 and 45 m. Grey = the limit is known for less than half the cell (Direct Control and special areas are not entered). Floor-area and hotel bonuses are not counted.` |
 | P3 (band on) | `Showing the {n} cells within {600\|800} m of an LRT station by road.` |
+| P3 (band on, future ticked) | `Showing {n} cells within {600\|800} m of open or future LRT by road.` ("the" drops: the phrase is 4 characters longer and the 800 m state sits at 398 of 400) |
+
+**Decided (Peter, 2026-12-01, S272):** the modifier row under the LRT bands reads `Count stations under construction`, and P3's future state as above. Its tooltip names the three lines and says the locations are placed by hand.
 
 **Decided (Peter, 2026-12-01):** P2 names what the base limit leaves out, in reader words: FAR bonuses → "floor-area", the CB/CG 30 m hotel height → "hotel" (DATA.md §22). The legend's grey row reads "Limit not known"; the under-half rule stays in P2 and the toggle's tooltip.
 

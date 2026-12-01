@@ -334,6 +334,9 @@ html, body {
    the Lab's controls under a lens they do not belong to. syncLabControls
    reveals them. */
 #labpick-hd, #labpick, #labcut-hd, #labcut { display: none; }
+/* Permitted height's "count stations under construction" modifies the LRT band
+   above it, so it sits indented under it (shown only while a band is ticked). */
+#amenity-future-row { padding-left: 1.4em; }
 #denom, #ratio-denom, #devmetric, #devwindow, #moneydetail, #devdetail, #devmode, #usesmode, #chgwindow, #labpick, #labcut { border: 1px solid var(--border); border-radius: 5px; overflow: hidden; margin-bottom: 2px; }
 #denom button, #ratio-denom button, #devmetric button, #devwindow button, #moneydetail button, #devdetail button, #devmode button, #usesmode button, #chgwindow button, #labpick button, #labcut button {
   appearance: none; border: 0; background: transparent; color: var(--ink-2);
