@@ -115,20 +115,24 @@ def test_archive_is_where_the_history_actually_is():
 def test_archive_is_never_deleted_from():
     """The count above cannot see a single deleted file, so ask git: no file
     under `session-summary/archive/` may ever have been deleted. `-M` so a
-    rename (re-dating a file) is not read as a deletion. Fails open without git
-    or history — tests.yml sets fetch-depth 0 so CI actually checks.
+    rename (re-dating a file) is not read as a deletion. The log covers all of
+    `session-summary/`, not just the archive: with the pathspec on the archive
+    alone, git cannot see a rename's destination, so restoring an archived
+    handoff to the top level (s239-report, #893) read as a deletion. Fails open
+    without git or history — tests.yml sets fetch-depth 0 so CI actually checks.
     Back-ported from cc-data-project-template (S173)."""
     try:
         out = subprocess.run(
             ["git", "log", "-M", "--diff-filter=D", "--name-only", "--format=",
-             "--", "session-summary/archive/"],
+             "--", "session-summary/"],
             cwd=REPO, capture_output=True, text=True, timeout=30,
         )
     except (OSError, subprocess.TimeoutExpired):
         return
     if out.returncode != 0:
         return  # not a git checkout: nothing to check
-    deleted = [ln for ln in out.stdout.splitlines() if ln.strip()]
+    deleted = [ln for ln in out.stdout.splitlines()
+               if ln.startswith("session-summary/archive/")]
     assert not deleted, (
         f"{len(deleted)} file(s) were DELETED from session-summary/archive/ "
         f"(e.g. {deleted[0]}). The archive is append-only: it is the only copy "
