@@ -447,15 +447,15 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 
 **B4 applied:** *"municipal property-tax revenue"* became *"city tax"*. ⚠️ The title still reads *"Edmonton: Revenue per Road Metre"*; titles are outside this cleanup, so that needs its own N-row.
 
-**BH1 — Uses → Permitted height** (status: **in PR, awaiting Peter's merge**; full build only, so `verify-blurbs.js` does not cover it and `verify-height.js` checks the shape and the 400-character budget instead). Three states: no band, 600 m, 800 m. 289 characters with no band, 352 at 800 m. No camera clause: the grid is flat, so B3 never applies.
+**BH1 — Uses → Permitted height** (status: **in PR, awaiting Peter's merge**; full build only, so `verify-blurbs.js` does not cover it and `verify-height.js` checks the shape and the 400-character budget instead). Three states: no band, 600 m, 800 m. 335 characters with no band, 398 at 800 m (2 spare: the P2 bonus clause took 46). No camera clause: the grid is flat, so B3 never applies.
 
 | part | text |
 |---|---|
 | P1 | `Each 100 m cell is coloured by the **height its zoning permits**: the zone's base limit in the 2024 Zoning Bylaw, averaged over the cell's lots.` |
-| P2 | `Colour steps up at 10, 12, 16, 23 and 45 m. Grey = the limit is known for less than half the cell (Direct Control and special areas are not entered).` |
+| P2 | `Colour steps up at 10, 12, 16, 23 and 45 m. Grey = the limit is known for less than half the cell (Direct Control and special areas are not entered). Floor-area and hotel bonuses are not counted.` |
 | P3 (band on) | `Showing the {n} cells within {600\|800} m of an LRT station by road.` |
 
-**Open for Peter:** whether P2 should say what the base limit leaves out (FAR bonuses, the CB/CG hotel height). Today it is stated only in DATA.md §22; the blurb has room (≤ 48 characters spare at 800 m).
+**Decided (Peter, 2026-12-01):** P2 names what the base limit leaves out, in reader words: FAR bonuses → "floor-area", the CB/CG 30 m hotel height → "hotel" (DATA.md §22). The legend's grey row reads "Limit not known"; the under-half rule stays in P2 and the toggle's tooltip.
 
 Already open elsewhere and on the public default blurb: **J1** (*"class-differential
 mill rates"*) and **J2** (*"set-aside"*, in every public blurb except Services: Roads).
