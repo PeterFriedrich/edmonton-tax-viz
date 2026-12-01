@@ -144,12 +144,25 @@ def test_shared_set_aside_is_distinct_from_glass_plane_and_diverging_ramp(theme)
 
 
 def _height_classes(stops):
-    # Permitted height samples the active ramp at i / len(HEIGHT_STEPS), i = 0..n
-    # (heightColor, the legend). Read the step count, so a new class is checked.
+    # Permitted height samples the active ramp at start + (1 - start) * i / n,
+    # i = 0..n (heightRampAt: heightColor, the legend). Read the step count and
+    # the start, so a new class or a moved start is checked.
     m = re.search(r"const HEIGHT_STEPS = \[([^\]]+)\]", HTML)
     assert m, "HEIGHT_STEPS"
     n = len(m.group(1).split(","))
-    return [_sample(stops, n)[i] for i in range(n + 1)]
+    m = re.search(r"const HEIGHT_RAMP_START = ([0-9.]+);", HTML)
+    assert m, "HEIGHT_RAMP_START"
+    start = float(m.group(1))
+    out = []
+    for i in range(n + 1):
+        t = start + (1 - start) * i / n
+        for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+            if t <= t1:
+                f = (t - t0) / (t1 - t0)
+                out.append(tuple(round(c0[k] + f * (c1[k] - c0[k])) for k in range(3)))
+                break
+    assert len(out) == n + 1, (start, n, out)
+    return out
 
 
 @pytest.mark.parametrize("theme", THEMES)

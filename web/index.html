@@ -1568,7 +1568,7 @@
         "the cell's lots.";
       const read = "Colour steps up at 10, 12, 16, 23 and 45 m. Grey = the limit is " +
         "known for less than half the cell (Direct Control and special areas are " +
-        "not entered).";
+        "not entered). Floor-area and hotel bonuses are not counted.";
       if (!(gridData && amenityActive())) return lead + "\n\n" + read;
       const kept = heightCells().length;
       return lead + "\n\n" + read + "\n\nShowing the " + kept.toLocaleString() +
@@ -2967,8 +2967,12 @@
     // served cells cluster at 10/12/16/23 m with a tail to 85 m, so a ramp would
     // spend its range on the tail and paint 87% of cells one colour. A class is
     // "≤ step" because the cell value is a lot-weighted mean (RS's 9.5 m reads
-    // ≤10). The colours are sampled from the active palette at 0, .2 … 1.
+    // ≤10). The colours are sampled from the active palette at .15 … 1, not
+    // from 0: the ramp's dark end sat on the dark plane, so the low-rise
+    // classes (most of the city) read as faint speckle (Peter, 2026-12-01).
     const HEIGHT_STEPS = [10, 12, 16, 23, 45]; // upper bounds; the 6th is "over 45"
+    const HEIGHT_RAMP_START = 0.15;
+    const heightRampAt = i => rampColorAt(HEIGHT_RAMP_START + (1 - HEIGHT_RAMP_START) * i / HEIGHT_STEPS.length);
     const heightClass = h => {
       const i = HEIGHT_STEPS.findIndex(s => h <= s);
       return i < 0 ? HEIGHT_STEPS.length : i;
@@ -2989,7 +2993,7 @@
       return k != null && k >= SCALE_KNOWN_MIN && d[gridData.columns.permitted_h_m] != null;
     };
     const heightColor = d => heightKnown(d)
-      ? rampColorAt(heightClass(d[gridData.columns.permitted_h_m]) / HEIGHT_STEPS.length)
+      ? heightRampAt(heightClass(d[gridData.columns.permitted_h_m]))
       : tc(UNKNOWN_SCALE_COLOR);
     // The cells drawn: every cell, or only those inside the LRT band. Cached per
     // band so the layer's data identity holds across rebuilds that do not move
@@ -7531,8 +7535,8 @@
         document.getElementById("legend-label").textContent = "Height the zoning permits";
         const sw = c => `<div class="cat"><span class="sw" style="background:rgb(${c.join(",")})"></span>`;
         document.getElementById("legend-cats").innerHTML =
-          HEIGHT_CLASS_LABELS.map((l, i) => sw(rampColorAt(i / HEIGHT_STEPS.length)) + `<span>${l}</span></div>`).join("") +
-          sw(tc(UNKNOWN_SCALE_COLOR)) + "<span>Limit not known for most of the cell</span></div>";
+          HEIGHT_CLASS_LABELS.map((l, i) => sw(heightRampAt(i)) + `<span>${l}</span></div>`).join("") +
+          sw(tc(UNKNOWN_SCALE_COLOR)) + "<span>Limit not known</span></div>";
         return;
       }
       if (cat) {
