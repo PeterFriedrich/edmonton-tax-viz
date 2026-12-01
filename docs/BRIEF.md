@@ -432,6 +432,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-11-30** — **The 100 m grid carries permitted scale weighted by lot area, plus built FAR, in the PUBLIC `value_grid.json` (not the 50 m grid: +11% gzipped for nothing that reads it); unknown scale is null and … … Rejected: the cell-centre zone (S266 scratch), which misreads cells straddling a boundary, and stations sit on arterials where zones change; also a dev-build-only file, which kept the numbers private …
 - **2026-11-30** — **The weekly refresh lands its data through a PR that waits for the required checks, not a direct push to `master`; `enforce_admins` stays ON** (Peter, S268: "we can just do 2 right away", option 2 … … Rejected: undoing `enforce_admins` (reopens the bypass the hardening closed); repo auto-merge (off in settings, and an in-job wait keeps the deploy after the merge).
 - **2026-11-30** — **Each value grid is pinned to its own columns: `grid_columns` maps the grid's file name to its list** (Peter, S269: "yeah sure").
+- **2026-12-01** — **Handoffs are kept 3 per role, and roles are listed, not parsed** (ported by hand from template #112, T-22, which Peter merged 2026-11-30). … Rejected: reading the role from the filename suffix, because topic slugs would read as roles that never archive.
 
 ## Open work
 
