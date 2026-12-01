@@ -241,7 +241,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-08-25** — **Exempt-candidate zoning is its own set (`EXEMPT_CANDIDATE_ZONES` = AJ/UF/UI/PU/**PS**), deliberately NOT the `inst` category — one mapping cannot answer two questions.** … Rejected: merging the two sets; renaming `rev_frac_inst` (kept — the `rev_frac_*` family partitions levy and sums to 1.0, so `rev_frac_exempt` cuts across it as a new column).
 - **2026-08-25** — **A roll-year mismatch measured against FIR HOLDS the weekly publish — banner + last-good data, not a warning.** … Rejected: warn-only (a warning in a green run reaches nobody — the same channel that hid the original roll); filing an issue as well (the banner already reaches visitors, and the hold is …
 - **2026-08-26** — **Public-facing evidence notebooks are STANDALONE (`notebooks/standalone/`), not `verified/` — portability was chosen over drift-protection, knowingly.** … Rejected: CI-gating them (adds weekly runtime and a failure surface for pages whose whole point is to be handed to outsiders); exploration-only (unpublishable, and nothing keeps it honest either).
-- **2026-08-26** — **The amenity filter is INFILL-ONLY — the Glass copy is removed, and the removal is asserted rather than assumed.**
+- **2026-08-26** — ⚠️ **AMENDED 2026-12-01 — Uses → Permitted height also offers LRT bands (600 m and a new 800 m); see that row.
 - **2026-08-26** — **The change lens EXTRUDES — gains rise, losses sink below the plane — reversing the 2026-07-30 "flat choropleth, never spikes" call.**
 - **2026-08-26** — **A guard that fails BY DESIGN is wired into no workflow, and says so where it is defined.** … Gating the weekly publish on it would hold the live site over a decision, and **warn-only was rejected for the reason the 2026-08-25 row already gives** — a warning inside a green run reaches nobody, …
 - **2026-08-26** — **Defects in data we do NOT control get their own register, and its load-bearing column is whether anyone has been told.**
@@ -433,6 +433,8 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-11-30** — **The weekly refresh lands its data through a PR that waits for the required checks, not a direct push to `master`; `enforce_admins` stays ON** (Peter, S268: "we can just do 2 right away", option 2 … … Rejected: undoing `enforce_admins` (reopens the bypass the hardening closed); repo auto-merge (off in settings, and an in-job wait keeps the deploy after the merge).
 - **2026-11-30** — **Each value grid is pinned to its own columns: `grid_columns` maps the grid's file name to its list** (Peter, S269: "yeah sure").
 - **2026-12-01** — **Handoffs are kept 3 per role, and roles are listed, not parsed** (ported by hand from template #112, T-22, which Peter merged 2026-11-30). … Rejected: reading the role from the filename suffix, because topic slugs would read as roles that never archive.
+- **2026-12-01** — **Uses gains a Permitted height lens: the 100 m grid in six stepped classes (≤10 · ≤12 · ≤16 · ≤23 · ≤45 · >45 m) sampled from the active palette, grey where `scale_known_frac` < 0.5 or null, with an …
+- **2026-12-01** — **Permitted height: the six classes sample the active palette from 0.15, not 0; the legend's grey row reads "Limit not known"; BH1's P2 says floor-area and hotel bonuses are not counted** (Peter, …
 
 ## Open work
 

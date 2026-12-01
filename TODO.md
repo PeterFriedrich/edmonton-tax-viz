@@ -439,8 +439,8 @@ item says whether it is worth settling first.
      every run. Local run on stale raw data: only 550 cells within 600 m of a
      station, 310 with known scale. ✅ The four are pinned for `value_grid.json` in
      `check_served_columns` (S269; the pin is per grid now, DECISIONS 2026-11-30).
-  3. ✅ **Dev-build mode** (in Uses). **Built S270 (2026-12-01), PR open** as planned below;
-     `verify-height.js` (32 checks), DECISIONS 2026-12-01, COPY_DECISIONS BH1. First read:
+  3. ✅ **Dev-build mode** (in Uses). **Built S270, merged S271 (#894, 2026-12-01), deployed**;
+     `verify-height.js` (36 checks), DECISIONS 2026-12-01, COPY_DECISIONS BH1. First read:
      249 of the 546 cells within 600 m are grey (DC/special areas near stations), so
      step 4's ranking must carry the known share. Plan locked S269 (Peter picked all three
      recommended options; DECISIONS rows land with the PR, citing its tests):
