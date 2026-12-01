@@ -25,6 +25,7 @@ import sys
 from pathlib import Path
 
 import geopandas as gpd
+import pandas as pd
 
 # The src/ modules are runnable in isolation and import each other by bare name,
 # so put src/ on the path before importing them (matches the test suite + the
@@ -47,6 +48,7 @@ from load_fire import load_fire_events, export_fire_stations_web
 from load_transit import (
     load_transit,
     derive_lrt_stations,
+    load_future_lrt_stations,
     export_transit_stations_web,
     export_transit_lines_web,
 )
@@ -82,6 +84,8 @@ FIRE_STATIONS_CSV = ROOT / "data/raw/fire_stations.csv"
 # one logical input — load_transit needs all of them, so the lens keys its
 # presence off the stops file and warns listing whichever are missing.
 GTFS_STOPS_CSV = ROOT / "data/raw/gtfs_stops.csv"
+# Hand-kept, committed (not raw): LRT stations under construction (DATA.md).
+FUTURE_LRT_CSV = ROOT / "data/future_lrt_stations.csv"
 GTFS_ROUTES_CSV = ROOT / "data/raw/gtfs_routes.csv"
 GTFS_TRIPS_CSV = ROOT / "data/raw/gtfs_trips.csv"
 GTFS_STOP_TIMES_CSV = ROOT / "data/raw/gtfs_stop_times.csv"
@@ -539,6 +543,16 @@ def run(
                 amenities["dist_lrt_m"] = derive_lrt_stations(
                     gtfs_stops_csv, gtfs_routes_csv, gtfs_trips_csv, gtfs_stop_times_csv,
                 )
+                # Open plus under-construction stations, for Permitted height's
+                # "count stations under construction" option. A separate column,
+                # not a replacement: the default stays the stations you can ride.
+                if FUTURE_LRT_CSV.exists():
+                    amenities["dist_lrt_future_m"] = pd.concat([
+                        amenities["dist_lrt_m"],
+                        load_future_lrt_stations(FUTURE_LRT_CSV, amenities["dist_lrt_m"]),
+                    ], ignore_index=True)
+                else:
+                    logger.warning("%s not found — no dist_lrt_future_m column", FUTURE_LRT_CSV)
             if (
                 schools_public_csv is not None and Path(schools_public_csv).exists()
                 and schools_catholic_csv is not None and Path(schools_catholic_csv).exists()
@@ -568,11 +582,12 @@ def run(
         # Both resolutions, from the same grid_input — the second pass re-bins
         # the identical rows, so the two files cannot disagree about the levy.
         export_value_grid(grid_input, GRID_WEB_OUT, cell_m=GRID_CELL_M)
-        # The T-123 scale columns stay off the 50 m grid: nothing reads them
+        # The T-123 scale columns (and the future-LRT distance, read only by
+        # Permitted height) stay off the 50 m grid: nothing reads them
         # there, and they add ~11% gzipped to the Glass fine download.
         export_value_grid(
             grid_input.drop(columns=["permitted_h_m", "permitted_far", "far_no_limit",
-                                     "gross_area"], errors="ignore"),
+                                     "gross_area", "dist_lrt_future_m"], errors="ignore"),
             GRID_FINE_WEB_OUT, cell_m=GRID_FINE_CELL_M,
         )
         # Per-neighbourhood assessment over time (docs/SPEC_temporal.md). A side

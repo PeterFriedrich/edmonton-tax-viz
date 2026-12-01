@@ -2391,3 +2391,27 @@ Retrieved 2026-11-30 from this box. For T-123 (permitted scale near LRT).
   2026-11-30 local run, on stale raw data: 26,047 of 34,662 cells have a permitted
   height, 2,137 a permitted FAR, 8,586 have no known scale, and only 550 cells lie
   within a 600 m walk of a station, 310 of them with known scale.
+
+## 23. Future LRT stations (hand-kept, added 2026-12-01)
+
+`data/future_lrt_stations.csv`: 19 LRT stations being built but not open, committed to the repo (not `data/raw/`). It feeds the 100 m grid's `dist_lrt_future_m`, the road distance to the nearest station open OR under construction. Permitted height's "Count stations under construction" option reads that column, and the default stays `dist_lrt_m` (open stations only).
+
+**Why hand-kept.** No open dataset lists future stations with locations (checked 2026-12-01):
+- City "LRT Stations and Stops" (`fhxi-cnhe`, 54 rows) lists open stations only, like GTFS.
+- OpenStreetMap has unnamed construction or proposed platforms for 9 of the 16 Valley Line West stops, a named "Blatchford Gate", and no Capital Line south stations.
+- "Capital Projects" (`552h-hjwj`) gives one point per project, not per station.
+
+**The cut (owner, 2026-12-01):** under construction only: stations that open whatever happens next. `status` is `under construction` or `built, not open`, and `load_future_lrt_stations` refuses anything else.
+- Valley Line West: 14 stops + 2 elevated stations, downtown to Lewis Farms. The City's page (2026-11) says construction completes in 2028, then testing of unknown length.
+- Capital Line South phase 1: Twin Brooks and Heritage Valley North. Major construction began 2025, with completion anticipated in 2029.
+- Metro Line NW: Blatchford Gate is built, and it opens only once Transit Service Standards Policy C539A criteria are met.
+- Left out: Metro Line NW phase 2 (land acquisition only funded), Capital Line South phase 2 (unfunded), and the OSM `railway=proposed` points "Evergreen" and "Gorman".
+
+**How each row is placed (`placed_by` column).** Each row is placed by one of three methods:
+- OSM platform centroids where they exist.
+- The point where the OSM construction track crosses the named cross street, using the City road centrelines. The City booklets name the cross street for every stop (VLW booklet; CLS phase 1 booklet p18 and p26).
+- The GTFS transit centre the City says the stop is integrated with: Lewis Farms, and Heritage Valley North.
+
+Every station sits within 50 m of its line's OSM track (measured 2026-12-01). Placement is to the intersection, not the platform: a staggered stop's two platforms can sit about 100 m apart. That is small against the 600/800 m bands, but it is not survey-grade.
+
+**Upkeep.** When a station opens, it appears in GTFS. The loader then logs `future LRT station … has probably opened` once it is within 150 m of an open station. The closest legitimate pair today is Alex Decoteau to Corona, at 321 m. A stale row changes no number, because the minimum distance is the same with the duplicate. Remove the row anyway.

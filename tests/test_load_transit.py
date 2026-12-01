@@ -12,6 +12,7 @@ from load_transit import (
     derive_lrt_stations,
     export_transit_lines_web,
     export_transit_stations_web,
+    load_future_lrt_stations,
     load_transit,
 )
 
@@ -385,3 +386,55 @@ def test_no_light_rail_route_raises(tmp_path):
     routes = [{"route_id": "rb", "route_type_descr": "Bus"}]
     with pytest.raises(ValueError, match="no light-rail routes"):
         _stations(tmp_path, routes=routes)
+
+
+# --- load_future_lrt_stations: the hand-kept under-construction set ----------
+
+_OPEN = pd.DataFrame({"station_id": ["1"], "station_name": ["Corona Station"],
+                      "latitude": [53.54144], "longitude": [-113.49789]})
+
+
+def _future_csv(tmp_path, rows):
+    p = tmp_path / "future.csv"
+    pd.DataFrame(rows, columns=["station_name", "line", "status", "latitude", "longitude",
+                                "placed_by", "source_url"]).to_csv(p, index=False)
+    return p
+
+
+def test_future_stations_take_the_open_station_shape(tmp_path):
+    p = _future_csv(tmp_path, [["Glenora", "Valley Line West", "under construction",
+                                53.54624, -113.55127, "track at 133 St", "https://x"]])
+    out = load_future_lrt_stations(p, _OPEN)
+    assert list(out.columns) == ["station_id", "station_name", "latitude", "longitude"]
+    assert out.loc[0, "station_id"] == "future:Glenora"
+
+
+def test_future_station_status_outside_the_cut_is_refused(tmp_path):
+    # Owner's cut 2026-12-01: under construction only. A funded-not-started row
+    # must not slip in by a status typo.
+    p = _future_csv(tmp_path, [["Castle Downs", "Metro Line", "funded",
+                                53.6, -113.5, "x", "https://x"]])
+    with pytest.raises(ValueError, match="status"):
+        load_future_lrt_stations(p, _OPEN)
+
+
+def test_future_station_without_a_source_is_refused(tmp_path):
+    p = _future_csv(tmp_path, [["Glenora", "Valley Line West", "under construction",
+                                53.54624, -113.55127, "x", None]])
+    with pytest.raises(ValueError, match="source_url"):
+        load_future_lrt_stations(p, _OPEN)
+
+
+def test_future_station_that_has_opened_is_named(tmp_path, caplog):
+    near = _future_csv(tmp_path, [["Corona", "Capital Line", "under construction",
+                                   53.54150, -113.49790, "x", "https://x"]])
+    with caplog.at_level(logging.WARNING, logger="load_transit"):
+        load_future_lrt_stations(near, _OPEN)
+    assert "probably opened" in caplog.text and "Corona Station" in caplog.text
+
+
+def test_committed_future_stations_file_loads_and_sits_in_edmonton():
+    out = load_future_lrt_stations("data/future_lrt_stations.csv", _OPEN)
+    assert len(out) == 19
+    assert out["latitude"].between(53.39, 53.72).all()
+    assert out["longitude"].between(-113.72, -113.27).all()

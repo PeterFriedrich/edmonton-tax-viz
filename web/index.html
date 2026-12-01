@@ -330,6 +330,9 @@
       <label id="amenity-lrt800-row" title="Pick out the {{cellGlass}} cells within 800 m of an LRT station by ROAD — the walk, not the straight line. 800 m is the wider walkshed planners also use for a station area; like 600 m, it is a convention, not a finding. Permitted height only, and one LRT band at a time.">
         <input type="checkbox" id="amenity-lrt800-on" /> Within 800 m of LRT
       </label>
+      <label id="amenity-future-row" title="Count the LRT stations that are being built but are not open yet as well: Valley Line West (16 stops, downtown to Lewis Farms), the Capital Line south extension (Twin Brooks, Heritage Valley North) and Blatchford Gate (built, waiting on ridership to open). Funded-but-not-started and long-range stations are not counted. No open dataset lists these, so the locations are placed by hand from City project documents.">
+        <input type="checkbox" id="amenity-future-on" /> Count stations under construction
+      </label>
       <label id="amenity-school-row" title="Highlight the {{cellGlass}} cells within 800 m of a school by ROAD. Public and Catholic catchment schools only — city-wide programs (Learning Stores, hospital and outreach schools) are excluded because nobody walks to them from the next block, and private, charter and francophone schools are absent from the open data entirely.">
         <input type="checkbox" id="amenity-school-on" /> Within 800 m of a school
       </label>
@@ -1537,7 +1540,8 @@
     // survive two bands: "further than 600 m of LRT and within 800 m of a
     // school" reads as a contradiction.
     const amenityWhichPhrase = () => amenityOn()
-      .map(k => AMENITY_BANDS[k] + (k === "school" ? " m of a school" : " m of an LRT station"))
+      .map(k => AMENITY_BANDS[k] + (k === "school" ? " m of a school"
+        : lrtFuture() ? " m of open or future LRT" : " m of an LRT station"))
       .join(" and ");
     const glassBlurb = () => glassLead() + "\n\n" + withColourClause(
       (camFlat ? "Brighter cells" : "Taller, brighter spikes") + " are higher; colour is " +
@@ -1571,7 +1575,9 @@
         "not entered). Floor-area and hotel bonuses are not counted.";
       if (!(gridData && amenityActive())) return lead + "\n\n" + read;
       const kept = heightCells().length;
-      return lead + "\n\n" + read + "\n\nShowing the " + kept.toLocaleString() +
+      // "the " drops with the future-stations phrase, which is 4 characters
+      // longer: the 800 m state sits at 398 of the 400-character budget.
+      return lead + "\n\n" + read + "\n\nShowing " + (lrtFuture() ? "" : "the ") + kept.toLocaleString() +
         " cells within " + amenityWhichPhrase() + " by road.";
     };
     const usesBlurb = () => VIEWS.uses.blurb + (state.usesPrisms
@@ -1827,6 +1833,9 @@
               // school (pipeline 2026-08-23) — absent on older files (-1),
               // and each amenity row stays hidden on its own.
               dist_lrt_m: p.columns.indexOf("dist_lrt_m"),
+              // Open + under-construction stations (pipeline 2026-12-01) —
+              // the 100 m file only.
+              dist_lrt_future_m: p.columns.indexOf("dist_lrt_future_m"),
               dist_school_m: p.columns.indexOf("dist_school_m"),
               // Permitted scale (pipeline 2026-11-30, T-123 step 2; DATA.md
               // §22) — the 100 m file only, so the 50 m grid reads -1 and
@@ -1844,6 +1853,7 @@
           g.hasLot = g.columns.value_per_lot_acre >= 0;
           g.hasExempt = g.columns.exempt_frac >= 0;
           g.hasDistLrt = g.columns.dist_lrt_m >= 0;
+          g.hasDistLrtFuture = g.columns.dist_lrt_future_m >= 0;
           g.hasDistSchool = g.columns.dist_school_m >= 0;
           g.hasScale = g.columns.permitted_h_m >= 0 && g.columns.scale_known_frac >= 0;
         })
@@ -1948,7 +1958,7 @@
                     // rest of the layers panel.
                     // One set of bands PER VIEW: both views offer a 600 m LRT row, and a
                     // shared flag let a tick in one filter the other (#894 review).
-                    amenity: { infill: { lrt: false, school: false }, height: { lrt: false, lrt800: false } },
+                    amenity: { infill: { lrt: false, school: false }, height: { lrt: false, lrt800: false, future: false } },
                     ratioDenom: "roads", // Ratio-view denominator (RATIO_DENOMS); persists like denom
                     devMetric: "units", // Development-view sub-metric: units | permits per acre
                     devWindow: "long", // Development-view activity window: 3yr (recent) | 5yr | long (WINDOWS.permitsLong, the default)
@@ -2130,7 +2140,14 @@
     // never filters the other, even the 600 m row both offer.
     const AMENITY_ROWS = { infill: ["lrt", "school"], height: ["lrt", "lrt800"] };
     const amenityOf = (v = state.view) => state.amenity[v] || {};
-    const AMENITY_COL = { lrt: "dist_lrt_m", lrt800: "dist_lrt_m", school: "dist_school_m" };
+    // The LRT bands read the open-stations column unless this view's
+    // "count stations under construction" modifier is on (Permitted height only;
+    // Infill's state has no such key). Not a band itself: it widens the station
+    // set the two LRT bands measure from.
+    const lrtFuture = () => { const a = amenityOf();
+      return !!(a.future && (a.lrt || a.lrt800) && gridData && gridData.hasDistLrtFuture); };
+    const amenityCol = k => k === "school" ? "dist_school_m"
+      : lrtFuture() ? "dist_lrt_future_m" : "dist_lrt_m";
     // Whether a row can be offered at all: this view lists it, and the column
     // is in the file.
     const amenityOfferable = k => !!gridData &&
@@ -2144,7 +2161,7 @@
     // (the 0.1% of properties that reach no amenity over the road graph) is
     // OUT of band — "unknown" must never read as "near".
     const amenityInBand = d => amenityOn().every(k => {
-      const v = d[gridData.columns[AMENITY_COL[k]]];
+      const v = d[gridData.columns[amenityCol(k)]];
       return v != null && v <= AMENITY_BANDS[k];
     });
     // The cells actually drawn for a column, cached so the layer's data
@@ -3003,7 +3020,7 @@
     // the band (a label re-cull must not re-tessellate 34k cells). Filtered, not
     // made transparent, so an out-of-band cell can never be hovered.
     const heightCells = () => {
-      const key = amenityOn().join() || "all";
+      const key = (amenityOn().join() || "all") + (lrtFuture() ? "+future" : "");
       gridData.heightCells ??= {};
       return (gridData.heightCells[key] ??=
         key === "all" ? gridData.cells : gridData.cells.filter(amenityInBand));
@@ -7013,7 +7030,7 @@
     function heightTip(d) {
       const c = gridData.columns;
       const k = d[c.scale_known_frac], h = d[c.permitted_h_m], far = d[c.permitted_far];
-      const built = d[c.built_far], lrt = d[c.dist_lrt_m];
+      const built = d[c.built_far], lrt = d[c[amenityCol("lrt")]];
       const pct = k == null ? null : Math.round(k * 100);
       const rows = [];
       if (heightKnown(d)) {
@@ -7028,7 +7045,8 @@
       rows.push(built == null ? `<span class="muted">No built floor area recorded</span>`
                               : `Built ${fmtFar(built)}`);
       if (lrt != null) rows.push(`<span class="muted">${Math.round(lrt).toLocaleString()} m ` +
-                                 "to an LRT station by road</span>");
+                                 (lrtFuture() ? "to an LRT station (open or under construction) by road"
+                                              : "to an LRT station by road") + "</span>");
       return { className: "tip", html: `<b>${CELL.cellGlass} cell</b><br/>` + rows.join("<br/>") };
     }
 
@@ -7900,6 +7918,12 @@
         document.getElementById(`amenity-${k}-on`).checked = !!amenityOf()[k];
         if (show) shown++;
       });
+      // The modifier shows only under a ticked LRT band in a view that has it,
+      // and only when the file carries the column.
+      const fut = v === state.view && Object.hasOwn(amenityOf(), "future") &&
+        !!gridData && gridData.hasDistLrtFuture && (amenityOf().lrt || amenityOf().lrt800);
+      document.getElementById("amenity-future-row").style.display = fut ? "block" : "none";
+      document.getElementById("amenity-future-on").checked = !!amenityOf().future;
       document.getElementById("amenity-hd").style.display = shown ? "block" : "none";
       document.getElementById("amenity").style.display = shown ? "block" : "none";
     }
@@ -8479,6 +8503,7 @@
         put("mode", "height");
         const am = amenityOn();
         if (am.length) put("amenity", am.join(","));
+        if (am.length && lrtFuture()) put("future", "1");
       } else if (LAB_VIEWS.includes(v)) {
         put("view", "lab");
         if (v !== DEFAULT_LAB) put("exp", v);
@@ -8587,6 +8612,7 @@
           if (offered(q('#usesmode button[data-usesmode="%"]', "height"))) await applyView("height");
           for (const k of (p.get("amenity") || "").split(","))
             if (Object.hasOwn(amenityOf(), k)) tick(document.getElementById(`amenity-${k}-on`));
+          if (p.get("future") === "1") tick(document.getElementById("amenity-future-on"));
         } else if (p.get("prisms") === "1") tick(document.getElementById("uses-prisms-on"));
       } else if (view === "lab") {
         await applyView(LAB_VIEWS.includes(p.get("exp")) ? p.get("exp") : state.lab);
@@ -8963,6 +8989,8 @@
         e => applyAmenity("lrt", e.target.checked));
       document.getElementById("amenity-lrt800-on").addEventListener("change",
         e => applyAmenity("lrt800", e.target.checked));
+      document.getElementById("amenity-future-on").addEventListener("change",
+        e => applyAmenity("future", e.target.checked));
       document.querySelectorAll("#usesmode button").forEach(b =>
         b.addEventListener("click", () => applyUsesMode(b.dataset.usesmode)));
       document.getElementById("amenity-school-on").addEventListener("change",
