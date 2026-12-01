@@ -2,7 +2,7 @@
 
 **Generated — do not hand-edit.** `python tools/codemap.py`
 
-`web/index.html` is a single ~9,299-line file holding the whole front end. This is the lookup table for it: jump to a symbol's range instead of scanning. **Line numbers go stale on the next edit — regenerate rather than citing them.** Prose should still name symbols, not lines.
+`web/index.html` is a single ~9,301-line file holding the whole front end. This is the lookup table for it: jump to a symbol's range instead of scanning. **Line numbers go stale on the next edit — regenerate rather than citing them.** Prose should still name symbols, not lines.
 
 ## Symbols (348 indexed)
 
@@ -445,48 +445,48 @@ Grouped by the file's own `// --- section ---` banners, in file order.
 | `applyPalette` | 7844–7859 | Switch colour ramp: rebuild layers, restyle the background + legend gradient. |
 | `applyLabels` | 7860–7868 | Toggle the neighbourhood-name labels (accessibility-menu checkbox). |
 | `applyReference` | 7869–7879 | Toggle the orientation set: river, ring road, and the regional place |
-| `applyUsesPrisms` | 7880–7891 | Toggle the Uses view's residential prisms (height = share of zoned |
-| `applyAmenity` | 7892–7911 | Toggle one amenity band. Infill only — the rows are hidden elsewhere and |
-| `syncAmenityControls` | 7912–7934 | Show the amenity section in Infill only (2026-08-26 — Glass reads the |
-| `heightOfferable` | 7935–7935 | Uses' Land use / Permitted height toggle (T-123 step 3), the #devmode |
-| `syncUsesMode` | 7936–7950 |  |
-| `applyUsesMode` | 7951–7962 |  |
-| `syncDevControls` | 7963–8010 | Sync the Development pickers' visibility to the current mode. The |
-| `syncPrismRow` | 8011–8016 | The age spikes ride on the Glass grid file — kick its (shared, single) |
-| `applyDevDetail` | 8017–8038 |  |
-| `applyMoneyDetail` | 8039–8063 | Money's render toggle: Neighbourhood prisms (view "money") vs the |
-| `syncMoneyDetail` | 8064–8075 | The Detail row's active button. Three buttons over two views, so the grid |
-| `applyMoneyMode` | 8076–8083 | Money's Current/Change lens toggle. Change is a full-only render-mode of |
-| `applyChgWindow` | 8084–8102 | Switch the change lens's window. State-only when the lens isn't on screen, |
-| `syncChangeControls` | 8103–8113 | Reveal the change window picker, and re-run the metric rows that host the |
-| `applyDevMode` | 8114–8121 | Development's Housing/Infill lens toggle (full build only). Infill is a |
-| `syncLabControls` | 8122–8138 | The Lab's controls: the experiment picker (only once there are two — see |
-| `applyLabCut` | 8139–8152 | Switch the deviation experiment's revenue cut. Its average, per-arm |
-| `setPrismOpacity` | 8153–8163 | Set the ratio view's ghost-prism opacity (0–100). UI-state only — the |
-| `applyView` | 8164–8410 | Switch view (money \| services \| ratio \| uses \| glass). Road geometry |
-| `syncServiceControls` | 8411–8420 | Services-view controls. `applyService` flips a service on/off; |
-| `applyService` | 8421–8434 |  |
-| `applySvcDriver` | 8435–8467 |  |
+| `applyUsesPrisms` | 7880–7893 | Toggle the Uses view's residential prisms (height = share of zoned |
+| `applyAmenity` | 7894–7913 | Toggle one amenity band, or Permitted height's "future" modifier (not a |
+| `syncAmenityControls` | 7914–7936 | Show each view's own rows (AMENITY_ROWS: Infill and Permitted height; |
+| `heightOfferable` | 7937–7937 | Uses' Land use / Permitted height toggle (T-123 step 3), the #devmode |
+| `syncUsesMode` | 7938–7952 |  |
+| `applyUsesMode` | 7953–7964 |  |
+| `syncDevControls` | 7965–8012 | Sync the Development pickers' visibility to the current mode. The |
+| `syncPrismRow` | 8013–8018 | The age spikes ride on the Glass grid file — kick its (shared, single) |
+| `applyDevDetail` | 8019–8040 |  |
+| `applyMoneyDetail` | 8041–8065 | Money's render toggle: Neighbourhood prisms (view "money") vs the |
+| `syncMoneyDetail` | 8066–8077 | The Detail row's active button. Three buttons over two views, so the grid |
+| `applyMoneyMode` | 8078–8085 | Money's Current/Change lens toggle. Change is a full-only render-mode of |
+| `applyChgWindow` | 8086–8104 | Switch the change lens's window. State-only when the lens isn't on screen, |
+| `syncChangeControls` | 8105–8115 | Reveal the change window picker, and re-run the metric rows that host the |
+| `applyDevMode` | 8116–8123 | Development's Housing/Infill lens toggle (full build only). Infill is a |
+| `syncLabControls` | 8124–8140 | The Lab's controls: the experiment picker (only once there are two — see |
+| `applyLabCut` | 8141–8154 | Switch the deviation experiment's revenue cut. Its average, per-arm |
+| `setPrismOpacity` | 8155–8165 | Set the ratio view's ghost-prism opacity (0–100). UI-state only — the |
+| `applyView` | 8166–8412 | Switch view (money \| services \| ratio \| uses \| glass). Road geometry |
+| `syncServiceControls` | 8413–8422 | Services-view controls. `applyService` flips a service on/off; |
+| `applyService` | 8423–8436 |  |
+| `applySvcDriver` | 8437–8469 |  |
 
 ### shareable URL: the hash names the view on screen
 
 | symbol | lines | what it does |
 |---|---|---|
-| `METRIC_FROM_URL` | 8468–8470 |  |
-| `urlHash` | 8471–8517 |  |
-| `shareLink` | 8518–8526 | Absolute on purpose: the full build carries <base href="../">, and a |
-| `copyShareLink` | 8527–8538 | With no clipboard (an insecure origin, a denied permission) the link goes |
-| `offered` | 8539–8545 | On screen, ignoring the Options fold: a folded panel on a phone hides |
-| `applyUrlState` | 8546–8626 |  |
-| `restoreFromHash` | 8627–8645 | Once, at the end of boot, after every build and data gate has run. The |
+| `METRIC_FROM_URL` | 8470–8472 |  |
+| `urlHash` | 8473–8519 |  |
+| `shareLink` | 8520–8528 | Absolute on purpose: the full build carries <base href="../">, and a |
+| `copyShareLink` | 8529–8540 | With no clipboard (an insecure origin, a denied permission) the link goes |
+| `offered` | 8541–8547 | On screen, ignoring the Options fold: a folded panel on a phone hides |
+| `applyUrlState` | 8548–8628 |  |
+| `restoreFromHash` | 8629–8647 | Once, at the end of boot, after every build and data gate has run. The |
 
 ### boot
 
 | symbol | lines | what it does |
 |---|---|---|
-| `boot` | 8646–9299 | Everything that needs the map surface: fetch the data, mount the deck.gl |
+| `boot` | 8648–9301 | Everything that needs the map surface: fetch the data, mount the deck.gl |
 
-## Dependency graph (1167 edges)
+## Dependency graph (1169 edges)
 
 ⚠️ **A regex reference count, not a call graph** — a name in a comment or string counts, and a nested symbol is attributed to its enclosing range. Use it for *what is central* and *would this seam hold*, never as ground truth for a final module boundary.
 
@@ -530,7 +530,7 @@ Grouped by the file's own `// --- section ---` banners, in file order.
 | Money's revenue panel: where a hood's levy comes from | 36 | 31% |
 | two tiers, answering two different questions | 30 | 27% |
 | the same doubt, at 100 m | 70 | 21% |
-| control appliers + the view/legend dispatchers | 245 | 21% |
+| control appliers + the view/legend dispatchers | 247 | 21% |
 | services lens views (SPEC_services.md display architecture) | 5 | 20% |
 | shareable URL: the hash names the view on screen | 30 | 17% |
 | how-to-read guide | 122 | 9% |

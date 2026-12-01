@@ -438,3 +438,24 @@ def test_committed_future_stations_file_loads_and_sits_in_edmonton():
     assert len(out) == 19
     assert out["latitude"].between(53.39, 53.72).all()
     assert out["longitude"].between(-113.72, -113.27).all()
+
+
+def test_future_station_blank_status_is_refused_readably(tmp_path):
+    p = _future_csv(tmp_path, [["Glenora", "Valley Line West", None,
+                                53.54624, -113.55127, "x", "https://x"]])
+    with pytest.raises(ValueError, match="<blank>"):
+        load_future_lrt_stations(p, _OPEN)
+
+
+def test_future_stations_tooltip_matches_the_file():
+    # The "Count stations under construction" tooltip names the set by hand.
+    # Adding or removing a CSV row must fail here until the tooltip says so too.
+    import re
+    html = open("web/index.html").read()
+    tip = re.search(r'id="amenity-future-row" title="([^"]*)"', html).group(1)
+    df = pd.read_csv("data/future_lrt_stations.csv")
+    counts = df["line"].value_counts().to_dict()
+    assert counts == {"Valley Line West": 16, "Capital Line South": 2, "Metro Line": 1}
+    assert "Valley Line West (16 stops" in tip
+    for name in df.loc[df["line"] != "Valley Line West", "station_name"]:
+        assert name in tip, name

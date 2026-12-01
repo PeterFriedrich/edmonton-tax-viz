@@ -45,7 +45,7 @@ this table stops existing. Section citations to `.md` files are checked by
 | B5 | The bike snow rate is blended over a network that is mostly not bikeway | ACCEPTED | unmeasured | full | DATA.md §13 |
 | B6 | Bike replacement value uses the future facility mix against the existing stock, so it likely understates | ACCEPTED | unmeasured; direction known (low) | full | DATA.md §13 |
 | B7 | Utility figures are models, not bills | SUPPORTED | validation ratios | full | FINDINGS_utility_validation.md |
-| B8 | Future LRT stations sit at the street intersection the City names, not at the platform | SUPPORTED | ≤ ~100 m (a staggered stop's platforms); every station within 50 m of its OSM track | full | DATA.md §23; `data/future_lrt_stations.csv` `placed_by` |
+| B8 | Future LRT stations are placed at OSM platforms where they exist, else at the cross street the City names or its transit centre, not surveyed platforms | SUPPORTED | ≤ ~100 m (a staggered stop's platforms); every station within 50 m of its OSM track | full | DATA.md §23; `data/future_lrt_stations.csv` `placed_by` |
 
 ## Not indexed yet
 

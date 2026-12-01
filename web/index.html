@@ -7885,9 +7885,11 @@
       overlay.setProps({ layers: buildLayers() });
     }
 
-    // Toggle one amenity band. Infill only — the rows are hidden elsewhere and
-    // each self-gates on its own column, so a file without the distances can
-    // never reach here. State persists across view switches like the rest of
+    // Toggle one amenity band, or Permitted height's "future" modifier (not a
+    // band: it switches the LRT bands to the open + future column). Each view
+    // has its own keys (AMENITY_ROWS, state.amenity[view]); rows are hidden
+    // elsewhere and self-gate on their column, so a file without the distances
+    // can never reach here. State persists across view switches like the rest of
     // the layers panel.
     function applyAmenity(which, checked) {
       const s = amenityOf();
@@ -7903,8 +7905,8 @@
       overlay.setProps({ layers: buildLayers() });
     }
 
-    // Show the amenity section in Infill only (2026-08-26 — Glass reads the
-    // same grid file and carried the rows until then), and only for the rows
+    // Show each view's own rows (AMENITY_ROWS: Infill and Permitted height;
+    // Glass carried them until 2026-08-26), and only for the rows
     // whose column is in the grid file (the house pattern — the columns reach
     // the served file on the next weekly refresh, so BOTH rows can legitimately
     // be absent). The header hides when neither row survives, like the

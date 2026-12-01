@@ -544,7 +544,7 @@ def load_future_lrt_stations(csv_path: str | Path, open_stations: pd.DataFrame) 
     for needed in ("station_name", "line", "status", "latitude", "longitude", "source_url"):
         if needed not in df.columns:
             raise ValueError(f"expected column {needed!r} not in {csv_path}")
-    bad_status = sorted(set(df["status"]) - set(FUTURE_STATUSES))
+    bad_status = sorted(set(df["status"].fillna("<blank>")) - set(FUTURE_STATUSES))
     if bad_status:
         raise ValueError(f"{csv_path}: status not in {FUTURE_STATUSES}: {bad_status}")
     if df[["latitude", "longitude"]].isna().any().any() or df["source_url"].isna().any():
