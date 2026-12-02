@@ -74,6 +74,7 @@
   "grid_columns": {
     "value_grid.json": [
       "built_far",
+      "dist_lrt_future_m",
       "dist_lrt_m",
       "dist_school_m",
       "exempt_frac",
