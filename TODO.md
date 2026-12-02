@@ -481,7 +481,7 @@ item says whether it is worth settling first.
   3b. **Plan agreed S272: move to Development, go public, add floor area and Room to
      build.** Peter confirmed in S272; his words are quoted in the report session's
      message. One PR each, full build first:
-     - **P1 move:** `#devmode` = Housing built · Permitted height · Infill; `#usesmode` is
+     - ✅ **P1 move** (S274, PR `feat/height-to-development`; DECISIONS 2026-12-02): `#devmode` = Housing built · Permitted height · Infill; `#usesmode` is
        deleted (Uses is land use only again). The internal view stays `height`, so the
        bands and state carry over. URL `view=development&mode=height`; old
        `view=uses&mode=height` links forward. Amends DECISIONS 2026-12-01 (Uses

@@ -318,7 +318,7 @@
          Glass mode renders, so it COULD be offered there too and was until
          then; the question it answers ("where is there room near transit?")
          is Infill's, and two copies read as clutter rather than two questions.
-         Uses → Permitted height (2026-12-01) offers the two LRT rows, where the
+         Development → Permitted height (2026-12-01; moved from Uses 12-02) offers the two LRT rows, where the
          band FILTERS the grid; AMENITY_ROWS lists each view's rows. The 800 m
          LRT band is 1,006 cells (2.90% of the 100 m grid, measured 2026-12-01).
          Each row still self-gates on its own column. -->
@@ -337,11 +337,6 @@
         <input type="checkbox" id="amenity-school-on" /> Within 800 m of a school
       </label>
     </div>
-    <span class="hd" id="usesmode-hd">Lens</span>
-    <div id="usesmode">
-      <button data-usesmode="uses" class="active" title="The zoning fabric coloured by land-use category — what the land is designated for">Land use</button>
-      <button data-usesmode="height" title="The {{cellGlass}} grid coloured by the height the zoning permits — each zone's base limit, weighted by lot area. Grey where the limit is known for less than half the cell">Permitted height</button>
-    </div>
     <span class="hd" id="uses-prisms-hd">Residential prisms</span>
     <div id="uses-prisms">
       <label title="Translucent prisms over the zoning fabric — each neighbourhood's height is its share of zoned land that is residential; a full-height prism would be 100% residential">
@@ -351,6 +346,7 @@
     <span class="hd" id="devmode-hd">Lens</span>
     <div id="devmode">
       <button data-devmode="development" class="active" title="New dwelling units / permits built per acre — where the city is actually growing">Housing built</button>
+      <button data-devmode="height" title="The {{cellGlass}} grid coloured by the height the zoning permits — each zone's base limit, weighted by lot area. Grey where the limit is known for less than half the cell">Permitted height</button>
       <button data-devmode="infill" title="Suitability vs activity: where building is — or isn't — happening relative to how much room each neighbourhood has for infill (low built floor-area ratio = room to add). Teal = suitable but quiet (opportunity); orange = building where there's less room">Infill opportunity</button>
     </div>
     <span class="hd" id="devmetric-hd">Metric</span>
@@ -1361,9 +1357,9 @@
                "a neighbourhood for its land-use composition.",
         opacity: 35, // residential-prism default; the slider shows while they're on
       },
-      // Permitted height (T-123 step 3): a render-mode of Uses, like Infill is
-      // of Development — the Uses #views button stays active. Full build only,
-      // because Uses is.
+      // Permitted height (T-123 step 3): a render-mode of Development, like
+      // Infill (moved from Uses 2026-12-02) — the Development #views button
+      // stays active. Full build only (syncDevControls gates the button).
       height: {
         title: "Edmonton: Height the Zoning Permits",
         blurb: null, // band-driven — see heightBlurb()
@@ -7930,30 +7926,10 @@
       document.getElementById("amenity").style.display = shown ? "block" : "none";
     }
 
-    // Uses' Land use / Permitted height toggle (T-123 step 3), the #devmode
-    // pattern. Offered once the default grid has loaded WITH the scale columns —
-    // the 100 m file only (DATA.md §22). Not loaded yet: warm it and re-sync,
-    // so the toggle appears rather than staying hidden for the session.
+    // Permitted height (T-123) is a lens of Development since 2026-12-02 (it was
+    // a Uses toggle). Offered once the default grid has loaded WITH the scale
+    // columns — the 100 m file only (DATA.md §22).
     const heightOfferable = () => !!(gridStore[CELLS.cellGlass] && gridStore[CELLS.cellGlass].hasScale);
-    function syncUsesMode() {
-      const v = state.view;
-      const inUses = v === "uses" || v === "height";
-      if (inUses && !gridStore[CELLS.cellGlass])
-        loadGridData(CELLS.cellGlass).then(() => {
-          // Only on a landed grid: a failed fetch resolves with gridStore still
-          // empty, and re-syncing then would loop forever on the settled promise.
-          if (gridStore[CELLS.cellGlass] && (state.view === "uses" || state.view === "height")) syncUsesMode();
-        });
-      const show = inUses && heightOfferable();
-      document.getElementById("usesmode-hd").style.display = show ? "block" : "none";
-      document.getElementById("usesmode").style.display = show ? "flex" : "none";
-      document.querySelectorAll("#usesmode button").forEach(b =>
-        b.classList.toggle("active", b.dataset.usesmode === (v === "height" ? "height" : "uses")));
-    }
-    function applyUsesMode(mode) {
-      const target = mode === "height" ? "height" : "uses";
-      if (target !== state.view) applyView(target);
-    }
 
     // Sync the Development pickers' visibility to the current mode. The
     // Spikes picker shows only in grid mode once the Glass grid file has
@@ -7982,14 +7958,26 @@
         document.querySelector('#devmetric button[data-devmetric="industrial"]')
           .style.display = v === "infill" ? "none" : "";
       }
-      // The Infill/Housing lens toggle: full build only, and only where the
-      // infill data exists. Shown in both development and infill (to toggle
-      // back). Active state reflects the current view.
-      const devmodeShow = devViewsMetric && FULL_BUILD && state.hasInfill;
+      // The Housing built / Permitted height / Infill lens toggle: full build
+      // only, each lens button only where its data exists. Shown in all three
+      // views (to toggle back). Height's grid is not loaded by Development, so
+      // warm it and re-sync, or the button stays hidden for the session.
+      const inDev = devViewsMetric || v === "height";
+      if (inDev && FULL_BUILD && !gridStore[CELLS.cellGlass])
+        loadGridData(CELLS.cellGlass).then(() => {
+          // Only on a landed grid: a failed fetch resolves with gridStore still
+          // empty, and re-syncing then would loop forever on the settled promise.
+          if (gridStore[CELLS.cellGlass] && ["development", "infill", "height"].includes(state.view))
+            syncDevControls();
+        });
+      const heightShow = heightOfferable();
+      const devmodeShow = inDev && FULL_BUILD && (state.hasInfill || heightShow);
       document.getElementById("devmode-hd").style.display = devmodeShow ? "block" : "none";
       document.getElementById("devmode").style.display = devmodeShow ? "flex" : "none";
+      document.querySelector('#devmode button[data-devmode="height"]').style.display = heightShow ? "" : "none";
+      document.querySelector('#devmode button[data-devmode="infill"]').style.display = state.hasInfill ? "" : "none";
       document.querySelectorAll("#devmode button").forEach(b =>
-        b.classList.toggle("active", b.dataset.devmode === (v === "infill" ? "infill" : "development")));
+        b.classList.toggle("active", b.dataset.devmode === (v === "infill" || v === "height" ? v : "development")));
     }
 
     // The age spikes ride on the Glass grid file — kick its (shared, single)
@@ -8109,12 +8097,12 @@
       document.getElementById("chgwindow").style.display = winShow ? "flex" : "none";
     }
 
-    // Development's Housing/Infill lens toggle (full build only). Infill is a
-    // full-only mode of Development — it shares the sub-metric/window pickers but
-    // renders the suitability-vs-activity mismatch. applyView keeps the
-    // Development #views button active in both.
+    // Development's Housing built / Permitted height / Infill lens toggle (full
+    // build only). Infill shares the sub-metric/window pickers but renders the
+    // suitability-vs-activity mismatch; Permitted height uses neither. applyView
+    // keeps the Development #views button active in all three.
     function applyDevMode(mode) {
-      const target = mode === "infill" ? "infill" : "development";
+      const target = mode === "infill" || mode === "height" ? mode : "development";
       if (target !== state.view) applyView(target);
     }
 
@@ -8169,8 +8157,7 @@
       // Glass and Infill are render-modes of Money and Development (no #views
       // button of their own) — the parent view's button stays active in each.
       const viewBtn = (v === "glass" || v === "change") ? "money"
-                    : v === "infill" ? "development"
-                    : v === "height" ? "uses"
+                    : (v === "infill" || v === "height") ? "development"
                     : LAB_VIEWS.includes(v) ? "lab" : v;
       document.querySelectorAll("#views button").forEach(b =>
         b.classList.toggle("active", b.dataset.view === viewBtn));
@@ -8235,7 +8222,6 @@
       syncMoneyDetail(v);
       document.getElementById("uses-prisms-hd").style.display = v === "uses" ? "block" : "none";
       document.getElementById("uses-prisms").style.display = v === "uses" ? "block" : "none";
-      syncUsesMode();
       // The prism-opacity slider: Ratio (ghost prisms over the road network),
       // Uses with its residential prisms on, and Development's activity grid.
       // NOT Glass any more (2026-07-25): 60% is the translucency that defines the
@@ -8501,7 +8487,7 @@
         put("view", "uses");
         if (state.usesPrisms) put("prisms", "1");
       } else if (v === "height") {
-        put("view", "uses");
+        put("view", "development");
         put("mode", "height");
         const am = amenityOn();
         if (am.length) put("amenity", am.join(","));
@@ -8548,7 +8534,10 @@
     async function applyUrlState(p) {
       const q = (sel, val) => document.querySelector(sel.replace("%", CSS.escape(val ?? "")));
       const tick = el => { if (offered(el) && !el.checked) el.click(); };
-      const view = p.get("view") || "money";
+      // view=uses&mode=height: Permitted height's home until 2026-12-02. Shared
+      // links forward to Development, where the lens lives now.
+      const view = p.get("view") === "uses" && p.get("mode") === "height" ? "development"
+                 : p.get("view") || "money";
       if (view !== "money" && !offered(q('#views button[data-view="%"]', view))) return;
 
       if (view === "money" && p.get("mode") === "change") {
@@ -8579,6 +8568,12 @@
         await applyView("development");
         if (p.get("mode") === "infill" && offered(q('#devmode button[data-devmode="%"]', "infill")))
           await applyView("infill");
+        if (p.get("mode") === "height") {
+          // The button shows only once the grid has landed (syncDevControls).
+          await loadGridData(CELLS.cellGlass);
+          syncDevControls();
+          if (offered(q('#devmode button[data-devmode="%"]', "height"))) await applyView("height");
+        }
         const m = p.get("metric"), w = p.get("window"), dd = p.get("detail");
         if (offered(q('#devmetric button[data-devmetric="%"]', m))) applyDevMetric(m);
         if (offered(q('#devwindow button[data-devwindow="%"]', w))) applyDevWindow(w);
@@ -8587,6 +8582,7 @@
           applyDevDetail(dd);
         for (const k of (p.get("amenity") || "").split(","))
           if (Object.hasOwn(amenityOf(), k)) tick(document.getElementById(`amenity-${k}-on`));
+        if (p.get("future") === "1") tick(document.getElementById("amenity-future-on"));
       } else if (view === "services") {
         await applyView("services");
         const on = p.get("on");
@@ -8607,15 +8603,7 @@
         if (offered(q('#ratio-denom button[data-ratio-denom="%"]', d))) applyRatioDenom(d);
       } else if (view === "uses") {
         await applyView("uses");
-        if (p.get("mode") === "height") {
-          // The toggle shows only once the grid has landed (syncUsesMode).
-          await loadGridData(CELLS.cellGlass);
-          syncUsesMode();
-          if (offered(q('#usesmode button[data-usesmode="%"]', "height"))) await applyView("height");
-          for (const k of (p.get("amenity") || "").split(","))
-            if (Object.hasOwn(amenityOf(), k)) tick(document.getElementById(`amenity-${k}-on`));
-          if (p.get("future") === "1") tick(document.getElementById("amenity-future-on"));
-        } else if (p.get("prisms") === "1") tick(document.getElementById("uses-prisms-on"));
+        if (p.get("prisms") === "1") tick(document.getElementById("uses-prisms-on"));
       } else if (view === "lab") {
         await applyView(LAB_VIEWS.includes(p.get("exp")) ? p.get("exp") : state.lab);
         const col = METRIC_FROM_URL.get(p.get("cut"));
@@ -8993,8 +8981,6 @@
         e => applyAmenity("lrt800", e.target.checked));
       document.getElementById("amenity-future-on").addEventListener("change",
         e => applyAmenity("future", e.target.checked));
-      document.querySelectorAll("#usesmode button").forEach(b =>
-        b.addEventListener("click", () => applyUsesMode(b.dataset.usesmode)));
       document.getElementById("amenity-school-on").addEventListener("change",
         e => applyAmenity("school", e.target.checked));
       document.querySelectorAll("#services .svc").forEach(el => {
