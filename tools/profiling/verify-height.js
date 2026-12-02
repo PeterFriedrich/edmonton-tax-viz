@@ -50,6 +50,7 @@ function check(name, ok, detail) {
       heightBtn: getComputedStyle(document.querySelector('#devmode button[data-devmode="height"]')).display !== 'none',
       heightActive: document.querySelector('#devmode button[data-devmode="height"]').classList.contains('active'),
       lensOrder: [...document.querySelectorAll('#devmode button')].map(b => b.dataset.devmode).join(),
+      lensTop: Math.round(document.getElementById('devmode').getBoundingClientRect().top),
       metricShown: ${shown('devmetric')},
       windowShown: ${shown('devwindow')},
       usesModeGone: !document.getElementById('usesmode'),
@@ -114,8 +115,13 @@ function check(name, ok, detail) {
   // 2. Permitted height, no band.
   await click('#devmode button[data-devmode="height"]');
   await page.waitForTimeout(3000);
+  const housingLensTop = c.lensTop;
   c = await chrome();
   let r = await raw(null);
+  // The amenity rows show only in Permitted height and Infill; above the Lens
+  // row they pushed it down on every lens switch (S275 moved it above them).
+  check('height: Lens row does not move when the lens switches', c.lensTop === housingLensTop,
+    `housing=${housingLensTop} height=${c.lensTop}`);
   check('height: internal view, Development button stays active', c.view === 'height' && c.devActive && c.heightActive);
   check('height: no Metric or Window picker (they drive Housing built and Infill)',
     !c.metricShown && !c.windowShown, JSON.stringify({ metric: c.metricShown, window: c.windowShown }));

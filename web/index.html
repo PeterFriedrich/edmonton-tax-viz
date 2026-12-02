@@ -299,6 +299,12 @@
       <button data-moneydetail="grid" data-tok title="Translucent {{cellGlass}} grid-cell spikes over a neutral neighbourhood plane — the metric binned to squares; hover the plane for each neighbourhood's numbers">{{cellGlass}} grid</button>
       <button data-moneydetail="grid-fine" data-tok title="The same grid at {{cellGlassFine}} — quarter the cell area, so single high-value parcels stop being averaged into their neighbours. A larger file, fetched only on demand">{{cellGlassFine}} grid</button>
     </div>
+    <span class="hd" id="devmode-hd">Lens</span>
+    <div id="devmode">
+      <button data-devmode="development" class="active" title="New dwelling units / permits built per acre — where the city is actually growing">Housing built</button>
+      <button data-devmode="height" title="The {{cellGlass}} grid coloured by the height the zoning permits — each zone's base limit, weighted by lot area. Grey where the limit is known for less than half the cell">Permitted height</button>
+      <button data-devmode="infill" title="Suitability vs activity: where building is — or isn't — happening relative to how much room each neighbourhood has for infill (low built floor-area ratio = room to add). Teal = suitable but quiet (opportunity); orange = building where there's less room">Infill opportunity</button>
+    </div>
     <!-- Amenity proximity (SPEC_development.md "Amenity distance"). Two
          INDEPENDENT bands, not one composite: at 600 m the LRT band selects
          1.60% of cells and the school band 37.76% — ~24x apart — and ANDing
@@ -342,12 +348,6 @@
       <label title="Translucent prisms over the zoning fabric — each neighbourhood's height is its share of zoned land that is residential; a full-height prism would be 100% residential">
         <input type="checkbox" id="uses-prisms-on" /> Height = share zoned residential
       </label>
-    </div>
-    <span class="hd" id="devmode-hd">Lens</span>
-    <div id="devmode">
-      <button data-devmode="development" class="active" title="New dwelling units / permits built per acre — where the city is actually growing">Housing built</button>
-      <button data-devmode="height" title="The {{cellGlass}} grid coloured by the height the zoning permits — each zone's base limit, weighted by lot area. Grey where the limit is known for less than half the cell">Permitted height</button>
-      <button data-devmode="infill" title="Suitability vs activity: where building is — or isn't — happening relative to how much room each neighbourhood has for infill (low built floor-area ratio = room to add). Teal = suitable but quiet (opportunity); orange = building where there's less room">Infill opportunity</button>
     </div>
     <span class="hd" id="devmetric-hd">Metric</span>
     <div id="devmetric">
