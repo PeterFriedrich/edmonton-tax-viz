@@ -343,6 +343,9 @@ html, body {
   font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   padding: 4px 10px; cursor: pointer; flex: 1; transition: background 0.12s, color 0.12s;
 }
+/* Four lenses in the 289 px panel: at 10 px side padding "Infill opportunity"
+   ran past the row's clip (S277, measured with a proportional font). */
+#devmode button { padding: 4px 6px; }
 #denom button:hover, #ratio-denom button:hover, #devmetric button:hover, #devwindow button:hover, #moneydetail button:hover, #devdetail button:hover, #devmode button:hover, #chgwindow button:hover, #labpick button:hover, #labcut button:hover { color: var(--ink); }
 #denom button.active, #ratio-denom button.active, #devmetric button.active, #devwindow button.active, #moneydetail button.active, #devdetail button.active, #devmode button.active, #chgwindow button.active, #labpick button.active, #labcut button.active { background: var(--accent); color: var(--ink-on-accent); font-weight: 600; }
 /* The two grid buttons fetch their cells on first use, and the button reports
