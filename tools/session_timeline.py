@@ -98,7 +98,11 @@ def parse(path):
                 results.setdefault(b["tool_use_id"], t)
         if is_prompt(d):
             prompts.append(t)
-            if last_assistant and t > last_assistant:
+            # Prompts with no reply between them (send, interrupt, re-send) all
+            # start at the same reply: one turn, so extend it, not count it twice.
+            if away and away[-1][0] == last_assistant:
+                away[-1] = (last_assistant, t)
+            elif last_assistant and t > last_assistant:
                 away.append((last_assistant, t))
     timed = []
     for i, (start, name, inp) in calls.items():
