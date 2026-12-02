@@ -70,7 +70,10 @@ large sentinel, which a filter would read as a real "far away".
 ``permitted_h_m`` / ``permitted_far`` / ``scale_known_frac`` / ``built_far``
 (TODO T-123, data/DATA.md §22) come last, need ``lot_size``, and are omitted
 without ``permitted_h_m`` (the scale three) or ``gross_area`` (``built_far``).
-See ``_cell_lot_metrics`` for how a cell is weighted.
+``permitted_far_any`` / ``far_est_frac`` (T-123 P2) follow: FAR over the
+known land with the ESTIMATED envelope FAR standing in where the bylaw sets
+none, and the share of the known land that is estimated. See
+``_cell_lot_metrics`` for how a cell is weighted.
 """
 
 import json
@@ -118,8 +121,10 @@ MULTI_UNIT_MIN_LOT_M2 = 10.0
 INST_FRAC_DECIMALS = 4
 
 # Permitted scale per cell (TODO T-123): display precision only.
-SCALE_COLUMNS = ("permitted_h_m", "permitted_far", "scale_known_frac", "built_far")
-SCALE_DECIMALS = {"permitted_h_m": 1, "permitted_far": 2, "scale_known_frac": 4, "built_far": 3}
+SCALE_COLUMNS = ("permitted_h_m", "permitted_far", "scale_known_frac", "built_far",
+                 "permitted_far_any", "far_est_frac")
+SCALE_DECIMALS = {"permitted_h_m": 1, "permitted_far": 2, "scale_known_frac": 4, "built_far": 3,
+                  "permitted_far_any": 2, "far_est_frac": 4}
 
 # Road-network metres to the nearest amenity, attached per property upstream by
 # amenity_distance. Listed in emission order; absent columns degrade gracefully
@@ -372,6 +377,9 @@ def build_value_grid(df: pd.DataFrame, cell_m: float = 100.0) -> pd.DataFrame:
             out[col] = grid[col]
     if has_gross:
         out["built_far"] = grid["built_far"]
+    if has_scale:
+        for col in ("permitted_far_any", "far_est_frac"):
+            out[col] = grid[col]
 
     logger.info(
         "Value grid: %d properties -> %d occupied %.0f m cells (%d rows without coordinates)",
@@ -403,6 +411,10 @@ def _cell_lot_metrics(
         permitted_h_m     lot-weighted max height over the KNOWN land only
         permitted_far     same for FAR; NaN if any known land is a zone with no
                           FAR limit, since "no limit" has no number to average
+        permitted_far_any same, with ``envelope_far`` (coverage x storeys, an
+                          estimate) standing in for the no-limit zones; NaN if
+                          any known no-limit land has no envelope
+        far_est_frac      share of the KNOWN land whose FAR is that estimate
 
     With ``has_gross``, ``built_far``: Σ gross_area over eligible rows ÷ deduped
     lot m², the neighbourhood ``far`` formula one level down, NaN where no row
@@ -425,7 +437,7 @@ def _cell_lot_metrics(
     if has_nonres:
         rows["nonres_levy"] = pts["nonres_levy"].to_numpy()
     if has_scale:
-        for col in ("permitted_h_m", "permitted_far", "far_no_limit"):
+        for col in ("permitted_h_m", "permitted_far", "far_no_limit", "envelope_far"):
             rows[col] = pts[col].to_numpy()
     if has_gross:
         rows["gross_area"] = pts["gross_area"].to_numpy()
@@ -480,7 +492,7 @@ def _cell_scale(elig: pd.DataFrame, point_lots: pd.DataFrame) -> pd.DataFrame:
     carry the same code. Rows that disagree would mean the zone join split a
     point; that is counted and the point's first row kept, not averaged.
     """
-    scale_cols = ["permitted_h_m", "permitted_far", "far_no_limit"]
+    scale_cols = ["permitted_h_m", "permitted_far", "far_no_limit", "envelope_far"]
     split = (
         elig.groupby(["latitude", "longitude"], sort=False)[scale_cols]
         .nunique(dropna=False).gt(1).any(axis=1)
@@ -494,27 +506,37 @@ def _cell_scale(elig: pd.DataFrame, point_lots: pd.DataFrame) -> pd.DataFrame:
     known = p["permitted_h_m"].notna()
     w = p["lot_m2"]
     wk = w.where(known, 0.0)
+    # eq(True), not astype(bool): a missing flag must not read as "no limit".
+    no_limit = known & p["far_no_limit"].eq(True)
+    far_any = p["permitted_far"].where(~no_limit, p["envelope_far"])
     df = pd.DataFrame({
         "ix": p["ix"], "iy": p["iy"],
         "w": w, "wk": wk,
         "wh": wk * p["permitted_h_m"].fillna(0.0),
         "wf": wk * p["permitted_far"].fillna(0.0),
-        # eq(True), not astype(bool): a missing flag must not read as "no limit".
-        "no_limit": known & p["far_no_limit"].eq(True),
+        "no_limit": no_limit,
+        "wa": wk * far_any.fillna(0.0),
+        "wk_est": wk.where(no_limit, 0.0),
+        "any_gap": known & far_any.isna(),
     })
     g = df.groupby(["ix", "iy"]).agg(
         w=("w", "sum"), wk=("wk", "sum"), wh=("wh", "sum"), wf=("wf", "sum"),
-        no_limit=("no_limit", "any"),
+        no_limit=("no_limit", "any"), wa=("wa", "sum"), wk_est=("wk_est", "sum"),
+        any_gap=("any_gap", "any"),
     )
     wk_pos = g["wk"].where(g["wk"] > 0)
-    frac = g["wk"] / g["w"]
-    # Floored, not rounded: a sliver of unknown land must not export as 1.0.
     step = 10 ** SCALE_DECIMALS["scale_known_frac"]
-    frac = frac.where(frac >= 1.0, np.floor(frac * step) / step)
+
+    def floored(frac):
+        # Floored, not rounded: a sliver of the other land must not export as 1.0.
+        return frac.where(frac >= 1.0, np.floor(frac * step) / step)
+
     return pd.DataFrame({
-        "scale_known_frac": frac,
+        "scale_known_frac": floored(g["wk"] / g["w"]),
         "permitted_h_m": g["wh"] / wk_pos,
         "permitted_far": (g["wf"] / wk_pos).where(~g["no_limit"]),
+        "permitted_far_any": (g["wa"] / wk_pos).where(~g["any_gap"]),
+        "far_est_frac": floored(g["wk_est"] / wk_pos),
     })
 
 

@@ -486,7 +486,19 @@ item says whether it is worth settling first.
        bands and state carry over. URL `view=development&mode=height`; old
        `view=uses&mode=height` links forward. Amends DECISIONS 2026-12-01 (Uses
        placement) on placement only. Peter: "may need to wrangle button order etc."
-     - **P2 data:** `zone_permitted_scale.json` gains `max_site_coverage` and `storeys`
+     - ✅ **P2 data** (S275, PR `feat/permitted-far-any`; DECISIONS 2026-12-02). Built as
+       planned below. Coverage RS 45% / RSF 55% / RSM 60%; storeys 3 / 3 / RSM h12 3, h14 4,
+       so envelopes 1.35 / 1.65 / 1.8 / 2.4. ⚠️ **OPEN — revise when the City's rationale
+       lands:** RSM's Purpose says "up to 3 or 4 Storeys" and names no modifier, so
+       h12 = 3 / h14 = 4 is OUR READING (ASSUMPTIONS B10). Requested 2026-12-02 from
+       `civic-docs-index` (queued `wanted` in its WANTED.md, laptop download, no date):
+       eSCRIBE 248232 "Zoning Bylaw 20001 - Mark-up and Rationale" (2025-02-03, first)
+       and 189695 "UPE01636 Zoning Bylaw Renewal Report 6 - Draft Zoning Bylaw". That
+       session messages the text path when ingested. If they say otherwise, edit RSM's
+       `storeys`, `envelope_source`, the literal in
+       `test_envelope_far_is_coverage_times_bylaw_storeys`, ASSUMPTIONS B10 and DATA.md §22.
+       Original plan:
+       **P2 data:** `zone_permitted_scale.json` gains `max_site_coverage` and `storeys`
        (from bylaw wording, never height ÷ 3 m). `envelope_far` = coverage × storeys only
        where `max_far` is `no_limit`; new 100 m columns `permitted_far_any` and
        `far_est_frac`. `permitted_far` keeps its meaning. Overturns the 2026-11-30 row's

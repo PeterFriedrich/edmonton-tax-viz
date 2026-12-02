@@ -892,9 +892,10 @@ def test_sq_m_per_acre_is_the_international_acre():
 
 # --- permitted scale + built FAR per cell (T-123 step 2) ---------------------
 # A and A2 share a cell; lot sizes are parcel-sized so each point counts once.
-def _scale_row(pt, lot, h, far, no_limit, gross=None):
+def _scale_row(pt, lot, h, far, no_limit, gross=None, envelope=float("nan")):
     return {**pt, "assessed_value": 100.0, "lot_size": lot, "gross_area": gross,
-            "permitted_h_m": h, "permitted_far": far, "far_no_limit": no_limit}
+            "permitted_h_m": h, "permitted_far": far, "far_no_limit": no_limit,
+            "envelope_far": envelope}
 
 
 def test_cell_scale_is_lot_weighted_over_known_land():
@@ -954,12 +955,14 @@ def test_export_appends_scale_columns_last_with_nulls(tmp_path):
     out = tmp_path / "g.json"
     stats = export_value_grid(df, out)
     data = json.loads(out.read_text())
-    assert data["columns"][-4:] == ["permitted_h_m", "permitted_far",
-                                    "scale_known_frac", "built_far"]
+    assert data["columns"][-6:] == ["permitted_h_m", "permitted_far",
+                                    "scale_known_frac", "built_far",
+                                    "permitted_far_any", "far_est_frac"]
     cells = sorted(data["cells"], key=lambda c: c[1])
-    assert cells[0][-4:] == [9.5, None, 1.0, 0.2]
-    assert cells[1][-4:] == [None, None, 0.0, None]
-    assert stats["scale_columns"][-1] == "built_far"
+    # RS with no envelope given: the estimate is null, never height / 3 m.
+    assert cells[0][-6:] == [9.5, None, 1.0, 0.2, None, 1.0]
+    assert cells[1][-6:] == [None, None, 0.0, None, None, None]
+    assert stats["scale_columns"][-1] == "far_est_frac"
 
 
 def test_a_point_split_across_zones_is_reported_and_keeps_its_first_row(caplog):
@@ -994,3 +997,62 @@ def test_a_missing_no_limit_flag_is_not_read_as_no_limit():
     df["far_no_limit"] = df["far_no_limit"].astype(object)
     g = build_value_grid(df).iloc[0]
     assert g["permitted_far"] == pytest.approx(2.3)
+
+
+# --- permitted FAR with the envelope estimate (T-123 P2) ---------------------
+A3 = dict(latitude=53.52003, longitude=-113.50003)  # a third point in A's cell
+
+
+def test_cell_far_any_uses_the_envelope_only_for_no_limit_land():
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 3000.0, 9.5, nan, True, envelope=1.35),        # RS
+        _scale_row(A2, 1000.0, 23.0, 3.0, False, envelope=99.0),     # RM h23; a stray envelope is ignored
+        _scale_row(A3, 1000.0, nan, nan, False),                     # DC: unknown
+    ])
+    grid = build_value_grid(df)
+    assert len(grid) == 1
+    g = grid.iloc[0]
+    assert g["scale_known_frac"] == pytest.approx(0.8)
+    assert pd.isna(g["permitted_far"])  # unchanged meaning: no limit -> no number
+    assert g["permitted_far_any"] == pytest.approx((3000 * 1.35 + 1000 * 3.0) / 4000)
+    # Share of the KNOWN land that is estimated, not of all land.
+    assert g["far_est_frac"] == pytest.approx(0.75)
+
+
+def test_cell_far_any_is_null_where_no_limit_land_has_no_envelope():
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 3000.0, 9.5, nan, True),                       # no envelope
+        _scale_row(A2, 1000.0, 23.0, 3.0, False),
+    ])
+    g = build_value_grid(df).iloc[0]
+    assert pd.isna(g["permitted_far_any"])
+    assert g["far_est_frac"] == pytest.approx(0.75)
+
+
+def test_cell_far_any_without_no_limit_land_equals_permitted_far():
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 3000.0, 16.0, 2.3, False),
+        _scale_row(A2, 1000.0, nan, nan, False),
+    ])
+    g = build_value_grid(df).iloc[0]
+    assert g["permitted_far_any"] == pytest.approx(g["permitted_far"])
+    assert g["far_est_frac"] == 0.0
+
+
+def test_cell_with_no_known_scale_has_no_far_any_or_estimate_share():
+    nan = float("nan")
+    g = build_value_grid(_frame([_scale_row(A, 3000.0, nan, nan, False)])).iloc[0]
+    assert pd.isna(g["permitted_far_any"]) and pd.isna(g["far_est_frac"])
+
+
+def test_far_est_frac_is_floored_not_rounded():
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 99999.0, 9.5, nan, True, envelope=1.35),
+        _scale_row(A2, 1.0, 23.0, 3.0, False),
+    ])
+    g = build_value_grid(df).iloc[0]
+    assert g["far_est_frac"] < 1.0

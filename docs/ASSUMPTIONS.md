@@ -46,6 +46,8 @@ this table stops existing. Section citations to `.md` files are checked by
 | B6 | Bike replacement value uses the future facility mix against the existing stock, so it likely understates | ACCEPTED | unmeasured; direction known (low) | full | DATA.md §13 |
 | B7 | Utility figures are models, not bills | SUPPORTED | validation ratios | full | FINDINGS_utility_validation.md |
 | B8 | Future LRT stations are placed at OSM platforms where they exist, else at the cross street the City names or its transit centre, not surveyed platforms | SUPPORTED | ≤ ~100 m (a staggered stop's platforms); every station within 50 m of its OSM track | full | DATA.md §23; `data/future_lrt_stations.csv` `placed_by` |
+| B9 | Envelope FAR (coverage × storeys, `permitted_far_any` on RS/RSF/RSM land) assumes the full site coverage on every storey; setbacks, step-backs and the height limit usually allow less | ACCEPTED | unmeasured; direction known (high) | full | `data/zone_permitted_scale.json`; DATA.md §22 |
+| B10 | RSM h12 = 3 storeys and h14 = 4 storeys: the bylaw says "up to 3 or 4 Storeys" without tying either to a modifier, so the split is our reading. City rationale requested (eSCRIBE 248232, 189695) | UNVERIFIED | RSM h14 envelope 2.4 vs 1.8 if it were 3 | full | `data/zone_permitted_scale.json` RSM `envelope_source`; TODO.md T-123 |
 
 ## Not indexed yet
 

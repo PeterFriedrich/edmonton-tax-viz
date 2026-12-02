@@ -2391,6 +2391,25 @@ Retrieved 2026-11-30 from this box. For T-123 (permitted scale near LRT).
   2026-11-30 local run, on stale raw data: 26,047 of 34,662 cells have a permitted
   height, 2,137 a permitted FAR, 8,586 have no known scale, and only 550 cells lie
   within a 600 m walk of a station, 310 of them with known scale.
+- **Envelope FAR for the no-limit zones** (T-123 P2, 2026-12-02; DECISIONS 2026-12-02).
+  RS, RSF and RSM set no FAR, so the file adds `max_site_coverage` and `storeys`
+  from the bylaw's own wording, and `permitted_scale` returns `envelope_far` =
+  coverage × storeys for those zones only: RS 45% × 3 = **1.35** (4.1.7; Purpose
+  "up to 3 Storeys"), RSF 55% × 3 = **1.65** (4.1.8), RSM 60% (4.2.5) × 3 = **1.8**
+  (h12) or × 4 = **2.4** (h14). ⚠️ **RSM's split is our reading**: its Purpose says
+  "up to 3 or 4 Storeys" and names no modifier (ASSUMPTIONS B10; the City's rationale
+  is requested, TODO T-123 P2). RS's +2% coverage for a porch or a retained historic
+  building (4.2) is a project choice, not applied. The estimate assumes full coverage
+  on every storey, so it reads high (ASSUMPTIONS B9); it is never height ÷ 3 m, and a
+  no-limit zone missing either number gets none. The 100 m grid appends
+  `permitted_far_any` (lot-weighted FAR over the known land, the estimate standing in
+  for no-limit land; null if any such land has no estimate) and `far_est_frac` (share
+  of the KNOWN land whose FAR is estimated, floored like `scale_known_frac`).
+  `permitted_far` is unchanged. Local run 2026-12-02 on the same stale raw data:
+  `permitted_far_any` on **26,047** cells (every cell with a permitted height) against
+  2,137 for `permitted_far`; 22,735 fully estimated, 1,175 partly, 2,137 not at all.
+  Within 600 m of a station: 310 cells with `permitted_far_any`, 113 with
+  `permitted_far`. The two columns add **+2.4%** to the gzipped 100 m grid.
 
 ## 23. Future LRT stations (hand-kept, added 2026-12-01)
 
