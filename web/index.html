@@ -302,6 +302,7 @@
     <span class="hd" id="devmode-hd">Lens</span>
     <div id="devmode">
       <button data-devmode="development" class="active" title="New dwelling units / permits built per acre — where the city is actually growing">Housing built</button>
+      <button data-devmode="floorarea" title="The {{cellGlass}} grid coloured by the floor area the zoning permits, as a multiple of the lot (FAR) — weighted by lot area. Small-scale zones set no FAR limit, so theirs is estimated from site coverage × storeys. Grey where the limit is known for less than half the cell">Permitted floor area</button>
       <button data-devmode="height" title="The {{cellGlass}} grid coloured by the height the zoning permits — each zone's base limit, weighted by lot area. Grey where the limit is known for less than half the cell">Permitted height</button>
       <button data-devmode="infill" title="Suitability vs activity: where building is — or isn't — happening relative to how much room each neighbourhood has for infill (low built floor-area ratio = room to add). Teal = suitable but quiet (opportunity); orange = building where there's less room">Infill opportunity</button>
     </div>
@@ -1576,6 +1577,18 @@
       return lead + "\n\n" + read + "\n\nShowing " + (lrtFuture() ? "" : "the ") + kept.toLocaleString() +
         " cells within " + amenityWhichPhrase() + " by road.";
     };
+    // Permitted floor area blurb, B8 shape (COPY_DECISIONS BF1). Same P3 as
+    // height's: the two lenses share one set of LRT bands.
+    const floorAreaBlurb = () => {
+      const lead = `Each ${CELL.cellGlass} cell is coloured by the **floor area its zoning ` +
+        "permits** as a multiple of the lot (FAR), averaged over its lots.";
+      const read = "Small-scale zones set no FAR limit, so theirs is estimated as site " +
+        "coverage × storeys. General Commercial shows its 3.5 total (homes capped " +
+        "at 2.0). Grey = the limit is known for less than half the cell.";
+      if (!(gridData && amenityActive())) return lead + "\n\n" + read;
+      return lead + "\n\n" + read + "\n\nShowing " + (lrtFuture() ? "" : "the ") +
+        heightCells().length.toLocaleString() + " cells within " + amenityWhichPhrase() + " by road.";
+    };
     const usesBlurb = () => VIEWS.uses.blurb + (state.usesPrisms
       ? " Translucent prisms rise with each neighbourhood's residential " +
         "share of its zoned land — a full-height prism would be 100% " +
@@ -1677,7 +1690,7 @@
         v === "services" ? servicesBlurb() :
         v === "ratio" ? ratioBlurb() :
         v === "uses" ? usesBlurb() :
-        v === "height" ? heightBlurb() :
+        v === "height" ? (floorAreaLens() ? floorAreaBlurb() : heightBlurb()) :
         v === "development" ? devBlurb() :
         v === "change" ? changeBlurb() :
         v === "deviation" ? deviationBlurb() :
@@ -1840,6 +1853,10 @@
               permitted_far: p.columns.indexOf("permitted_far"),
               scale_known_frac: p.columns.indexOf("scale_known_frac"),
               built_far: p.columns.indexOf("built_far"),
+              // Permitted floor area (pipeline 2026-12-02, T-123 P2): the bylaw
+              // FAR, with an ESTIMATED envelope where the zone sets none.
+              permitted_far_any: p.columns.indexOf("permitted_far_any"),
+              far_est_frac: p.columns.indexOf("far_est_frac"),
             },
             cells: p.cells,
           };
@@ -1852,6 +1869,7 @@
           g.hasDistLrtFuture = g.columns.dist_lrt_future_m >= 0;
           g.hasDistSchool = g.columns.dist_school_m >= 0;
           g.hasScale = g.columns.permitted_h_m >= 0 && g.columns.scale_known_frac >= 0;
+          g.hasFarAny = g.hasScale && g.columns.permitted_far_any >= 0 && g.columns.far_est_frac >= 0;
         })
         .catch(() => {});
       return gridFetches[cellM];
@@ -1955,6 +1973,10 @@
                     // One set of bands PER VIEW: both views offer a 600 m LRT row, and a
                     // shared flag let a tick in one filter the other (#894 review).
                     amenity: { infill: { lrt: false, school: false }, height: { lrt: false, lrt800: false, future: false } },
+                    // Which permitted limit the height view colours: "height" or
+                    // "floorarea" (T-123 P3). One internal view, so the LRT bands
+                    // above are shared and stay put when the lens switches.
+                    scale: "height",
                     ratioDenom: "roads", // Ratio-view denominator (RATIO_DENOMS); persists like denom
                     devMetric: "units", // Development-view sub-metric: units | permits per acre
                     devWindow: "long", // Development-view activity window: 3yr (recent) | 5yr | long (WINDOWS.permitsLong, the default)
@@ -3011,6 +3033,29 @@
     const heightColor = d => heightKnown(d)
       ? heightRampAt(heightClass(d[gridData.columns.permitted_h_m]))
       : tc(UNKNOWN_SCALE_COLOR);
+    // Permitted floor area (T-123 P3): the same six-class machinery on FAR.
+    // `permitted_far_any` is the bylaw FAR, with an ESTIMATED envelope
+    // (coverage × storeys) standing in on RS/RSF/RSM land (DECISIONS
+    // 2026-12-02); null when known no-limit land has no envelope, which greys.
+    // Steps sit between the values the bylaw actually produces: RS 1.35 ·
+    // RSF 1.65 / RSM-h12 1.8 / CN 2.0 · RM-h16 2.3 / RSM-h14 2.4 · RM-h23 3.0 /
+    // MUN, CB, CG 3.5 · RM-h28 3.8 / RL 4.5 · RL-h65 5.5, plus MU's mapped f.
+    const FAR_STEPS = [1.5, 2, 2.5, 3.5, 5]; // upper bounds; the 6th is "over 5"
+    const farClass = f => {
+      const i = FAR_STEPS.findIndex(s => f <= s + 1e-9);
+      return i < 0 ? FAR_STEPS.length : i;
+    };
+    const FAR_CLASS_LABELS = ["Up to 1.5× the lot", "Up to 2×", "Up to 2.5×", "Up to 3.5×", "Up to 5×", "Over 5×"];
+    const farKnown = d => {
+      const k = d[gridData.columns.scale_known_frac];
+      return k != null && k >= SCALE_KNOWN_MIN && d[gridData.columns.permitted_far_any] != null;
+    };
+    const farColor = d => farKnown(d)
+      ? heightRampAt(farClass(d[gridData.columns.permitted_far_any]))
+      : tc(UNKNOWN_SCALE_COLOR);
+    // Floor area as the reader reads it: a multiple of the lot, FAR in brackets.
+    const fmtFloorArea = v => `${+v.toFixed(2)}× the lot (FAR ${v.toFixed(2)})`;
+    const floorAreaLens = () => state.scale === "floorarea" && !!gridData && gridData.hasFarAny;
     // The cells drawn: every cell, or only those inside the LRT band. Cached per
     // band so the layer's data identity holds across rebuilds that do not move
     // the band (a label re-cull must not re-tessellate 34k cells). Filtered, not
@@ -3028,11 +3073,11 @@
         cellSize: gridData.cell,
         extruded: false,
         getPosition: d => [d[0], d[1]], // cell SW corner
-        getFillColor: heightColor,
+        getFillColor: floorAreaLens() ? farColor : heightColor,
         pickable: true, // the cell carries the tooltip here, not the hood
         autoHighlight: true,
         highlightColor: tc(HOVER_COLOR_SOFT),
-        updateTriggers: { getFillColor: [state.ramp, state.theme] },
+        updateTriggers: { getFillColor: [state.ramp, state.theme, floorAreaLens()] },
       });
     }
 
@@ -7024,6 +7069,7 @@
     // land includes RS/RSF/RSM, which set no FAR limit (DATA.md §22) — never
     // "unknown"; the unknown case is the known-share line.
     function heightTip(d) {
+      if (floorAreaLens()) return floorAreaTip(d);
       const c = gridData.columns;
       const k = d[c.scale_known_frac], h = d[c.permitted_h_m], far = d[c.permitted_far];
       const built = d[c.built_far], lrt = d[c[amenityCol("lrt")]];
@@ -7040,6 +7086,33 @@
       }
       rows.push(built == null ? `<span class="muted">No built floor area recorded</span>`
                               : `Built ${fmtFar(built)}`);
+      if (lrt != null) rows.push(`<span class="muted">${Math.round(lrt).toLocaleString()} m ` +
+                                 (lrtFuture() ? "to an LRT station (open or under construction) by road"
+                                              : "to an LRT station by road") + "</span>");
+      return { className: "tip", html: `<b>${CELL.cellGlass} cell</b><br/>` + rows.join("<br/>") };
+    }
+
+    // Permitted floor area's cell tooltip. The estimate is always NAMED as one
+    // (DECISIONS 2026-12-02): far_est_frac is its share of the known land.
+    function floorAreaTip(d) {
+      const c = gridData.columns;
+      const k = d[c.scale_known_frac], far = d[c.permitted_far_any], est = d[c.far_est_frac];
+      const built = d[c.built_far], lrt = d[c[amenityCol("lrt")]];
+      const pct = k == null ? null : Math.round(k * 100);
+      const rows = [];
+      if (farKnown(d)) {
+        rows.push(`Permitted floor area ${fmtFloorArea(far)}`);
+        if (est > 0) rows.push(`<span class="muted">Estimated for ${Math.round(est * 100)}% of it: ` +
+                               "small-scale zones set no FAR limit, so site coverage × storeys stands in</span>");
+        if (pct < 100) rows.push(`<span class="muted">Known for ${pct}% of the lot area</span>`);
+      } else if (pct != null && pct >= 100 * SCALE_KNOWN_MIN) {
+        rows.push(`<span class="muted">Floor-area limit not known here (a zone with no modifier) — not coloured</span>`);
+      } else {
+        rows.push(`<span class="muted">Limit known for ${pct == null ? "none" : pct + "%"} ` +
+                  "of the lot area — not coloured</span>");
+      }
+      rows.push(built == null ? `<span class="muted">No built floor area recorded</span>`
+                              : `Built ${fmtFloorArea(built)}`);
       if (lrt != null) rows.push(`<span class="muted">${Math.round(lrt).toLocaleString()} m ` +
                                  (lrtFuture() ? "to an LRT station (open or under construction) by road"
                                               : "to an LRT station by road") + "</span>");
@@ -7549,10 +7622,12 @@
       document.querySelector("#legend .aside").style.display = cat ? "none" : "flex";
       document.getElementById("legend-cats").style.display = cat ? "block" : "none";
       if (state.view === "height") {
-        document.getElementById("legend-label").textContent = "Height the zoning permits";
+        const fa = floorAreaLens();
+        document.getElementById("legend-label").textContent =
+          fa ? "Floor area the zoning permits" : "Height the zoning permits";
         const sw = c => `<div class="cat"><span class="sw" style="background:rgb(${c.join(",")})"></span>`;
         document.getElementById("legend-cats").innerHTML =
-          HEIGHT_CLASS_LABELS.map((l, i) => sw(heightRampAt(i)) + `<span>${l}</span></div>`).join("") +
+          (fa ? FAR_CLASS_LABELS : HEIGHT_CLASS_LABELS).map((l, i) => sw(heightRampAt(i)) + `<span>${l}</span></div>`).join("") +
           sw(tc(UNKNOWN_SCALE_COLOR)) + "<span>Limit not known</span></div>";
         return;
       }
@@ -7975,9 +8050,13 @@
       document.getElementById("devmode-hd").style.display = devmodeShow ? "block" : "none";
       document.getElementById("devmode").style.display = devmodeShow ? "flex" : "none";
       document.querySelector('#devmode button[data-devmode="height"]').style.display = heightShow ? "" : "none";
+      // Floor area needs the 2026-12-02 columns too (absent until a refresh).
+      const farShow = heightShow && gridStore[CELLS.cellGlass].hasFarAny;
+      document.querySelector('#devmode button[data-devmode="floorarea"]').style.display = farShow ? "" : "none";
       document.querySelector('#devmode button[data-devmode="infill"]').style.display = state.hasInfill ? "" : "none";
+      const lens = v === "infill" ? v : v === "height" ? (floorAreaLens() ? "floorarea" : "height") : "development";
       document.querySelectorAll("#devmode button").forEach(b =>
-        b.classList.toggle("active", b.dataset.devmode === (v === "infill" || v === "height" ? v : "development")));
+        b.classList.toggle("active", b.dataset.devmode === lens));
     }
 
     // The age spikes ride on the Glass grid file — kick its (shared, single)
@@ -8101,9 +8180,21 @@
     // build only). Infill shares the sub-metric/window pickers but renders the
     // suitability-vs-activity mismatch; Permitted height uses neither. applyView
     // keeps the Development #views button active in all three.
+    // Permitted floor area and Permitted height are ONE internal view (`height`)
+    // with state.scale picking the column, so switching between them keeps the
+    // LRT bands and only re-colours.
     function applyDevMode(mode) {
-      const target = mode === "infill" || mode === "height" ? mode : "development";
-      if (target !== state.view) applyView(target);
+      const target = mode === "infill" || mode === "height" || mode === "floorarea"
+        ? (mode === "infill" ? "infill" : "height") : "development";
+      if (target === "height") state.scale = mode;
+      if (target !== state.view) { applyView(target); return; }
+      if (target !== "height") return;
+      document.getElementById("title-h").textContent = floorAreaLens()
+        ? "Edmonton: Floor Area the Zoning Permits" : VIEWS.height.title;
+      setBlurb(currentBlurb());
+      refreshLegend();
+      syncDevControls();
+      overlay.setProps({ layers: buildLayers() });
     }
 
     // The Lab's controls: the experiment picker (only once there are two — see
@@ -8364,7 +8455,8 @@
         v === "glass" ? METRICS[state.metric].title :
         v === "ratio" ? ratioDenom().title :
         v === "deviation" ? deviationTitle() :
-        v === "development" ? devTitle() : chrome.title;
+        v === "development" ? devTitle() :
+        v === "height" && floorAreaLens() ? "Edmonton: Floor Area the Zoning Permits" : chrome.title;
       setBlurb(currentBlurb());
       // ⚠️ THE LEGEND MOVED UP HERE TOO, 2026-08-08, for the reason the title
       // block already had: it is chrome the sweep measures, so it must be final
@@ -8488,7 +8580,7 @@
         if (state.usesPrisms) put("prisms", "1");
       } else if (v === "height") {
         put("view", "development");
-        put("mode", "height");
+        put("mode", floorAreaLens() ? "floorarea" : "height");
         const am = amenityOn();
         if (am.length) put("amenity", am.join(","));
         if (am.length && lrtFuture()) put("future", "1");
@@ -8568,11 +8660,15 @@
         await applyView("development");
         if (p.get("mode") === "infill" && offered(q('#devmode button[data-devmode="%"]', "infill")))
           await applyView("infill");
-        if (p.get("mode") === "height") {
+        const scaleMode = p.get("mode");
+        if (scaleMode === "height" || scaleMode === "floorarea") {
           // The button shows only once the grid has landed (syncDevControls).
           await loadGridData(CELLS.cellGlass);
           syncDevControls();
-          if (offered(q('#devmode button[data-devmode="%"]', "height"))) await applyView("height");
+          if (offered(q('#devmode button[data-devmode="%"]', scaleMode))) {
+            state.scale = scaleMode;
+            await applyView("height");
+          }
         }
         const m = p.get("metric"), w = p.get("window"), dd = p.get("detail");
         if (offered(q('#devmetric button[data-devmetric="%"]', m))) applyDevMetric(m);

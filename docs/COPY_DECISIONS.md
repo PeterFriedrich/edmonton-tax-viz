@@ -458,6 +458,19 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 
 **Decided (Peter, 2026-12-01, S272):** the modifier row under the LRT bands reads `Count stations under construction`, and P3's future state as above. Its tooltip names the three lines and says the locations are placed by hand.
 
+**BF1 — Development → Permitted floor area** (status: **proposed S276, awaiting Peter**; full build only, so `verify-height.js` checks the shape and the 400-character budget, at no band and at 800 m). Same internal view as BH1 (`height`, `state.scale = "floorarea"`), so P3 is BH1's P3 verbatim. 325 characters with no band, 391 at 800 m with a five-digit count.
+
+| part | text |
+|---|---|
+| P1 | `Each 100 m cell is coloured by the **floor area its zoning permits** as a multiple of the lot (FAR), averaged over its lots.` |
+| P2 | `Small-scale zones set no FAR limit, so theirs is estimated as site coverage × storeys. General Commercial shows its 3.5 total (homes capped at 2.0). Grey = the limit is known for less than half the cell.` |
+| P3 (band on) | as BH1 |
+| button | `Permitted floor area` |
+| legend | label `Floor area the zoning permits`; classes `Up to 1.5× the lot` · `Up to 2×` · `Up to 2.5×` · `Up to 3.5×` · `Up to 5×` · `Over 5×` · `Limit not known` |
+| tooltip | `Permitted floor area {x}× the lot (FAR {x.xx})`; when `far_est_frac` > 0, muted `Estimated for {p}% of it: small-scale zones set no FAR limit, so site coverage × storeys stands in`; `Built {x}× the lot (FAR {x.xx})` |
+
+⚠️ The plan put the CG 2.0 residential cap in the TOOLTIP, but a cell carries no per-zone breakdown, so the tooltip cannot know a cell is CG. It is in P2 instead; a per-cell CG share would be a new pipeline column.
+
 **Decided (Peter, 2026-12-01):** P2 names what the base limit leaves out, in reader words: FAR bonuses → "floor-area", the CB/CG 30 m hotel height → "hotel" (DATA.md §22). The legend's grey row reads "Limit not known"; the under-half rule stays in P2 and the toggle's tooltip.
 
 Already open elsewhere and on the public default blurb: **J1** (*"class-differential
