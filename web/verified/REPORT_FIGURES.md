@@ -1,12 +1,12 @@
 # Report figures (weekly-live values)
 
-From the served data generated 2026-11-30 (roll year 2026, rate year 2026), by `tools/run_verified_notebooks.py`.
+From the served data generated 2026-12-02 (roll year 2026, rate year 2026), by `tools/run_verified_notebooks.py`.
 
 Each value is quoted as its verified notebook states it this week. The claims are in `docs/REPORT_CLAIMS.md`; a row marked live has its number here, not there.
 
 | id | figure | value | page |
 |---|---|---|---|
-| D1 | share of new homes off the grid (3 years) | 30.0% | `03_assumptions` |
+| D1 | share of new homes off the grid (3 years) | 30.1% | `03_assumptions` |
 | D1 | share of new homes off the grid (5 years) | 21.5% | `03_assumptions` |
 | D1 | share of new homes off the grid (since 2009) | 16.2% | `03_assumptions` |
 | D1 | share of off-grid homes since 2009 from 2009–2020 permits | 51% | `03_assumptions` |
