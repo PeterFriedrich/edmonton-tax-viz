@@ -49,6 +49,9 @@ function check(name, ok, detail) {
       modeShown: ${shown('devmode')},
       heightBtn: getComputedStyle(document.querySelector('#devmode button[data-devmode="height"]')).display !== 'none',
       heightActive: document.querySelector('#devmode button[data-devmode="height"]').classList.contains('active'),
+      farBtn: getComputedStyle(document.querySelector('#devmode button[data-devmode="floorarea"]')).display !== 'none',
+      farActive: document.querySelector('#devmode button[data-devmode="floorarea"]').classList.contains('active'),
+      legendLabel: document.getElementById('legend-label').textContent,
       lensOrder: [...document.querySelectorAll('#devmode button')].map(b => b.dataset.devmode).join(),
       lensTop: Math.round(document.getElementById('devmode').getBoundingClientRect().top),
       metricShown: ${shown('devmetric')},
@@ -93,8 +96,8 @@ function check(name, ok, detail) {
   await page.waitForTimeout(5000);
   let c = await chrome();
   check('development: opens on Housing built', c.view === 'development' && !c.heightActive, c.view);
-  check('development: lens row is Housing built · Permitted height · Infill',
-    c.modeShown && c.lensOrder === 'development,height,infill', c.lensOrder);
+  check('development: lens row is Housing built · Permitted floor area · Permitted height · Infill',
+    c.modeShown && c.lensOrder === 'development,floorarea,height,infill', c.lensOrder);
   check('development: no amenity rows in Housing built', !c.amenityShown);
   check('uses: the old Land use / Permitted height toggle is gone', c.usesModeGone);
   // Read AFTER the button check: loading the grid here would mask a broken
@@ -225,6 +228,85 @@ function check(name, ok, detail) {
   check('tooltip: a grey cell says it is not coloured, and prints no height',
     /not coloured/.test(tip.grey) && !/Permitted height/.test(tip.grey), tip.grey);
   check('height: no hood panel (a cell names no hood)', tip.panel === false);
+
+  // 5b. Permitted floor area (T-123 P3): the same internal view with
+  // state.scale = floorarea, so the 600 m band ticked above carries over.
+  // Classes re-derived from the RAW permitted_far_any with literal steps.
+  const hasFarCol = await page.evaluate(() =>
+    gridStore[100].columns.permitted_far_any >= 0 && gridStore[100].columns.far_est_frac >= 0);
+  c = await chrome();
+  check('floor area: button shown iff the grid carries permitted_far_any and far_est_frac',
+    c.farBtn === hasFarCol, JSON.stringify({ button: c.farBtn, column: hasFarCol }));
+  if (hasFarCol) {
+    const rawFar = band => page.evaluate(band => {
+      const g = gridStore[100], c = g.columns;
+      const cells = g.cells.filter(d => band == null ||
+        (d[c.dist_lrt_m] != null && d[c.dist_lrt_m] <= band));
+      const known = d => d[c.scale_known_frac] != null && d[c.scale_known_frac] >= 0.5
+        && d[c.permitted_far_any] != null;
+      const cls = f => f <= 1.5 ? 0 : f <= 2 ? 1 : f <= 2.5 ? 2 : f <= 3.5 ? 3 : f <= 5 ? 4 : 5;
+      const classes = [0, 0, 0, 0, 0, 0];
+      cells.filter(known).forEach(d => classes[cls(d[c.permitted_far_any])]++);
+      return { n: cells.length, grey: cells.filter(d => !known(d)).length, classes };
+    }, band);
+    await click('#devmode button[data-devmode="floorarea"]');
+    await page.waitForTimeout(2000);
+    c = await chrome();
+    let rf = await rawFar(600);
+    check('floor area: same internal view, its button active, height\'s not',
+      c.view === 'height' && c.devActive && c.farActive && !c.heightActive,
+      JSON.stringify({ view: c.view, far: c.farActive, height: c.heightActive }));
+    check('floor area: the 600 m band carries over from height', c.amenity.lrt && c.lrtChecked && c.drawn === rf.n,
+      `drawn=${c.drawn} raw600=${rf.n}`);
+    check('floor area: grey in band matches raw (known < 0.5, or no FAR)', c.grey === rf.grey,
+      `rendered=${c.grey} raw=${rf.grey}`);
+    await click('#amenity-lrt-on');  // untick: the class check below wants the whole city
+    await page.waitForTimeout(1500);
+    c = await chrome();
+    rf = await rawFar(null);
+    const colouredF = Object.values(c.byClass).sort((a, b) => a - b);
+    const expectF = [...rf.classes.filter(n => n > 0), rf.grey].sort((a, b) => a - b);
+    check('floor area: per-class counts match raw permitted_far_any at 1.5/2/2.5/3.5/5',
+      JSON.stringify(colouredF) === JSON.stringify(expectF),
+      `rendered=${JSON.stringify(colouredF)} raw=${JSON.stringify(expectF)}`);
+    check('floor area: grey is a real minority', rf.grey / rf.n < 0.5, `${(100 * rf.grey / rf.n).toFixed(1)}%`);
+    check('floor area: legend has six classes plus the grey row',
+      c.legend.length === 7 && /Up to 1.5× the lot/.test(c.legend[0]) && /Over 5×/.test(c.legend[5]) &&
+      /not known/.test(c.legend[6]) && /Floor area the zoning permits/.test(c.legendLabel),
+      JSON.stringify([c.legendLabel, ...c.legend]));
+    check('floor area: title', /Floor Area the Zoning Permits/.test(c.title), c.title);
+    check('floor area: blurb names the measured thing, the estimate and the grey',
+      /floor area its zoning permits/.test(c.blurb) && /estimated/.test(c.blurb) &&
+      /Grey = the limit is known for less than half the cell/.test(c.blurb), c.blurb);
+    check('floor area: blurb within 400 characters', c.blurb.length <= 400, `${c.blurb.length}`);
+    check('floor area: URL state', c.hash === 'view=development&mode=floorarea', c.hash);
+    await click('#amenity-lrt800-on');
+    await page.waitForTimeout(1500);
+    c = await chrome();
+    check('floor area: blurb within 400 characters at 800 m', c.blurb.length <= 400, `${c.blurb.length}`);
+    await click('#amenity-lrt800-on');
+    await page.waitForTimeout(1000);
+    const ftip = await page.evaluate(() => {
+      const g = gridStore[100], c = g.columns, layer = { id: 'height-grid' };
+      const est = g.cells.find(d => d[c.scale_known_frac] === 1 && d[c.far_est_frac] === 1 && d[c.permitted_far_any] != null);
+      const bylaw = g.cells.find(d => d[c.scale_known_frac] === 1 && d[c.far_est_frac] === 0 && d[c.permitted_far_any] != null);
+      return { est: est && tooltipFor({ object: est, layer }).html, estFar: est && est[c.permitted_far_any],
+               bylaw: bylaw && tooltipFor({ object: bylaw, layer }).html };
+    });
+    check('floor area tooltip: an estimated cell says so, with FAR in brackets',
+      !!ftip.est && /Estimated for 100%/.test(ftip.est) && ftip.est.includes(`(FAR ${ftip.estFar.toFixed(2)})`), ftip.est);
+    check('floor area tooltip: a bylaw-FAR cell carries no estimate line',
+      !!ftip.bylaw && /Permitted floor area/.test(ftip.bylaw) && !/Estimated/.test(ftip.bylaw), ftip.bylaw);
+    // Back to height: re-colours by height, the lens state survives.
+    await click('#devmode button[data-devmode="height"]');
+    await page.waitForTimeout(1500);
+    c = await chrome();
+    check('floor area → height: height active again, height legend and URL',
+      c.heightActive && !c.farActive && /Height the zoning permits/.test(c.legendLabel) &&
+      c.hash === 'view=development&mode=height', JSON.stringify({ label: c.legendLabel, hash: c.hash }));
+    await click('#amenity-lrt-on');  // restore step 6's precondition (600 m on in height)
+    await page.waitForTimeout(1000);
+  }
 
   // 6. Infill must not inherit an LRT-800 band from Permitted height.
   await click('#amenity-lrt800-on');

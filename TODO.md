@@ -504,7 +504,7 @@ item says whether it is worth settling first.
        `far_est_frac`. `permitted_far` keeps its meaning. Overturns the 2026-11-30 row's
        "for small-scale land the comparable limit is height" clause (Peter: "yes i'll
        take the recommendations"); the estimate is always labelled as one.
-     - **P3 Permitted floor area mode** — ⚠️ **BUILT S276 on `feat/permitted-floor-area` (pushed, NO PR yet)**; waits on the refreshed `value_grid.json` (run 46933365815) for the real-data verify, the class-step check and the button-order render. Design: same internal view `height`, `state.scale` = `floorarea`|`height`, bands shared; classes ≤1.5 · ≤2 · ≤2.5 · ≤3.5 · ≤5 · >5; copy row BF1 (proposed). The CG 2.0 cap went in the blurb, not the tooltip (no per-cell zone breakdown). Original plan: Plain words, FAR in brackets. Peter: "if we can
+     - **P3 Permitted floor area mode** — ⚠️ **PR open S277 (`feat/permitted-floor-area`), awaiting Peter's merge.** Verified on the refreshed grid (height 67/67, url-state 340/340); class steps held against the real distribution; Peter chose floor area first, approved BF1 and the CG cap in the blurb (DECISIONS 2026-12-02). Design: same internal view `height`, `state.scale` = `floorarea`|`height`, bands shared; classes ≤1.5 · ≤2 · ≤2.5 · ≤3.5 · ≤5 · >5; copy row BF1 (proposed). The CG 2.0 cap went in the blurb, not the tooltip (no per-cell zone breakdown). Original plan: Plain words, FAR in brackets. Peter: "if we can
        state far as floor area, we could actually put it first", so the order (floor area
        or height first) is decided with a render. CG at total 3.5, the 2.0 residential
        cap in the tooltip. New COPY_DECISIONS row.
