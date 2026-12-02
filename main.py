@@ -587,7 +587,8 @@ def run(
         # there, and they add ~11% gzipped to the Glass fine download.
         export_value_grid(
             grid_input.drop(columns=["permitted_h_m", "permitted_far", "far_no_limit",
-                                     "gross_area", "dist_lrt_future_m"], errors="ignore"),
+                                     "envelope_far", "gross_area", "dist_lrt_future_m"],
+                            errors="ignore"),
             GRID_FINE_WEB_OUT, cell_m=GRID_FINE_CELL_M,
         )
         # Per-neighbourhood assessment over time (docs/SPEC_temporal.md). A side

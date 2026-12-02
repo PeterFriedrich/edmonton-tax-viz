@@ -523,8 +523,11 @@ _SCALE_MODIFIER = re.compile(r"^([hf])(\d+(?:\.\d+)?)$")
 SCALE_IGNORED_TOKENS = {"MU": frozenset({"cf"})}
 
 
-def _resolve_scale(code: str, table: dict) -> tuple[float, float, bool, str]:
-    """One raw zoning string -> (height m, FAR, FAR-has-no-limit, status).
+def _resolve_scale(code: str, table: dict) -> tuple[float, float, bool, float, str]:
+    """One raw zoning string -> (height m, FAR, FAR-has-no-limit, envelope FAR, status).
+
+    The envelope FAR is site coverage x storeys, set only where the bylaw sets
+    no FAR (``no_limit``) and the file states both; NaN otherwise.
 
     ``status`` is "ok", "not_entered" (base code absent from the file),
     "no_modifier" (the code's limit is keyed by a modifier the map omits) or
@@ -534,11 +537,11 @@ def _resolve_scale(code: str, table: dict) -> tuple[float, float, bool, str]:
     nan = float("nan")
     tokens = code.split()
     if not tokens:
-        return nan, nan, False, "not_entered"
+        return nan, nan, False, nan, "not_entered"
     base, mods = tokens[0], tokens[1:]
     entry = table.get(base)
     if entry is None:
-        return nan, nan, False, "not_entered"
+        return nan, nan, False, nan, "not_entered"
     ignored = SCALE_IGNORED_TOKENS.get(base, frozenset())
     parsed, bad = {}, False
     for t in mods:
@@ -548,29 +551,33 @@ def _resolve_scale(code: str, table: dict) -> tuple[float, float, bool, str]:
         elif t not in ignored:
             bad = True
     if bad:
-        return nan, nan, False, "bad_modifier"
+        return nan, nan, False, nan, "bad_modifier"
 
     if "by_modifier" in entry:
         if "f" in parsed:
-            return nan, nan, False, "bad_modifier"
+            return nan, nan, False, nan, "bad_modifier"
         if "h" not in parsed:
-            return nan, nan, False, "no_modifier"
+            return nan, nan, False, nan, "no_modifier"
         row = entry["by_modifier"].get(parsed["h"][0])
         if row is None:
-            return nan, nan, False, "bad_modifier"
+            return nan, nan, False, nan, "bad_modifier"
     elif "from_map_modifiers" in entry:
         if "h" not in parsed or "f" not in parsed:
-            return nan, nan, False, "no_modifier"
+            return nan, nan, False, nan, "no_modifier"
         row = {"max_height_m": parsed["h"][1], "max_far": parsed["f"][1]}
     else:
         if parsed:
-            return nan, nan, False, "bad_modifier"
+            return nan, nan, False, nan, "bad_modifier"
         row = entry
 
     far = row["max_far"]
     if far == "no_limit":
-        return float(row["max_height_m"]), nan, True, "ok"
-    return float(row["max_height_m"]), float(far), False, "ok"
+        # A modifier row may carry its own value; otherwise the zone's.
+        cov = row.get("max_site_coverage", entry.get("max_site_coverage"))
+        storeys = row.get("storeys", entry.get("storeys"))
+        envelope = nan if cov is None or storeys is None else float(cov) * float(storeys)
+        return float(row["max_height_m"]), nan, True, envelope, "ok"
+    return float(row["max_height_m"]), float(far), False, nan, "ok"
 
 
 def permitted_scale(
@@ -585,6 +592,9 @@ def permitted_scale(
         permitted_far   float  max FAR; NaN where unknown OR where the bylaw
                                sets no FAR limit (tell them apart by the next)
         far_no_limit    bool   the bylaw sets no FAR for this zone (RS/RSF/RSM)
+        envelope_far    float  ESTIMATED FAR = site coverage x storeys, only
+                               where far_no_limit; NaN elsewhere and where the
+                               file lacks either number (never height / 3 m)
 
     Never defaults: a code not in the file, or one whose modifier is missing or
     unreadable, is unknown. The modifier cases are the drift a bylaw or map
@@ -595,11 +605,11 @@ def permitted_scale(
     table = json.loads(Path(scale_path).read_text())["codes"]
     unique = codes.dropna().unique()
     resolved = {c: _resolve_scale(c, table) for c in unique}
-    nan_row = (float("nan"), float("nan"), False, "not_entered")
+    nan_row = (float("nan"), float("nan"), False, float("nan"), "not_entered")
     rows = [resolved.get(c, nan_row) if isinstance(c, str) else nan_row for c in codes]
     out = pd.DataFrame(
         rows, index=codes.index,
-        columns=["permitted_h_m", "permitted_far", "far_no_limit", "_status"],
+        columns=["permitted_h_m", "permitted_far", "far_no_limit", "envelope_far", "_status"],
     )
 
     counts = codes.fillna("<no zone>").groupby(out["_status"]).value_counts()

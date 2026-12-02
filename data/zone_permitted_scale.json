@@ -1,5 +1,5 @@
 {
-  "_purpose": "What each zone code PERMITS: maximum height and maximum floor area ratio (FAR) from Edmonton Zoning Bylaw 20001. Manual, reviewed input (mill-rates pattern, DATA.md §22): NOT auto-fetched, NOT in the weekly refresh. Feeds the planned permitted-scale lens (TODO T-123). `max_far: \"no_limit\"` means the bylaw sets no FAR limit for the zone; it never means unknown (an unknown code is absent from `codes`). Base limits only: the FAR bonuses for inclusive design or supportive housing (+0.7 or +1.0) are not applied, because a bonus depends on what a project builds, not on the zone.",
+  "_purpose": "What each zone code PERMITS: maximum height and maximum floor area ratio (FAR) from Edmonton Zoning Bylaw 20001. Manual, reviewed input (mill-rates pattern, DATA.md §22): NOT auto-fetched, NOT in the weekly refresh. Feeds the planned permitted-scale lens (TODO T-123). `max_far: \"no_limit\"` means the bylaw sets no FAR limit for the zone; it never means unknown (an unknown code is absent from `codes`). Where `max_far` is `no_limit` the entry also carries `max_site_coverage` and `storeys`, both from the bylaw's own wording (never height / 3 m), and the pipeline estimates an envelope FAR = coverage x storeys from them, always labelled as an estimate (setbacks usually allow less). Base limits only: the FAR bonuses for inclusive design or supportive housing (+0.7 or +1.0) are not applied, because a bonus depends on what a project builds, not on the zone.",
   "source": {
     "document": "City of Edmonton Zoning Bylaw 20001, online consolidation",
     "site": "https://zoningbylaw.edmonton.ca/",
@@ -16,6 +16,9 @@
       "name": "Small Scale Residential",
       "max_height_m": 9.5,
       "max_far": "no_limit",
+      "max_site_coverage": 0.45,
+      "storeys": 3,
+      "envelope_source": "Coverage 4.1.7 (45%; the +2% for a porch or a retained historic building, 4.2, depends on the project and is not applied). Storeys: Purpose (1), 'up to 3 Storeys'.",
       "section": "4.1.6",
       "note": "The page marks 4.1.6 as amended (a leading 'a'). Purpose: up to 3 storeys. No FAR limit; max site coverage 45% (4.1.7).",
       "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/residential-zones/210-rs-small-scale-residential-zone"
@@ -24,6 +27,9 @@
       "name": "Small Scale Flex Residential",
       "max_height_m": 12.0,
       "max_far": "no_limit",
+      "max_site_coverage": 0.55,
+      "storeys": 3,
+      "envelope_source": "Coverage 4.1.8 (55%). Storeys: Purpose (1), 'up to 3 Storeys'.",
       "section": "4.1.7",
       "note": "Purpose: up to 3 storeys. No FAR limit; max site coverage 55% (4.1.8).",
       "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/residential-zones/220-rsf-small-scale-flex-residential-zone"
@@ -31,9 +37,11 @@
     "RSM": {
       "name": "Small-Medium Scale Transition Residential",
       "by_modifier": {
-        "h12": {"max_height_m": 12.0, "max_far": "no_limit"},
-        "h14": {"max_height_m": 14.0, "max_far": "no_limit"}
+        "h12": {"max_height_m": 12.0, "max_far": "no_limit", "storeys": 3},
+        "h14": {"max_height_m": 14.0, "max_far": "no_limit", "storeys": 4}
       },
+      "max_site_coverage": 0.60,
+      "envelope_source": "Coverage 4.2.5 ('Maximum total Site Coverage 60%'). Storeys: Purpose (1) says 'up to 3 or 4 Storeys' and does not say which modifier is which; h12 = 3 and h14 = 4 is OUR READING (2026-12-02), pending the City's rationale (eSCRIBE 248232 / 189695, requested; TODO T-123 P2).",
       "section": "Table 4.1",
       "note": "No FAR limit; minimum density 45 dwellings/ha (4.2.4). 2 polygons carry no modifier on the zoning map: their scale is unknown.",
       "url": "https://zoningbylaw.edmonton.ca/part-2-standard-zones-and-overlays/residential-zones/230-rsm-small-medium-scale-transition-residential-zone"
