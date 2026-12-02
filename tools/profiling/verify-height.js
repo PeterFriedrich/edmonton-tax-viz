@@ -265,6 +265,32 @@ function check(name, ok, detail) {
     c.view === 'uses' && c.layers.includes('zoning-ground') && !c.amenityShown && !c.modeShown,
     JSON.stringify(c.layers));
 
+  // 8. A reader in Development before the 100 m grid lands. The idle warm
+  // (warmGrid) usually wins the race, which is why steps 1-7 cannot see a
+  // broken re-sync: hold the grid file back, enter Development first, and the
+  // button must still appear when it lands.
+  const slow = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  slow.on('pageerror', e => { errors.push(e.message); console.log('PAGE EXCEPTION:', e.message); });
+  let release;
+  const held = new Promise(res => { release = res; });
+  await slow.route('**/data/value_grid.json*', async r => { await held; await r.continue(); });
+  await slow.goto(url, { waitUntil: 'load', timeout: 30000 });
+  await slow.waitForFunction(() => typeof state !== 'undefined' && !!state.data, null, { timeout: 30000 });
+  await slow.$eval('#views button[data-view="development"]', b => b.click());
+  await slow.waitForTimeout(2000);
+  const heightBtnShown = () => slow.evaluate(() => getComputedStyle(
+    document.querySelector('#devmode button[data-devmode="height"]')).display !== 'none');
+  const before = await slow.evaluate(() => [state.view, !!gridStore[100]]);
+  const btnBefore = await heightBtnShown();
+  release();
+  await slow.waitForTimeout(5000);
+  const after = await slow.evaluate(() => [state.view, !!gridStore[100]]);
+  check('late grid: Development entered before the grid landed (precondition)',
+    before[0] === 'development' && !before[1] && !btnBefore, JSON.stringify({ before, btnBefore }));
+  check('late grid: the height button appears once the grid lands, no click needed',
+    after[1] && await heightBtnShown(), JSON.stringify({ after }));
+  await slow.close();
+
   check('no page exceptions', errors.length === 0, errors.join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);
   console.log(`COMPLETE — ran ${pass + fail} checks`);
