@@ -85,3 +85,21 @@ def test_owner_gap_during_a_background_run_counts_as_covered(tmp_path):
     # The gap 12 → 200 (188 s) lies wholly inside the run 10 → 400.
     assert "3 min of it while a check still ran" in report
     assert "verify (browser)" in report and "7 min" in report
+
+
+def test_prompts_with_no_reply_between_are_one_owner_turn(tmp_path):
+    # Send, interrupt, re-send: three prompts after the same reply. Counting each
+    # from that reply tripled the gap and printed negative working time (S275).
+    rows = [
+        user(0, "go"),
+        say(60),
+        user(1000, "1. yes"),
+        user(1002, [{"type": "text", "text": "[Request interrupted by user]"}]),
+        user(1040, "1. yes\n2. no"),
+        say(1050),
+    ]
+    _, _, away, _ = st.parse(write(tmp_path, rows))
+    assert [((a - T0).total_seconds(), (b - T0).total_seconds()) for a, b in away] == [(60, 1040)]
+    report = st.report(write(tmp_path, rows), str(tmp_path), slow=60, idle=1)
+    assert "Owner had the turn 16 min (1 gaps" in report
+    assert "working 70 s" in report
