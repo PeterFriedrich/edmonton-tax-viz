@@ -45,7 +45,7 @@ const STATES = [
   ['dev-build-full/index.html', '#view=services&on=ALL'],
   ['dev-build-full/index.html', '#view=lab'],
   ['dev-build-full/index.html', '#view=uses&prisms=1'],
-  ['dev-build-full/index.html', '#view=uses&mode=height&amenity=lrt'],
+  ['dev-build-full/index.html', '#view=development&mode=height&amenity=lrt'],
 ];
 
 // Every RGB(A) tuple in use: colour attributes (deduped) and colour/material props.

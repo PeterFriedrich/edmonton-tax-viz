@@ -1,7 +1,8 @@
-// Verify Uses → Permitted height (T-123 step 3, 2026-12-01): the 100 m grid
+// Verify Development → Permitted height (T-123 step 3, 2026-12-01; a Uses
+// toggle until it moved to Development's lens row, 2026-12-02): the 100 m grid
 // coloured by the height the zoning permits, in six stepped classes, grey where
 // the limit is known for under half the cell, with an LRT 600 m / 800 m walk
-// filter. FULL BUILD ONLY (Uses is):
+// filter. FULL BUILD ONLY (the #devmode row is):
 //   node verify.js --serve <site> --page dev-build-full/index.html height
 // Every count is re-derived from the RAW grid columns with literal thresholds
 // (0.5, 10/12/16/23/45, 600/800), never through the page's own helpers — a
@@ -44,9 +45,14 @@ function check(name, ok, detail) {
     }
     return {
       view: state.view,
-      usesActive: document.querySelector('#views button[data-view="uses"]').classList.contains('active'),
-      modeShown: ${shown('usesmode')},
-      heightActive: document.querySelector('#usesmode button[data-usesmode="height"]').classList.contains('active'),
+      devActive: document.querySelector('#views button[data-view="development"]').classList.contains('active'),
+      modeShown: ${shown('devmode')},
+      heightBtn: getComputedStyle(document.querySelector('#devmode button[data-devmode="height"]')).display !== 'none',
+      heightActive: document.querySelector('#devmode button[data-devmode="height"]').classList.contains('active'),
+      lensOrder: [...document.querySelectorAll('#devmode button')].map(b => b.dataset.devmode).join(),
+      metricShown: ${shown('devmetric')},
+      windowShown: ${shown('devwindow')},
+      usesModeGone: !document.getElementById('usesmode'),
       prismsShown: ${shown('uses-prisms')},
       amenityShown: ${shown('amenity')},
       lrtRow: ${shown('amenity-lrt-row')},
@@ -80,26 +86,39 @@ function check(name, ok, detail) {
     return { n: cells.length, grey: cells.filter(d => !known(d)).length, classes };
   }, [band, col]);
 
-  // 1. Uses opens on Land use; the toggle appears once the grid has landed.
-  await click('#views button[data-view="uses"]');
+  // 1. Development opens on Housing built; the height button appears once the
+  // 100 m grid has landed (Development itself does not load it).
+  await click('#views button[data-view="development"]');
   await page.waitForTimeout(5000);
   let c = await chrome();
-  check('uses: opens on Land use', c.view === 'uses' && !c.heightActive, c.view);
-  check('uses: Land use / Permitted height toggle shown', c.modeShown);
-  check('uses: no amenity rows in Land use', !c.amenityShown);
-  if (!c.modeShown) {
+  check('development: opens on Housing built', c.view === 'development' && !c.heightActive, c.view);
+  check('development: lens row is Housing built · Permitted height · Infill',
+    c.modeShown && c.lensOrder === 'development,height,infill', c.lensOrder);
+  check('development: no amenity rows in Housing built', !c.amenityShown);
+  check('uses: the old Land use / Permitted height toggle is gone', c.usesModeGone);
+  // Read AFTER the button check: loading the grid here would mask a broken
+  // warm-up in syncDevControls. PARTIAL is only honest when the column is absent.
+  const hasScaleCol = await page.evaluate(async () => {
+    await loadGridData(100);
+    return !!gridStore[100] && gridStore[100].columns.permitted_h_m >= 0;
+  });
+  check('development: height button shown iff the grid carries permitted_h_m',
+    c.heightBtn === hasScaleCol, JSON.stringify({ button: c.heightBtn, column: hasScaleCol }));
+  if (!c.heightBtn) {
     console.log(`\n${pass} passed, ${fail} failed`);
-    console.log('PARTIAL — the served value_grid.json has no permitted_h_m; the toggle correctly stays hidden');
+    console.log('PARTIAL — the served value_grid.json has no permitted_h_m; the button correctly stays hidden');
     await browser.close();
     process.exit(fail ? 1 : 0);
   }
 
   // 2. Permitted height, no band.
-  await click('#usesmode button[data-usesmode="height"]');
+  await click('#devmode button[data-devmode="height"]');
   await page.waitForTimeout(3000);
   c = await chrome();
   let r = await raw(null);
-  check('height: internal view, Uses button stays active', c.view === 'height' && c.usesActive && c.heightActive);
+  check('height: internal view, Development button stays active', c.view === 'height' && c.devActive && c.heightActive);
+  check('height: no Metric or Window picker (they drive Housing built and Infill)',
+    !c.metricShown && !c.windowShown, JSON.stringify({ metric: c.metricShown, window: c.windowShown }));
   check('height: grid drawn over a plane, no hood hover layer',
     c.layers.includes('height-grid') && c.layers.includes('height-plane') && !c.layers.includes('hood-hover'),
     JSON.stringify(c.layers));
@@ -126,7 +145,7 @@ function check(name, ok, detail) {
   check('height: blurb names the measured thing and the grey', /height its zoning permits/.test(c.blurb) &&
     /Grey = the limit is known for less than half the cell/.test(c.blurb) && !/Showing the/.test(c.blurb), c.blurb);
   check('height: blurb within the 400-character budget', c.blurb.length <= 400, `${c.blurb.length}`);
-  check('height: URL state', c.hash === 'view=uses&mode=height', c.hash);
+  check('height: URL state', c.hash === 'view=development&mode=height', c.hash);
 
   // 3. LRT 600 m.
   await click('#amenity-lrt-on');
@@ -138,7 +157,7 @@ function check(name, ok, detail) {
   check('600: blurb carries the live count and the band',
     c.blurb.includes(`Showing the ${r.n.toLocaleString()} cells within 600 m of an LRT station by road`), c.blurb);
   check('600: blurb within 400 characters', c.blurb.length <= 400, `${c.blurb.length}`);
-  check('600: URL carries the band', c.hash === 'view=uses&mode=height&amenity=lrt', c.hash);
+  check('600: URL carries the band', c.hash === 'view=development&mode=height&amenity=lrt', c.hash);
   const n600 = r.n;
 
   // 4. LRT 800 m replaces 600 (one LRT band at a time).
@@ -168,7 +187,7 @@ function check(name, ok, detail) {
     check('future: blurb names open or future LRT and the live count',
       c.blurb.includes(`Showing ${rf.n.toLocaleString()} cells within 800 m of open or future LRT by road`), c.blurb);
     check('future: blurb within 400 characters', c.blurb.length <= 400, `${c.blurb.length}`);
-    check('future: URL carries it', c.hash === 'view=uses&mode=height&amenity=lrt800&future=1', c.hash);
+    check('future: URL carries it', c.hash === 'view=development&mode=height&amenity=lrt800&future=1', c.hash);
     await click('#amenity-future-on');
     await page.waitForTimeout(1500);
     c = await chrome();
@@ -221,25 +240,30 @@ function check(name, ok, detail) {
   c = await chrome();
   check('infill: 600 m ticked there is Infill\'s own', c.infillAmenity.lrt && !c.amenity.lrt && c.amenity.lrt800,
     JSON.stringify({ infill: c.infillAmenity, height: c.amenity }));
-  await click('#views button[data-view="uses"]');
-  await page.waitForTimeout(1500);
-  await click('#usesmode button[data-usesmode="height"]');
+  await click('#devmode button[data-devmode="height"]');
   await page.waitForTimeout(3000);
   c = await chrome();
   r = await raw(800);
   check('height again: only its own 800 m band is on (600 m box unticked)',
-    c.lrt800Checked && !c.lrtChecked && c.hash === 'view=uses&mode=height&amenity=lrt800',
+    c.lrt800Checked && !c.lrtChecked && c.hash === 'view=development&mode=height&amenity=lrt800',
     JSON.stringify({ lrt: c.lrtChecked, lrt800: c.lrt800Checked, hash: c.hash }));
   check('height again: drawn = the raw 800 m band, not 600 m', c.drawn === r.n, `drawn=${c.drawn} raw800=${r.n}`);
   await click('#amenity-lrt800-on');  // untick: step 7 expects no band
   await page.waitForTimeout(1000);
 
-  // 7. Back to Uses: Land use is unchanged.
+  // 7. Back to Housing built, then Uses: both unchanged by the move.
+  await click('#devmode button[data-devmode="development"]');
+  await page.waitForTimeout(3000);
+  c = await chrome();
+  check('back to housing built: development view, no amenity rows, Metric picker back',
+    c.view === 'development' && !c.amenityShown && c.metricShown && c.hash.startsWith('view=development') &&
+    !c.hash.includes('mode='), JSON.stringify({ view: c.view, hash: c.hash }));
   await click('#views button[data-view="uses"]');
   await page.waitForTimeout(3000);
   c = await chrome();
-  check('back to uses: lands on Land use, zoning ground drawn',
-    c.view === 'uses' && c.layers.includes('zoning-ground') && !c.amenityShown, JSON.stringify(c.layers));
+  check('uses: Land use only, zoning ground drawn, no lens row',
+    c.view === 'uses' && c.layers.includes('zoning-ground') && !c.amenityShown && !c.modeShown,
+    JSON.stringify(c.layers));
 
   check('no page exceptions', errors.length === 0, errors.join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);
