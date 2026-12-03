@@ -399,7 +399,14 @@ function check(name, ok, detail) {
       const pick = f => { const d = g.cells.find(d => ok(d) && f(d)); return d && {
         html: tooltipFor({ object: d, layer }).html, b: d[c.built_far_known], p: d[c.permitted_far_any] }; };
       return { est: pick(d => d[c.far_est_frac] === 1), bylaw: pick(d => d[c.far_est_frac] === 0),
-               over: pick(d => d[c.built_far_known] > d[c.permitted_far_any]) };
+               over: pick(d => d[c.built_far_known] > d[c.permitted_far_any]),
+               // Partly known: the one place built_far and built_far_known differ,
+               // so the tooltip's numerator is only tested here.
+               partial: (() => { const d = g.cells.find(d => d[c.scale_known_frac] >= 0.5 &&
+                 d[c.scale_known_frac] < 1 && d[c.permitted_far_any] > 0 && d[c.built_far_known] != null &&
+                 d[c.built_far] != null && d[c.built_far].toFixed(2) !== d[c.built_far_known].toFixed(2));
+                 return d && { html: tooltipFor({ object: d, layer }).html, b: d[c.built_far_known],
+                               p: d[c.permitted_far_any] }; })() };
     });
     const line = t => `Built ${t.b.toFixed(2)} of ${t.p.toFixed(2)} permitted (${Math.round(100 * t.b / t.p)}%)`;
     check('room tooltip: built of permitted with the share, from the raw columns, and the estimate line',
@@ -411,6 +418,8 @@ function check(name, ok, detail) {
     check('room tooltip: an over-100% cell prints its share past 100',
       !!rtip.over && rtip.over.html.includes(line(rtip.over)) && Math.round(100 * rtip.over.b / rtip.over.p) > 100,
       rtip.over && rtip.over.html);
+    check('room tooltip: a partly-known cell divides built_far_known, not built_far',
+      !!rtip.partial && rtip.partial.html.includes(line(rtip.partial)), rtip.partial && rtip.partial.html);
     // A shared link lands on the lens.
     const linked = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     linked.on('pageerror', e => { errors.push(e.message); console.log('PAGE EXCEPTION:', e.message); });
