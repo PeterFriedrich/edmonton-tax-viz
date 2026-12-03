@@ -24,6 +24,13 @@ Most inputs come from Edmonton's Socrata open-data portal:
   - schools_public 996c-239n  (EPSB School Locations)                   -> CSV
   - schools_catholic gfxq-u8uu (Edmonton Catholic Schools, current)      -> CSV
 
+``assessment`` and ``property_info`` use the v3 export (``/api/v3/views/<id>/
+export.csv``): the legacy ``rows.csv`` export returns 410 Gone since 2026-12-03.
+v3 formats numbers for display, so each source's ``numeric_columns`` are
+stripped of ``$`` and ``,`` after download (``normalize_numeric_columns``).
+Any response carrying a ``Deprecation`` or ``Sunset`` header is recorded and,
+with ``--report``, written out for CI to file as an issue (RUNBOOK §0i).
+
 Mill rates (pwis-wc4c) are NOT fetched here — they live in the committed
 ``data/mill_rates.json`` (see DATA.md); refreshing them for a new year is a
 manual, reviewed step because the year must align with the assessment roll.
@@ -52,6 +59,7 @@ import argparse
 import csv
 import json
 import logging
+import os
 import re
 import sys
 import time
@@ -74,9 +82,18 @@ def _count_url(dataset_id: str) -> str:
 SOURCES = {
     "assessment": {
         # Full-export endpoint, no $limit — only the server cross-check applies.
-        "url": "https://data.edmonton.ca/api/views/q7d6-ambg/rows.csv?accessType=DOWNLOAD",
+        # The legacy /api/views/<id>/rows.csv export returns 410 Gone since
+        # 2026-12-03 (Socrata retired it platform-wide; TODO T-124). The v3
+        # export keeps the display headers every reader keys on, but formats
+        # numbers for display, so numeric_columns are normalised at download.
+        "url": "https://data.edmonton.ca/api/v3/views/q7d6-ambg/export.csv",
         "dest": RAW / "Property_Assessment_Data__Current_Calendar_Year_.csv",
         "count_url": _count_url("q7d6-ambg"),
+        "numeric_columns": [
+            "Account Number", "Neighbourhood ID", "Assessed Value",
+            "Assessment Class % 1", "Assessment Class % 2", "Assessment Class % 3",
+            "Latitude", "Longitude",
+        ],
     },
     "boundaries": {
         "url": "https://data.edmonton.ca/resource/65fr-66s6.geojson?$limit=500",
@@ -110,9 +127,16 @@ SOURCES = {
         # Full-export endpoint, no $limit — only the server cross-check applies.
         # Lot size / zoning / year built per account (DATA.md §2); joins the
         # assessment roll on account number. 439,685 rows as of 2026-07.
-        "url": "https://data.edmonton.ca/api/views/dkk9-cj3x/rows.csv?accessType=DOWNLOAD",
+        # v3 export, as assessment above. lot_size arrives as "27,903.936" on
+        # 20,676 rows (2026-12-03), which pd.to_numeric(errors="coerce") in
+        # load_property_info / load_stormwater would turn into NaN silently.
+        "url": "https://data.edmonton.ca/api/v3/views/dkk9-cj3x/export.csv",
         "dest": RAW / "Property_Info__Current_Calendar_Year_.csv",
         "count_url": _count_url("dkk9-cj3x"),
+        "numeric_columns": [
+            "Account Number", "lot_size", "Total Gross Area", "year_built",
+            "Neighbourhood ID", "Latitude", "Longitude",
+        ],
     },
     "fire_events": {
         # Fire lens (SPEC_services.md "Fire lens"): dispatched events with the
@@ -257,6 +281,141 @@ SOURCES = {
 }
 
 
+# Socrata's retirement notice (RFC 8594 headers). Seen only on the 410 of the
+# retired export so far; recorded on every request so the next one is caught
+# while the endpoint still works, not after (RUNBOOK §0i).
+DEPRECATION_HEADERS = ("Deprecation", "Sunset")
+DEPRECATIONS: dict[str, dict[str, str]] = {}
+
+
+def note_deprecation(url: str, headers) -> None:
+    """Record ``url`` if its response announces a deprecation or sunset."""
+    if not any(h in headers for h in DEPRECATION_HEADERS):
+        return
+    keep = DEPRECATION_HEADERS + ("X-Error-Code", "Link")
+    DEPRECATIONS[url] = {h: _collapse_repeats(headers[h]) for h in keep if h in headers}
+    logger.warning("%s announces deprecation: %s", url, DEPRECATIONS[url])
+
+
+def _collapse_repeats(value: str) -> str:
+    """``"A, A"`` → ``"A"``: Socrata sent each header twice (2026-12-03) and
+    requests joins duplicates with ", ". Splits on ", " so a date like
+    ``Tue, 22 Dec 2026`` repeats as a unit too."""
+    parts = value.split(", ")
+    for n in range(1, len(parts)):
+        if len(parts) % n == 0 and parts == parts[:n] * (len(parts) // n):
+            return ", ".join(parts[:n])
+    return value
+
+
+def endpoint_family(url: str) -> str:
+    """A short, stable name for the kind of endpoint, used to dedupe issues."""
+    if "/api/v3/" in url:
+        return "v3 export"
+    if "/resource/" in url:
+        return "SODA2 resource"
+    if "/api/views/" in url:
+        return "legacy views"
+    return "other"
+
+
+def _deprecation_date(value: str) -> str:
+    """``@<epoch>`` (RFC 9745) as a date; anything else unchanged."""
+    if value.startswith("@") and value[1:].isdigit():
+        return time.strftime("%Y-%m-%d", time.gmtime(int(value[1:])))
+    return value
+
+
+def write_deprecation_report(path: Path) -> None:
+    """Markdown report + GITHUB_OUTPUT (flagged/title/names) for the issue step."""
+    families = sorted({endpoint_family(u) for u in DEPRECATIONS})
+    out = {"flagged": len(DEPRECATIONS)}
+    if DEPRECATIONS:
+        out["title"] = "⚠️ Socrata deprecation notice — " + ", ".join(families)
+        out["names"] = "|".join(families)
+        lines = [
+            "The weekly refresh got a response announcing that an endpoint it "
+            "uses is deprecated or will be switched off. Work it from "
+            "docs/RUNBOOK.md §0i.",
+            "",
+            "| URL | Deprecation | Sunset | Other |",
+            "|---|---|---|---|",
+        ]
+        for url, h in sorted(DEPRECATIONS.items()):
+            other = "; ".join(f"{k}: {v}" for k, v in h.items() if k not in DEPRECATION_HEADERS)
+            lines.append(
+                f"| `{url}` | {_deprecation_date(h.get('Deprecation', ''))} "
+                f"| {h.get('Sunset', '')} | {other} |"
+            )
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    gh = os.environ.get("GITHUB_OUTPUT")
+    if gh:
+        with open(gh, "a", encoding="utf-8") as f:
+            for k, v in out.items():
+                f.write(f"{k}={v}\n")
+
+
+# A plain number, optionally with a leading "$" and correctly grouped thousands.
+# Stricter than float(): "nan", "inf", "1e5" and a decimal comma ("27903,936",
+# "1,2") all fail instead of becoming a wrong number.
+DISPLAY_NUMBER = re.compile(r"-?\$?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
+
+
+def normalize_numeric_columns(path: Path, columns: list[str]) -> dict[str, int]:
+    """Strip display formatting (``$``, thousands ``,``) from numeric CSV columns, in place.
+
+    The v3 export writes ``$490,000`` and ``27,903.936`` where the retired
+    export wrote ``490000`` and ``27903.936``. Fails on a missing column or on
+    any non-empty value that is still not a number after stripping, so a new
+    format change stops the run instead of reaching a coercing loader.
+    Returns, per column, how many values were changed.
+    """
+    changed = dict.fromkeys(columns, 0)
+    tmp = path.with_suffix(path.suffix + ".part")
+    try:
+        with open(path, newline="", encoding="utf-8") as src, \
+                open(tmp, "w", newline="", encoding="utf-8") as dst:
+            reader = csv.reader(src)
+            header = next(reader, None)
+            if header is None:
+                # Zero bytes: leave it for verify_download's "upstream table is
+                # EMPTY" diagnosis rather than failing here with a blank message.
+                tmp.unlink()
+                return changed
+            missing = [c for c in columns if c not in header]
+            if missing:
+                raise RuntimeError(f"{path.name}: numeric column(s) {missing} not in header {header}")
+            idx = [(c, header.index(c)) for c in columns]
+            writer = csv.writer(dst, lineterminator="\n")
+            writer.writerow(header)
+            for line, row in enumerate(reader, start=2):
+                if len(row) != len(header):
+                    raise RuntimeError(
+                        f"{path.name} line {line}: {len(row)} fields, header has {len(header)}."
+                    )
+                for col, i in idx:
+                    raw = row[i]
+                    stripped = raw.strip()
+                    if stripped and not DISPLAY_NUMBER.fullmatch(stripped):
+                        raise RuntimeError(
+                            f"{path.name} line {line}: {col}={raw!r} is not a plain or "
+                            "display-formatted number. The export format changed again."
+                        )
+                    clean = stripped.replace("$", "").replace(",", "")
+                    if clean != raw:
+                        row[i] = clean
+                        changed[col] += 1
+                writer.writerow(row)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    tmp.replace(path)
+    for col, n in changed.items():
+        if n:
+            logger.info("%s: normalised %d %r values", path.name, n, col)
+    return changed
+
+
 def feature_count(path: Path) -> int:
     """Number of features in a GeoJSON FeatureCollection on disk."""
     with open(path, encoding="utf-8") as f:
@@ -308,6 +467,7 @@ def server_count(count_url: str, timeout: int = 30) -> int | None:
     """
     try:
         r = requests.get(count_url, timeout=timeout)
+        note_deprecation(count_url, r.headers)
         r.raise_for_status()
         # count(*) returns one row with one column, but Socrata aliases it
         # inconsistently across datasets ("count" on roads, "count_1" on the
@@ -380,6 +540,9 @@ def download(url: str, dest: Path, timeout: int = 300) -> int:
     logger.info("Downloading %s -> %s", url, dest.name)
     written = 0
     with requests.get(url, stream=True, timeout=timeout) as r:
+        # Before raise_for_status: the retired export announced its sunset
+        # only on the 410 itself.
+        note_deprecation(url, r.headers)
         r.raise_for_status()
         # Write to a temp sibling first so a mid-stream failure can't leave a
         # truncated file where main.py would read it as complete.
@@ -430,6 +593,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="download only this input (repeatable); default is all of them",
     )
     p.add_argument("--log-level", default="INFO")
+    p.add_argument(
+        "--report",
+        type=Path,
+        help="write a markdown deprecation report here (and GITHUB_OUTPUT flagged=<n>)",
+    )
     return p.parse_args(argv)
 
 
@@ -445,11 +613,26 @@ def main(argv: list[str] | None = None) -> None:
     for name in wanted:
         src = SOURCES[name]
         try:
-            download_with_retry(src["url"], src["dest"], timeout=src.get("timeout", 300))
+            if "numeric_columns" in src:
+                # Staged: a file that fails the strip must never reach the path
+                # the loaders read, since they coerce what they can't parse to NaN.
+                staged = src["dest"].with_name(src["dest"].name + ".formatted")
+                try:
+                    download_with_retry(src["url"], staged, timeout=src.get("timeout", 300))
+                    normalize_numeric_columns(staged, src["numeric_columns"])
+                    staged.replace(src["dest"])
+                finally:
+                    staged.unlink(missing_ok=True)
+            else:
+                download_with_retry(src["url"], src["dest"], timeout=src.get("timeout", 300))
             verify_download(name, src)
         except Exception as exc:  # noqa: BLE001 — report every input, don't stop at the first
             logger.error("FAILED to download %s: %s", name, exc)
             failures.append(name)
+    # Before the failure exit: a retired endpoint announces itself on the
+    # failing response, and that run is exactly when the issue must be filed.
+    if args.report:
+        write_deprecation_report(args.report)
     if failures:
         raise SystemExit(f"Download failed for: {', '.join(failures)}")
     logger.info("All downloads complete (%d input(s)).", len(wanted))

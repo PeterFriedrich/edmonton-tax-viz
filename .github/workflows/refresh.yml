@@ -75,7 +75,37 @@ jobs:
         run: python -m pytest tests/ -q
 
       - name: Download source data
-        run: python scripts/download_data.py
+        id: download
+        run: python scripts/download_data.py --report deprecation.md
+
+      # Socrata announces a retirement with Deprecation/Sunset headers (RFC
+      # 8594). The legacy CSV export returned 410 with them on 2026-12-03, before
+      # its stated sunset, and nothing here read headers (TODO T-124). Runs even
+      # when the download failed, since a retired endpoint fails it and that is
+      # exactly the run that must file. Deduped per endpoint family, like the
+      # permit-name step below. RUNBOOK §0i.
+      - name: Report a Socrata deprecation notice as an issue (notification email)
+        if: ${{ !cancelled() && steps.download.outputs.flagged != '0' && steps.download.outputs.flagged != '' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.download.outputs.title }}
+          NAMES: ${{ steps.download.outputs.names }}
+        run: |
+          gh label create socrata-deprecation \
+            --description "An open-data endpoint announced its deprecation or sunset" \
+            --color FBCA04 || true
+          open_titles=$(gh issue list --label socrata-deprecation --state open --json title --jq '.[].title')
+          unreported=0
+          IFS='|' read -ra names <<< "$NAMES"
+          for n in "${names[@]}"; do
+            grep -qF -- "$n" <<< "$open_titles" || unreported=1
+          done
+          if [ "$unreported" = "0" ]; then
+            echo "Every flagged endpoint family is already in an open socrata-deprecation issue — not filing."
+            exit 0
+          fi
+          gh issue create --title "${TITLE:0:250}" --body-file deprecation.md --label socrata-deprecation
 
       # Unmatched-name guard (docs/FINDINGS_data_integrity_audit.md §4 / T3c):
       # neighbourhood name is the assessment<->boundary join key. A NEW assessment

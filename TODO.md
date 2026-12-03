@@ -142,6 +142,12 @@ Services carries no sparkline — measured, it does.)_
      only saw them on the 410.
   3. Test the currency parse and the header check; break each on purpose.
   4. After merge: re-run `refresh.yml`, which unblocks T-123 P4 (`built_far_known`).
+  - **Built S279 (branch `fix/socrata-v3-export`), waiting on Peter's merge.** Steps 1–3
+    done. ⚠️ The S278 comparison missed one format change: v3 also writes `lot_size`
+    as `27,903.936` on 20,676 rows, which `load_property_info` and `load_stormwater`
+    would have turned into NaN silently (`errors="coerce"`). Both sources now
+    declare `numeric_columns`, stripped at download. The guard is RUNBOOK §0i,
+    label `socrata-deprecation`. Close this item once a refresh runs green on it.
   - The report session's `notebooks/standalone/exemption_uncertainty.py` (+ `.ipynb`)
     uses the same dead URL; `evidence-recheck.yml` (15th) will fail. Messaged
     `edmonton-tax-viz-report` 2026-12-03.

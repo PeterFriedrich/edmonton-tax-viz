@@ -395,6 +395,38 @@ carries the exception, usually a GTFS file the download didn't produce). The
 loader still drops opened stations whenever the pipeline runs; only the
 reminder went unchecked.
 
+## 0i. `⚠️ Socrata deprecation notice` issue (an endpoint announced its end)
+
+**What it is:** a response to `scripts/download_data.py` (a download or a
+`count(*)` cross-check) carried a `Deprecation` or `Sunset` header (RFC 8594).
+The body lists each URL, the deprecation date, the sunset date and any
+`X-Error-Code` / `Link`. Label `socrata-deprecation`. Filed by the refresh step
+right after the download, **even when the download failed**, since a retired
+endpoint fails it. Deduped per endpoint family (`legacy views`, `SODA2 resource`,
+`v3 export`): a new family files a new issue.
+
+**Why it exists:** on 2026-12-03 Socrata's legacy `rows.csv` export returned 410
+with `Deprecation: 2026-10-07` and `Sunset: 22 Dec 2026`. It was switched off
+before its stated sunset, and nothing here read headers, so the first signal was
+a red refresh (TODO T-124).
+
+**Work the issue:**
+
+1. **Is the refresh still green?** If the download step failed, the site is
+   serving the last good data (deploy is skipped). Fix that first: §2.
+2. Open the `Link` (usually Socrata's migration guide) and find the replacement
+   endpoint. For a CSV export the precedent is `/api/v3/views/<id>/export.csv`.
+3. Fetch the replacement once by hand and compare it with the current file:
+   headers, row count against `count(*)`, and **every numeric column's format**.
+   v3 formatted `Assessed Value` as `$490,000` and `lot_size` as `27,903.936`;
+   the loaders' `errors="coerce"` turns the second into NaN silently. Add any
+   formatted column to the source's `numeric_columns` in `SOURCES`.
+4. Close the issue when the PR lands and a refresh runs green with no new notice.
+
+If `SODA2 resource` is the family, most sources are affected (every `/resource/`
+URL and every `count(*)` check). That is a planned migration, not a hotfix:
+open a TODO item with the sunset date.
+
 ## 0g. `Verify sweep` issue (the whole verify suite, both builds)
 
 **What it is:** `.github/workflows/verify-sweep.yml` ran every verify script

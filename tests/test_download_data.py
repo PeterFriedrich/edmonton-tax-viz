@@ -219,3 +219,266 @@ def test_all_sources_have_count_url():
     for name, src in SOURCES.items():
         assert "count_url" in src, name
         assert "$select=count(*)" in src["count_url"], name
+
+
+# --- v3 export: numeric normalisation (T-124) --------------------------------
+# The v3 export formats numbers for display ("$490,000", "27,903.936"). Every
+# reader keys on the old plain numbers, and load_property_info coerces lot_size
+# with errors="coerce", so an unstripped comma is a silent NaN, not a crash.
+
+from download_data import normalize_numeric_columns, note_deprecation, write_deprecation_report
+
+V3_PROPERTY_INFO = (
+    '"Account Number","Street Name","lot_size","Total Gross Area","year_built"\n'
+    '"2454403","JASPER AVENUE, NW","27,903.936","3000.954","1965"\n'
+    '"10395407","1,000 STREET","1,751.988","0",""\n'
+    '"10136180","X","812.5","","2001"\n'
+)
+
+
+def test_normalize_strips_currency_and_thousands(tmp_path):
+    p = tmp_path / "a.csv"
+    p.write_text(
+        '"Account Number","Assessed Value","Street Name"\n'
+        '"1","$490,000","MAIN, ST"\n'
+        '"2","$1,234,567","$5,000 ROAD"\n',
+        encoding="utf-8",
+    )
+    changed = normalize_numeric_columns(p, ["Account Number", "Assessed Value"])
+    import csv as _csv
+    rows = list(_csv.DictReader(p.open(newline="", encoding="utf-8")))
+    assert [r["Assessed Value"] for r in rows] == ["490000", "1234567"]
+    # Non-numeric columns are never touched, commas and dollars included.
+    assert [r["Street Name"] for r in rows] == ["MAIN, ST", "$5,000 ROAD"]
+    assert changed == {"Account Number": 0, "Assessed Value": 2}
+
+
+def test_normalized_lot_size_reaches_the_loader_as_a_number(tmp_path):
+    """End to end: the value a coercing loader would have nulled arrives intact."""
+    from src.load_property_info import load_property_info
+
+    p = tmp_path / "pi.csv"
+    p.write_text(V3_PROPERTY_INFO, encoding="utf-8")
+    normalize_numeric_columns(p, ["Account Number", "lot_size", "Total Gross Area", "year_built"])
+    df = load_property_info(p).set_index("account_number")
+    assert df.loc[2454403, "lot_size"] == pytest.approx(27903.936)
+    assert df.loc[10395407, "lot_size"] == pytest.approx(1751.988)
+    assert df.loc[10136180, "lot_size"] == pytest.approx(812.5)
+
+
+@pytest.mark.parametrize(
+    "bad", ["N/A", "(1,000)", "€500", "1.2.3", "nan", "inf", "1e5", "1,2", "27903,936", "1,0000"]
+)
+def test_normalize_fails_on_a_value_that_is_still_not_a_number(tmp_path, bad):
+    p = tmp_path / "a.csv"
+    p.write_text(f'"Assessed Value"\n"$5"\n"{bad}"\n', encoding="utf-8")
+    with pytest.raises(RuntimeError, match="line 3: Assessed Value"):
+        normalize_numeric_columns(p, ["Assessed Value"])
+
+
+def test_normalize_fails_on_a_missing_column(tmp_path):
+    p = tmp_path / "a.csv"
+    p.write_text('"Assessed_Value"\n"5"\n', encoding="utf-8")
+    with pytest.raises(RuntimeError, match="not in header"):
+        normalize_numeric_columns(p, ["Assessed Value"])
+
+
+def test_normalize_keeps_empty_values_and_row_count(tmp_path):
+    p = tmp_path / "pi.csv"
+    p.write_text(V3_PROPERTY_INFO, encoding="utf-8")
+    normalize_numeric_columns(p, ["lot_size", "Total Gross Area", "year_built"])
+    assert csv_record_count(p) == 3
+    import csv as _csv
+    rows = list(_csv.DictReader(p.open(newline="", encoding="utf-8")))
+    assert rows[1]["year_built"] == "" and rows[2]["Total Gross Area"] == ""
+
+
+def test_v3_sources_declare_the_formatted_columns():
+    """Pins the two columns v3 is known to format (2026-12-03)."""
+    for name, col in (("assessment", "Assessed Value"), ("property_info", "lot_size")):
+        src = SOURCES[name]
+        assert "/api/v3/views/" in src["url"], name
+        assert col in src["numeric_columns"], name
+    for name, src in SOURCES.items():
+        if "/api/v3/" in src["url"]:
+            assert src.get("numeric_columns"), f"{name}: v3 export with no numeric_columns"
+        assert "rows.csv?accessType=DOWNLOAD" not in src["url"], f"{name}: retired export"
+
+
+# --- Deprecation / Sunset headers (T-124) -------------------------------------
+
+
+@pytest.fixture(autouse=True)
+def _clear_deprecations():
+    download_data.DEPRECATIONS.clear()
+    yield
+    download_data.DEPRECATIONS.clear()
+
+
+class _Resp:
+    def __init__(self, status, headers):
+        import requests as _rq
+        self.status_code = status
+        self.headers = _rq.structures.CaseInsensitiveDict(headers)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def raise_for_status(self):
+        import requests as _rq
+        if self.status_code >= 400:
+            raise _rq.HTTPError(f"{self.status_code} Client Error")
+
+    def iter_content(self, chunk_size=1):
+        yield b"a,b\n1,2\n"
+
+
+GONE = {
+    "X-Error-Code": "feature_deprecated",
+    "Deprecation": "@1791331200",
+    "Sunset": "Tue, 22 Dec 2026 00:00:00 GMT",
+}
+OLD_URL = "https://data.edmonton.ca/api/views/q7d6-ambg/rows.csv?accessType=DOWNLOAD"
+
+
+def test_download_records_deprecation_on_the_failing_response(tmp_path, monkeypatch):
+    """The retired export announced its sunset only on the 410 (2026-12-03)."""
+    monkeypatch.setattr(download_data.requests, "get", lambda *a, **k: _Resp(410, GONE))
+    with pytest.raises(download_data.requests.HTTPError):
+        download_data.download(OLD_URL, tmp_path / "x.csv")
+    assert download_data.DEPRECATIONS[OLD_URL]["Sunset"].startswith("Tue, 22 Dec 2026")
+
+
+def test_download_records_deprecation_on_a_working_response(tmp_path, monkeypatch):
+    hdr = {"sunset": "Wed, 01 Jul 2027 00:00:00 GMT"}  # header names are case-insensitive
+    monkeypatch.setattr(download_data.requests, "get", lambda *a, **k: _Resp(200, hdr))
+    download_data.download("https://data.edmonton.ca/resource/abcd-1234.csv", tmp_path / "x.csv")
+    assert list(download_data.DEPRECATIONS) == ["https://data.edmonton.ca/resource/abcd-1234.csv"]
+
+
+def test_server_count_records_deprecation(monkeypatch):
+    r = _Resp(200, {"Deprecation": "@1791331200"})
+    r.json = lambda: [{"count": "7"}]
+    monkeypatch.setattr(download_data.requests, "get", lambda *a, **k: r)
+    assert download_data.server_count("http://x/resource/abcd-1234.json") == 7
+    assert "http://x/resource/abcd-1234.json" in download_data.DEPRECATIONS
+
+
+def test_report_collapses_headers_the_server_sent_twice(tmp_path):
+    """The real 410 (2026-12-03) carried every header twice; requests joins them."""
+    link = '<https://support.socrata.com/hc/en-us/articles/43491231777047>; rel="deprecation"'
+    note_deprecation(OLD_URL, {
+        "Deprecation": "@1791331200, @1791331200",
+        "Sunset": "Tue, 22 Dec 2026 00:00:00 GMT, Tue, 22 Dec 2026 00:00:00 GMT",
+        "Link": f"{link}, {link}",
+    })
+    report = tmp_path / "dep.md"
+    write_deprecation_report(report)
+    row = [l for l in report.read_text().splitlines() if OLD_URL in l][0]
+    assert "| 2026-10-07 | Tue, 22 Dec 2026 00:00:00 GMT |" in row
+    assert row.count("43491231777047") == 1
+
+
+def test_plain_response_records_nothing():
+    note_deprecation("http://x", {"Content-Type": "text/csv", "X-Error-Code": "other"})
+    assert download_data.DEPRECATIONS == {}
+
+
+def test_report_writes_issue_outputs(tmp_path, monkeypatch):
+    out = tmp_path / "gh_out"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+    note_deprecation(OLD_URL, GONE)
+    report = tmp_path / "dep.md"
+    write_deprecation_report(report)
+    lines = out.read_text().splitlines()
+    assert "flagged=1" in lines
+    assert "title=⚠️ Socrata deprecation notice — legacy views" in lines
+    assert "names=legacy views" in lines
+    body = report.read_text()
+    assert OLD_URL in body and "2026-10-07" in body and "feature_deprecated" in body
+
+
+def test_report_says_flagged_zero_and_writes_no_body_when_clean(tmp_path, monkeypatch):
+    out = tmp_path / "gh_out"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+    report = tmp_path / "dep.md"
+    write_deprecation_report(report)
+    assert out.read_text().splitlines() == ["flagged=0"]
+    assert not report.exists()
+
+
+def test_main_writes_the_report_before_failing(tmp_path, monkeypatch):
+    """A retired endpoint fails the download; the issue must still be filed."""
+    out = tmp_path / "gh_out"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+
+    def gone(url, dest, timeout=300):
+        note_deprecation(url, GONE)
+        raise download_data.requests.HTTPError("410 Client Error")
+
+    monkeypatch.setattr(download_data, "download_with_retry", gone)
+    report = tmp_path / "dep.md"
+    with pytest.raises(SystemExit, match="assessment"):
+        download_data.main(["--only", "assessment", "--report", str(report)])
+    assert "flagged=1" in out.read_text().splitlines()
+    assert report.exists()
+
+
+def test_main_normalises_a_v3_source_before_verifying(tmp_path, monkeypatch):
+    """The wiring: main must run the strip on a source that declares numeric_columns."""
+    dest = tmp_path / "pi.csv"
+
+    def fake_download(url, d, timeout=300):
+        d.write_text(V3_PROPERTY_INFO, encoding="utf-8")
+        return 1
+
+    monkeypatch.setattr(download_data, "download_with_retry", fake_download)
+    monkeypatch.setattr(download_data, "server_count", lambda url, timeout=30: 3)
+    # The fixture carries four of the declared columns; the missing-column
+    # failure is test_normalize_fails_on_a_missing_column's subject, not this one's.
+    monkeypatch.setitem(SOURCES, "property_info", {
+        **SOURCES["property_info"], "dest": dest,
+        "numeric_columns": ["Account Number", "lot_size", "Total Gross Area", "year_built"],
+    })
+    download_data.main(["--only", "property_info"])
+    text = dest.read_text(encoding="utf-8")
+    assert "27903.936" in text and "27,903.936" not in text
+
+
+def test_a_file_that_fails_the_strip_never_replaces_the_good_one(tmp_path, monkeypatch):
+    """The loaders coerce unparseable values to NaN, so a formatted file left at
+    dest would be read as data by the next local main.py."""
+    dest = tmp_path / "pi.csv"
+    dest.write_text("GOOD\n", encoding="utf-8")
+
+    def fake_download(url, d, timeout=300):
+        d.write_text(V3_PROPERTY_INFO.replace("812.5", "1.2K"), encoding="utf-8")
+        return 1
+
+    monkeypatch.setattr(download_data, "download_with_retry", fake_download)
+    monkeypatch.setitem(SOURCES, "property_info", {
+        **SOURCES["property_info"], "dest": dest,
+        "numeric_columns": ["Account Number", "lot_size", "Total Gross Area", "year_built"],
+    })
+    with pytest.raises(SystemExit, match="property_info"):
+        download_data.main(["--only", "property_info"])
+    assert dest.read_text(encoding="utf-8") == "GOOD\n"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["pi.csv"]
+
+
+def test_normalize_leaves_an_empty_file_for_the_empty_table_check(tmp_path):
+    p = tmp_path / "a.csv"
+    p.write_bytes(b"")
+    assert normalize_numeric_columns(p, ["Assessed Value"]) == {"Assessed Value": 0}
+    assert sorted(x.name for x in tmp_path.iterdir()) == ["a.csv"]
+
+
+def test_normalize_names_a_ragged_row(tmp_path):
+    p = tmp_path / "a.csv"
+    p.write_text('"Assessed Value","Ward"\n"$5","X"\n"$6"\n', encoding="utf-8")
+    with pytest.raises(RuntimeError, match="a.csv line 3: 1 fields, header has 2"):
+        normalize_numeric_columns(p, ["Assessed Value"])
+    assert not (tmp_path / "a.csv.part").exists()
