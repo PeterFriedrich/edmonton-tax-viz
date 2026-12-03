@@ -72,8 +72,9 @@ large sentinel, which a filter would read as a real "far away".
 without ``permitted_h_m`` (the scale three) or ``gross_area`` (``built_far``).
 ``permitted_far_any`` / ``far_est_frac`` (T-123 P2) follow: FAR over the
 known land with the ESTIMATED envelope FAR standing in where the bylaw sets
-none, and the share of the known land that is estimated. See
-``_cell_lot_metrics`` for how a cell is weighted.
+none, and the share of the known land that is estimated. ``built_far_known``
+(T-123 P4) is ``built_far`` over that same known land, so the two divide
+like for like. See ``_cell_lot_metrics`` for how a cell is weighted.
 """
 
 import json
@@ -122,9 +123,9 @@ INST_FRAC_DECIMALS = 4
 
 # Permitted scale per cell (TODO T-123): display precision only.
 SCALE_COLUMNS = ("permitted_h_m", "permitted_far", "scale_known_frac", "built_far",
-                 "permitted_far_any", "far_est_frac")
+                 "permitted_far_any", "far_est_frac", "built_far_known")
 SCALE_DECIMALS = {"permitted_h_m": 1, "permitted_far": 2, "scale_known_frac": 4, "built_far": 3,
-                  "permitted_far_any": 2, "far_est_frac": 4}
+                  "permitted_far_any": 2, "far_est_frac": 4, "built_far_known": 3}
 
 # Road-network metres to the nearest amenity, attached per property upstream by
 # amenity_distance. Listed in emission order; absent columns degrade gracefully
@@ -380,6 +381,8 @@ def build_value_grid(df: pd.DataFrame, cell_m: float = 100.0) -> pd.DataFrame:
     if has_scale:
         for col in ("permitted_far_any", "far_est_frac"):
             out[col] = grid[col]
+    if has_scale and has_gross:
+        out["built_far_known"] = grid["built_far_known"]
 
     logger.info(
         "Value grid: %d properties -> %d occupied %.0f m cells (%d rows without coordinates)",
@@ -419,6 +422,11 @@ def _cell_lot_metrics(
     With ``has_gross``, ``built_far``: Σ gross_area over eligible rows ÷ deduped
     lot m², the neighbourhood ``far`` formula one level down, NaN where no row
     records a floor area (build_hood_lot_acres explains why not 0).
+
+    With both, ``built_far_known``: the same ratio over the points whose
+    permitted scale is known, so Room to build (built ÷ ``permitted_far_any``)
+    divides like for like. ``built_far`` counts land the permitted figures
+    leave out.
     """
     per_point = _point_lot_stats(pts)
     ineligible = per_point[~per_point["eligible"]]
@@ -476,6 +484,22 @@ def _cell_lot_metrics(
             .groupby([elig["ix"], elig["iy"]]).sum(min_count=1)
         )
         out["built_far"] = gross / (out["lot_acres"] * SQ_M_PER_ACRE)
+    if has_scale and has_gross:
+        # Known-ness is the point's (its deduped row), as in _cell_scale, so a
+        # point split across zones counts on one side only.
+        pt_known = point_lots.set_index(["latitude", "longitude"])["permitted_h_m"].notna()
+        row_known = pt_known.reindex(
+            pd.MultiIndex.from_arrays([elig["latitude"], elig["longitude"]])
+        ).to_numpy()
+        gross_k = (
+            elig["gross_area"].where((elig["gross_area"] > 0) & row_known)
+            .groupby([elig["ix"], elig["iy"]]).sum(min_count=1)
+        )
+        lot_k = (
+            point_lots["lot_m2"].where(point_lots["permitted_h_m"].notna())
+            .groupby([point_lots["ix"], point_lots["iy"]]).sum(min_count=1)
+        )
+        out["built_far_known"] = gross_k / lot_k
     out = out.reset_index()
     out = out.rename(columns={
         "assessed_value": "value_eligible", "levy": "levy_eligible",
