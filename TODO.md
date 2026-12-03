@@ -508,7 +508,23 @@ item says whether it is worth settling first.
        state far as floor area, we could actually put it first", so the order (floor area
        or height first) is decided with a render. CG at total 3.5, the 2.0 residential
        cap in the tooltip. New COPY_DECISIONS row.
-     - **P4 Room to build** = built_far ÷ permitted_far_any. Grey when built_far is null
+     - **P4 Room to build** — **plan locked S278** (Peter: "yeah this is all fine for now";
+       DECISIONS 2026-12-03). Measured on the 2026-12-02 grid: built ÷ permitted median 19%,
+       p95 34%, 22 cells over 100% (2 within 600 m); 81% of cells sit on one estimated
+       envelope (1.35 or 1.65), so city-wide the lens mostly redraws built FAR (Spearman
+       0.94; 0.82 within 600 m) and its information is near stations. Two PRs:
+       (a) ⏳ data: `built_far_known` (built FAR over the known-scale land, PR
+       `feat/built-far-known`); it lands with the next refresh. (b) the lens, after
+       that refresh: `built_far_known ÷ permitted_far_any`; classes ≤15 · ≤20 · ≤25 ·
+       ≤35 · ≤100 · >100% (city 32/24/20/20/4/0.1%, 600 m 45/22/11/9/13/0.7%); grey =
+       floor area's rule + null `built_far_known`; legend "% of permitted floor area
+       built"; tooltip "Built 0.24 of 1.35 permitted (18%)" + the estimate line when
+       `far_est_frac` > 0; blurb (new COPY_DECISIONS row): "Each 100 m cell's built
+       floor area as a share of what its zoning permits. A low share means more room to
+       build. In small-scale residential zones the permitted figure is our estimate from
+       site coverage and storeys; setbacks usually allow less, so the room shown is the
+       most it could be." `#devmode` becomes a select (five lenses don't fit).
+       Original plan: built_far ÷ permitted_far_any. Grey when built_far is null
        (never 0%), over 100% its own class, RS/RSF shown and marked estimated
        ("setbacks usually allow less"). Last because it is the hardest, not a lower
        priority (Peter).

@@ -946,6 +946,50 @@ def test_cell_built_far_matches_the_hood_formula():
     assert by_lat.iloc[0]["built_far"] == pytest.approx(hood["far"].iloc[0])
 
 
+def test_built_far_known_counts_only_the_land_the_permitted_figure_covers():
+    """Room to build divides built by permitted, so both must cover the same land.
+
+    The DC point here is all floor area (a tower) on land with no known limit:
+    ``built_far`` takes it in, ``built_far_known`` must not.
+    """
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 3000.0, 10.0, nan, True, gross=600.0, envelope=1.35),  # RS
+        _scale_row(A2, 1000.0, nan, nan, False, gross=9000.0),               # DC
+    ])
+    g = build_value_grid(df).iloc[0]
+    assert g["built_far"] == pytest.approx(9600.0 / 4000.0)
+    assert g["built_far_known"] == pytest.approx(600.0 / 3000.0)
+    assert g["permitted_far_any"] == pytest.approx(1.35)
+
+
+def test_built_far_known_is_null_not_zero_without_floor_area_on_known_land():
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 3000.0, 10.0, nan, True, gross=None, envelope=1.35),
+        _scale_row(A2, 1000.0, nan, nan, False, gross=9000.0),
+    ])
+    g = build_value_grid(df).iloc[0]
+    assert g["built_far"] == pytest.approx(9000.0 / 4000.0)
+    assert pd.isna(g["built_far_known"])
+
+
+def test_built_far_known_takes_a_split_point_whole_on_its_first_rows_side():
+    """A point split across zones is known or not as a whole, as in _cell_scale.
+
+    Row 2 of A carries no limits; masking by each row's own flag would drop its
+    floor area from the numerator while the point's lot stays in the denominator.
+    """
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 3000.0, 10.0, nan, True, gross=300.0, envelope=1.35),
+        _scale_row(A, 3000.0, nan, nan, False, gross=300.0),
+        _scale_row(A2, 1000.0, nan, nan, False, gross=9000.0),  # DC, unknown
+    ])
+    g = build_value_grid(df).iloc[0]
+    assert g["built_far_known"] == pytest.approx(600.0 / 3000.0)
+
+
 def test_export_appends_scale_columns_last_with_nulls(tmp_path):
     nan = float("nan")
     df = _frame([
@@ -955,14 +999,15 @@ def test_export_appends_scale_columns_last_with_nulls(tmp_path):
     out = tmp_path / "g.json"
     stats = export_value_grid(df, out)
     data = json.loads(out.read_text())
-    assert data["columns"][-6:] == ["permitted_h_m", "permitted_far",
+    assert data["columns"][-7:] == ["permitted_h_m", "permitted_far",
                                     "scale_known_frac", "built_far",
-                                    "permitted_far_any", "far_est_frac"]
+                                    "permitted_far_any", "far_est_frac",
+                                    "built_far_known"]
     cells = sorted(data["cells"], key=lambda c: c[1])
     # RS with no envelope given: the estimate is null, never height / 3 m.
-    assert cells[0][-6:] == [9.5, None, 1.0, 0.2, None, 1.0]
-    assert cells[1][-6:] == [None, None, 0.0, None, None, None]
-    assert stats["scale_columns"][-1] == "far_est_frac"
+    assert cells[0][-7:] == [9.5, None, 1.0, 0.2, None, 1.0, 0.2]
+    assert cells[1][-7:] == [None, None, 0.0, None, None, None, None]
+    assert stats["scale_columns"][-1] == "built_far_known"
 
 
 def test_a_point_split_across_zones_is_reported_and_keeps_its_first_row(caplog):
