@@ -115,6 +115,37 @@ Services carries no sparkline — measured, it does.)_
 - [ ] **Owner runs:** `send City emails #1, #3, #6 and #9 to opendata@edmonton.ca, one per issue, from /home/opc/research/edmonton-tax-viz/human_verification/city_send_pack_2026-11-24.md` (#4 after re-reading its Ministerial Order and Calgary sources) — the upstream defects in `docs/DATA_ISSUES.md` count as reported only once sent, and nine issues have had zero contact · confirm: `grep -nE '^\| (1|3|6|9) \|' docs/DATA_ISSUES.md` shows a sent date in each row's status cell · release prep, no hard deadline · since 2026-11-24
 - [ ] **Owner runs:** `fill /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv by eye from the signed 2026 mill-rate bylaw` (each rate as printed, with its page; see that folder's README.md), then tell this session — the C3 human check, which blocks release; this session hashes the sheet and compares it with `data/mill_rates.json` · confirm: `awk -F, 'NR>1 && $3=="" && $5==""' /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv | wc -l` prints 0 · release-blocking · since 2026-11-25
 
+### Refresh RED: Socrata retired the SODA1 bulk export (OPEN 2026-12-03 S278, plan locked)
+- [ ] **T-124. Move `assessment` and `property_info` to the v3 export, and warn on
+  `Deprecation`/`Sunset` headers.** ⚠️ **The weekly refresh fails until this lands**
+  (manual run 47197696511, 2026-12-03: "Download failed for: assessment, property_info").
+  The live site keeps the 2026-12-02 data (deploy skipped). Cause, checked from this box:
+  `/api/views/<id>/rows.csv?accessType=DOWNLOAD` returns **410 Gone**, `X-Error-Code:
+  feature_deprecated`, headers `Deprecation: @1791331200` (2026-10-07) and `Sunset:
+  2026-12-22`, linking Socrata's SODA3 guide (support.socrata.com article 43491231777047).
+  It is a platform-wide Socrata change, not Edmonton's; no City notice found. It 410s
+  before its stated sunset (2026-12-02's run succeeded). The datasets are fine.
+  **Plan (Peter S278: "yeah sure" to both, one PR):**
+  1. `scripts/download_data.py`: both URLs → `https://data.edmonton.ca/api/v3/views/<id>/export.csv`.
+     Checked 2026-12-03: 200 with no token, headers identical to the old files, 439,806
+     rows each = server `count(*)`. Two format changes: `Assessed Value` arrives as
+     `$490,000` (was `326000`), coordinates at 11 decimals (were 13–14; ~1 µm, consistent
+     per point). Strip `$`/`,` from `Assessed Value` at download time and FAIL if any
+     non-empty value does not parse, so the ~30 readers of the display headers are
+     untouched (`load_assessment` would otherwise crash on `astype(float)`, loudly).
+     Rejected: `/resource/<id>.csv` (raw numbers, but snake_case renamed headers,
+     `mill_class_1` for `Assessment Class 1`, across ~30 files). Unconfirmed: whether
+     v3 export stays open without an app token.
+  2. A guard: any download whose response carries `Deprecation` or `Sunset` opens a
+     GitHub issue (the `check_permit_names` channel pattern; RUNBOOK §0 entry). Not
+     known whether the 200 responses carried these headers since October; this run
+     only saw them on the 410.
+  3. Test the currency parse and the header check; break each on purpose.
+  4. After merge: re-run `refresh.yml`, which unblocks T-123 P4 (`built_far_known`).
+  - The report session's `notebooks/standalone/exemption_uncertainty.py` (+ `.ipynb`)
+    uses the same dead URL; `evidence-recheck.yml` (15th) will fail. Messaged
+    `edmonton-tax-viz-report` 2026-12-03.
+
 ### Release assurance: the automatic side (OPEN 2026-11-26, Peter)
 
 - [ ] **T-1. A completeness check for the roll (Money-path checks F1; code PR, Peter's call).** Missing accounts never stop the publish: 1% of accounts dropped at random publishes with no signal at all (MILL WOODS PARK −32%), and the top 1% dropped (−42.9% levy) only opens a revenue-delta issue after publishing. `check_roll_year_against_fir.py` reads residential only, by design. Proposal: also band the non-residential and total taxable base against FIR, set on today's residual (`FINDINGS_levy_as_revenue.md` §0.2, +11.2% on levy). Measure the band against the last 10 refreshes before choosing fail vs warn.
@@ -513,8 +544,8 @@ item says whether it is worth settling first.
        p95 34%, 22 cells over 100% (2 within 600 m); 81% of cells sit on one estimated
        envelope (1.35 or 1.65), so city-wide the lens mostly redraws built FAR (Spearman
        0.94; 0.82 within 600 m) and its information is near stations. Two PRs:
-       (a) ⏳ data: `built_far_known` (built FAR over the known-scale land, PR
-       `feat/built-far-known`); it lands with the next refresh. (b) the lens, after
+       (a) ✅ data: `built_far_known` (PR #917 merged, `aa94f24`); ⚠️ NOT yet in the
+       grid: the refresh that would add it failed (T-124). (b) the lens, after
        that refresh: `built_far_known ÷ permitted_far_any`; classes ≤15 · ≤20 · ≤25 ·
        ≤35 · ≤100 · >100% (city 32/24/20/20/4/0.1%, 600 m 45/22/11/9/13/0.7%); grey =
        floor area's rule + null `built_far_known`; legend "% of permitted floor area
@@ -523,7 +554,13 @@ item says whether it is worth settling first.
        floor area as a share of what its zoning permits. A low share means more room to
        build. In small-scale residential zones the permitted figure is our estimate from
        site coverage and storeys; setbacks usually allow less, so the room shown is the
-       most it could be." `#devmode` becomes a select (five lenses don't fit).
+       most it could be." `#devmode` was to become a select (five lenses don't fit).
+       ⚠️ **OPEN, asked S278, no answer yet:** the app has NO `<select>` anywhere; every
+       picker is a button row, and `#views`/`#metric-row`/`#revcut`/`#moneymode` already
+       WRAP on small screens (`web/styles.css` ~1085). Recommended instead: let `#devmode`
+       wrap to two lines (all five lenses visible, no new control type, none of the 7
+       verify scripts that click `#devmode button` change; the band rows move down
+       ~24 px). Get Peter's pick before building.
        Original plan: built_far ÷ permitted_far_any. Grey when built_far is null
        (never 0%), over 100% its own class, RS/RSF shown and marked estimated
        ("setbacks usually allow less"). Last because it is the hardest, not a lower
