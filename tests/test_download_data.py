@@ -420,7 +420,12 @@ def test_main_normalises_a_v3_source_before_verifying(tmp_path, monkeypatch):
 
     monkeypatch.setattr(download_data, "download_with_retry", fake_download)
     monkeypatch.setattr(download_data, "server_count", lambda url, timeout=30: 3)
-    monkeypatch.setitem(SOURCES, "property_info", {**SOURCES["property_info"], "dest": dest})
+    # The fixture carries four of the declared columns; the missing-column
+    # failure is test_normalize_fails_on_a_missing_column's subject, not this one's.
+    monkeypatch.setitem(SOURCES, "property_info", {
+        **SOURCES["property_info"], "dest": dest,
+        "numeric_columns": ["Account Number", "lot_size", "Total Gross Area", "year_built"],
+    })
     download_data.main(["--only", "property_info"])
     text = dest.read_text(encoding="utf-8")
     assert "27903.936" in text and "27,903.936" not in text
