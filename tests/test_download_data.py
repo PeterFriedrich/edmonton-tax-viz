@@ -266,7 +266,9 @@ def test_normalized_lot_size_reaches_the_loader_as_a_number(tmp_path):
     assert df.loc[10136180, "lot_size"] == pytest.approx(812.5)
 
 
-@pytest.mark.parametrize("bad", ["N/A", "(1,000)", "€500", "1.2.3"])
+@pytest.mark.parametrize(
+    "bad", ["N/A", "(1,000)", "€500", "1.2.3", "nan", "inf", "1e5", "1,2", "27903,936", "1,0000"]
+)
 def test_normalize_fails_on_a_value_that_is_still_not_a_number(tmp_path, bad):
     p = tmp_path / "a.csv"
     p.write_text(f'"Assessed Value"\n"$5"\n"{bad}"\n', encoding="utf-8")
@@ -444,3 +446,39 @@ def test_main_normalises_a_v3_source_before_verifying(tmp_path, monkeypatch):
     download_data.main(["--only", "property_info"])
     text = dest.read_text(encoding="utf-8")
     assert "27903.936" in text and "27,903.936" not in text
+
+
+def test_a_file_that_fails_the_strip_never_replaces_the_good_one(tmp_path, monkeypatch):
+    """The loaders coerce unparseable values to NaN, so a formatted file left at
+    dest would be read as data by the next local main.py."""
+    dest = tmp_path / "pi.csv"
+    dest.write_text("GOOD\n", encoding="utf-8")
+
+    def fake_download(url, d, timeout=300):
+        d.write_text(V3_PROPERTY_INFO.replace("812.5", "1.2K"), encoding="utf-8")
+        return 1
+
+    monkeypatch.setattr(download_data, "download_with_retry", fake_download)
+    monkeypatch.setitem(SOURCES, "property_info", {
+        **SOURCES["property_info"], "dest": dest,
+        "numeric_columns": ["Account Number", "lot_size", "Total Gross Area", "year_built"],
+    })
+    with pytest.raises(SystemExit, match="property_info"):
+        download_data.main(["--only", "property_info"])
+    assert dest.read_text(encoding="utf-8") == "GOOD\n"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["pi.csv"]
+
+
+def test_normalize_leaves_an_empty_file_for_the_empty_table_check(tmp_path):
+    p = tmp_path / "a.csv"
+    p.write_bytes(b"")
+    assert normalize_numeric_columns(p, ["Assessed Value"]) == {"Assessed Value": 0}
+    assert sorted(x.name for x in tmp_path.iterdir()) == ["a.csv"]
+
+
+def test_normalize_names_a_ragged_row(tmp_path):
+    p = tmp_path / "a.csv"
+    p.write_text('"Assessed Value","Ward"\n"$5","X"\n"$6"\n', encoding="utf-8")
+    with pytest.raises(RuntimeError, match="a.csv line 3: 1 fields, header has 2"):
+        normalize_numeric_columns(p, ["Assessed Value"])
+    assert not (tmp_path / "a.csv.part").exists()

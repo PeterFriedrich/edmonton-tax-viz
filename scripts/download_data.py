@@ -355,6 +355,12 @@ def write_deprecation_report(path: Path) -> None:
                 f.write(f"{k}={v}\n")
 
 
+# A plain number, optionally with a leading "$" and correctly grouped thousands.
+# Stricter than float(): "nan", "inf", "1e5" and a decimal comma ("27903,936",
+# "1,2") all fail instead of becoming a wrong number.
+DISPLAY_NUMBER = re.compile(r"-?\$?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
+
+
 def normalize_numeric_columns(path: Path, columns: list[str]) -> dict[str, int]:
     """Strip display formatting (``$``, thousands ``,``) from numeric CSV columns, in place.
 
@@ -366,32 +372,43 @@ def normalize_numeric_columns(path: Path, columns: list[str]) -> dict[str, int]:
     """
     changed = dict.fromkeys(columns, 0)
     tmp = path.with_suffix(path.suffix + ".part")
-    with open(path, newline="", encoding="utf-8") as src, \
-            open(tmp, "w", newline="", encoding="utf-8") as dst:
-        reader = csv.reader(src)
-        header = next(reader)
-        missing = [c for c in columns if c not in header]
-        if missing:
-            raise RuntimeError(f"{path.name}: numeric column(s) {missing} not in header {header}")
-        idx = [(c, header.index(c)) for c in columns]
-        writer = csv.writer(dst, lineterminator="\n")
-        writer.writerow(header)
-        for line, row in enumerate(reader, start=2):
-            for col, i in idx:
-                raw = row[i]
-                clean = raw.replace("$", "").replace(",", "").strip()
-                if clean:
-                    try:
-                        float(clean)
-                    except ValueError:
+    try:
+        with open(path, newline="", encoding="utf-8") as src, \
+                open(tmp, "w", newline="", encoding="utf-8") as dst:
+            reader = csv.reader(src)
+            header = next(reader, None)
+            if header is None:
+                # Zero bytes: leave it for verify_download's "upstream table is
+                # EMPTY" diagnosis rather than failing here with a blank message.
+                tmp.unlink()
+                return changed
+            missing = [c for c in columns if c not in header]
+            if missing:
+                raise RuntimeError(f"{path.name}: numeric column(s) {missing} not in header {header}")
+            idx = [(c, header.index(c)) for c in columns]
+            writer = csv.writer(dst, lineterminator="\n")
+            writer.writerow(header)
+            for line, row in enumerate(reader, start=2):
+                if len(row) != len(header):
+                    raise RuntimeError(
+                        f"{path.name} line {line}: {len(row)} fields, header has {len(header)}."
+                    )
+                for col, i in idx:
+                    raw = row[i]
+                    stripped = raw.strip()
+                    if stripped and not DISPLAY_NUMBER.fullmatch(stripped):
                         raise RuntimeError(
-                            f"{path.name} line {line}: {col}={raw!r} is not a number "
-                            "after stripping '$' and ','. The export format changed again."
-                        ) from None
-                if clean != raw:
-                    row[i] = clean
-                    changed[col] += 1
-            writer.writerow(row)
+                            f"{path.name} line {line}: {col}={raw!r} is not a plain or "
+                            "display-formatted number. The export format changed again."
+                        )
+                    clean = stripped.replace("$", "").replace(",", "")
+                    if clean != raw:
+                        row[i] = clean
+                        changed[col] += 1
+                writer.writerow(row)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
     tmp.replace(path)
     for col, n in changed.items():
         if n:
@@ -596,9 +613,18 @@ def main(argv: list[str] | None = None) -> None:
     for name in wanted:
         src = SOURCES[name]
         try:
-            download_with_retry(src["url"], src["dest"], timeout=src.get("timeout", 300))
             if "numeric_columns" in src:
-                normalize_numeric_columns(src["dest"], src["numeric_columns"])
+                # Staged: a file that fails the strip must never reach the path
+                # the loaders read, since they coerce what they can't parse to NaN.
+                staged = src["dest"].with_name(src["dest"].name + ".formatted")
+                try:
+                    download_with_retry(src["url"], staged, timeout=src.get("timeout", 300))
+                    normalize_numeric_columns(staged, src["numeric_columns"])
+                    staged.replace(src["dest"])
+                finally:
+                    staged.unlink(missing_ok=True)
+            else:
+                download_with_retry(src["url"], src["dest"], timeout=src.get("timeout", 300))
             verify_download(name, src)
         except Exception as exc:  # noqa: BLE001 — report every input, don't stop at the first
             logger.error("FAILED to download %s: %s", name, exc)
