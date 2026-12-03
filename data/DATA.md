@@ -164,7 +164,15 @@ would silently truncate. (See §head for the historical 50,000-row server cap.)
 **File:** `data/raw/Property_Assessment_Data__Current_Calendar_Year_.csv` *(filename as delivered by the API)*
 **Download:** `scripts/download_data.py`
 **Source:** [Edmonton Open Data](https://data.edmonton.ca/City-Administration/Property-Assessment-Data-Current-Calendar-Year-/q7d6-ambg) — dataset ID `q7d6-ambg`
-**API URL:** `https://data.edmonton.ca/api/views/q7d6-ambg/rows.csv?accessType=DOWNLOAD`
+**API URL:** `https://data.edmonton.ca/api/v3/views/q7d6-ambg/export.csv` (since
+2026-12-03; T-124). The legacy `/api/views/q7d6-ambg/rows.csv?accessType=DOWNLOAD`
+returns **410 Gone** (`X-Error-Code: feature_deprecated`, `Sunset: 22 Dec 2026`;
+Socrata retired it platform-wide, cut off before its stated sunset). The v3 export
+has the same display headers and row count, but **formats numbers for display**:
+`Assessed Value` arrives as `"$490,000"` (was `326000`), coordinates at 11
+decimals (were 13–14). `download_data.py` strips `$` and `,` from the source's
+`numeric_columns` and FAILS on any value that still doesn't parse, so the file on
+disk reads as before. No app token needed (checked 2026-12-03; not known to stay so).
 **Format:** CSV, 439,769 rows. **Live feed, updated weekly** (Socrata
 `Update Frequency: Weekly`); the assessment *year* rolls annually.
 **Assessment year:** **2025** — i.e. effective 2025-01-01 to 2025-12-31. The year
@@ -346,6 +354,14 @@ Sources checked 2026-08-08: [City of Edmonton — Grants in Lieu of Taxes](https
   WEM ~50× ($612M vs $12M value/lot-acre). Citywide, lots > 1 ha are 5,524
   rows carrying ~18% of the $237.5B roll. The lot-acre denominator variant
   (TODO.md, PRIORITY) is the chosen correction.
+- **Since 2026-12-03 the export is v3** (`/api/v3/views/dkk9-cj3x/export.csv`; the
+  legacy `rows.csv` export is 410 Gone, see §1). ⚠️ v3 writes **`lot_size` with a
+  thousands separator** (`"27,903.936"`) on every lot ≥ 1,000 m² (20,676 rows on
+  2026-12-03), and `load_property_info` / `load_stormwater` parse it with
+  `pd.to_numeric(errors="coerce")`, which turns those into NaN with no error.
+  `download_data.py` strips it at download (`numeric_columns`;
+  `test_normalized_lot_size_reaches_the_loader_as_a_number`). `Total Gross Area`
+  had no separators that day; it is stripped too, in case.
 - **Downloaded via `scripts/download_data.py --only property_info`** (added
   2026-07-04): full-CSV export endpoint, server count(*) cross-check; lands at
   `data/raw/Property_Info__Current_Calendar_Year_.csv`. Join to the assessment
