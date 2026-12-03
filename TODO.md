@@ -116,41 +116,6 @@ Services carries no sparkline — measured, it does.)_
 - [ ] **Owner runs:** `fill /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv by eye from the signed 2026 mill-rate bylaw` (each rate as printed, with its page; see that folder's README.md), then tell this session — the C3 human check, which blocks release; this session hashes the sheet and compares it with `data/mill_rates.json` · confirm: `awk -F, 'NR>1 && $3=="" && $5==""' /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv | wc -l` prints 0 · release-blocking · since 2026-11-25
 
 ### Refresh RED: Socrata retired the SODA1 bulk export (OPEN 2026-12-03 S278, plan locked)
-- [ ] **T-124. Move `assessment` and `property_info` to the v3 export, and warn on
-  `Deprecation`/`Sunset` headers.** ⚠️ **The weekly refresh fails until this lands**
-  (manual run 47197696511, 2026-12-03: "Download failed for: assessment, property_info").
-  The live site keeps the 2026-12-02 data (deploy skipped). Cause, checked from this box:
-  `/api/views/<id>/rows.csv?accessType=DOWNLOAD` returns **410 Gone**, `X-Error-Code:
-  feature_deprecated`, headers `Deprecation: @1791331200` (2026-10-07) and `Sunset:
-  2026-12-22`, linking Socrata's SODA3 guide (support.socrata.com article 43491231777047).
-  It is a platform-wide Socrata change, not Edmonton's; no City notice found. It 410s
-  before its stated sunset (2026-12-02's run succeeded). The datasets are fine.
-  **Plan (Peter S278: "yeah sure" to both, one PR):**
-  1. `scripts/download_data.py`: both URLs → `https://data.edmonton.ca/api/v3/views/<id>/export.csv`.
-     Checked 2026-12-03: 200 with no token, headers identical to the old files, 439,806
-     rows each = server `count(*)`. Two format changes: `Assessed Value` arrives as
-     `$490,000` (was `326000`), coordinates at 11 decimals (were 13–14; ~1 µm, consistent
-     per point). Strip `$`/`,` from `Assessed Value` at download time and FAIL if any
-     non-empty value does not parse, so the ~30 readers of the display headers are
-     untouched (`load_assessment` would otherwise crash on `astype(float)`, loudly).
-     Rejected: `/resource/<id>.csv` (raw numbers, but snake_case renamed headers,
-     `mill_class_1` for `Assessment Class 1`, across ~30 files). Unconfirmed: whether
-     v3 export stays open without an app token.
-  2. A guard: any download whose response carries `Deprecation` or `Sunset` opens a
-     GitHub issue (the `check_permit_names` channel pattern; RUNBOOK §0 entry). Not
-     known whether the 200 responses carried these headers since October; this run
-     only saw them on the 410.
-  3. Test the currency parse and the header check; break each on purpose.
-  4. After merge: re-run `refresh.yml`, which unblocks T-123 P4 (`built_far_known`).
-  - **Built S279 (branch `fix/socrata-v3-export`), waiting on Peter's merge.** Steps 1–3
-    done. ⚠️ The S278 comparison missed one format change: v3 also writes `lot_size`
-    as `27,903.936` on 20,676 rows, which `load_property_info` and `load_stormwater`
-    would have turned into NaN silently (`errors="coerce"`). Both sources now
-    declare `numeric_columns`, stripped at download. The guard is RUNBOOK §0i,
-    label `socrata-deprecation`. Close this item once a refresh runs green on it.
-  - The report session's `notebooks/standalone/exemption_uncertainty.py` (+ `.ipynb`)
-    uses the same dead URL; `evidence-recheck.yml` (15th) will fail. Messaged
-    `edmonton-tax-viz-report` 2026-12-03.
 
 ### Release assurance: the automatic side (OPEN 2026-11-26, Peter)
 
@@ -545,7 +510,14 @@ item says whether it is worth settling first.
        state far as floor area, we could actually put it first", so the order (floor area
        or height first) is decided with a render. CG at total 3.5, the 2.0 residential
        cap in the tooltip. New COPY_DECISIONS row.
-     - **P4 Room to build** — **plan locked S278** (Peter: "yeah this is all fine for now";
+     - **P4 Room to build** — 🔨 **lens built S280, PR `feat/room-to-build`** (button after
+       Permitted floor area; `state.scale = "room"`; copy row BRB1 with title, legend and
+       tooltip wording PROPOSED; `verify-height.js` +23 checks (90 total) incl. the lens row at 390 px).
+       Re-measured on the 2026-12-03 grid with `built_far_known`: median 19%, p95 34%,
+       20 cells over 100% (2 within 600 m); city 32/24/20/21/4/0.1%, 600 m 44/22/13/7/13/0.7%;
+       538 cells change class vs `built_far`, 11 go grey (no floor area on the known land).
+       Plan as locked:
+       **plan locked S278** (Peter: "yeah this is all fine for now";
        DECISIONS 2026-12-03). Measured on the 2026-12-02 grid: built ÷ permitted median 19%,
        p95 34%, 22 cells over 100% (2 within 600 m); 81% of cells sit on one estimated
        envelope (1.35 or 1.65), so city-wide the lens mostly redraws built FAR (Spearman
@@ -3739,6 +3711,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-124. Move `assessment` and `property_info` to the v3 export; warn on `Deprecation`/`Sunset`** — closed S280: PR #920, refresh 47206254618 green and deployed — 2026-12-03 · `docs/TODO_archive.md`
 
 - [x] **Run `docs/FABLE_AUDIT_money_path_checks.md`.** — CLOSED 2026-11-26 · `docs/TODO_archive.md`
 

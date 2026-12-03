@@ -70,7 +70,7 @@ Grouped by the file's own `// --- section ---` banners, in file order.
 | `infillAmenityBlurb` | 1551–1566 | Infill's amenity overlay carries no colour of its own to defend — the |
 | `heightBlurb` | 1567–1582 | Uses blurb: the base zoning caveat, plus the height sentence while the |
 | `floorAreaBlurb` | 1583–1594 | Permitted floor area blurb, B8 shape (COPY_DECISIONS BF1). Same P3 as |
-| `roomBlurb` | 1595–1604 | Room to build blurb (COPY_DECISIONS BR1, plan locked S278). Same P3 as |
+| `roomBlurb` | 1595–1604 | Room to build blurb (COPY_DECISIONS BRB1, plan locked S278). Same P3 as |
 | `usesBlurb` | 1605–1616 |  |
 | `devTitle` | 1617–1622 | Development blurb, in the COPY_DECISIONS B8 shape (BD1): what the lens |
 | `devBlurb` | 1623–1684 |  |

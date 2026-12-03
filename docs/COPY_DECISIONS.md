@@ -432,6 +432,10 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 
 **Moved to `about-modelled-roads` later** (2026-09-24, Peter): *"the averages include arterials, which are maintained and cleared first and cost more per kilometre"* and *"unadjusted for inflation"*. The year is not repeated there: `check_cost_copy.py` ties "2017 roads-maintenance budget" to exactly one visible occurrence.
 
+**Decided (Peter, 2026-12-02, S277: "Should be fine"):** the CG 2.0 residential cap sits in P2, not the tooltip as the plan had it. A cell carries no per-zone breakdown, so the tooltip cannot know a cell is CG; moving it there would need a per-cell CG-share pipeline column.
+
+**Decided (Peter, 2026-12-01):** P2 names what the base limit leaves out, in reader words: FAR bonuses → "floor-area", the CB/CG 30 m hotel height → "hotel" (DATA.md §22). The legend's grey row reads "Limit not known"; the under-half rule stays in P2 and the toggle's tooltip.
+
 **BR1 — Ratio** (status: **in PR, awaiting Peter's merge**). Two public states (camera); the full-only fire denominator gets the same shape. 395 characters in 3D and 381 in 2D, down from 561. **With BR1, every public lens is in the B8 shape**, and `verify-blurbs.js` enforces the rules on all 150 states.
 
 | part | text |
@@ -469,9 +473,17 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 | legend | label `Floor area the zoning permits`; classes `Up to 1.5× the lot` · `Up to 2×` · `Up to 2.5×` · `Up to 3.5×` · `Up to 5×` · `Over 5×` · `Limit not known` |
 | tooltip | `Permitted floor area {x}× the lot (FAR {x.xx})`; when `far_est_frac` > 0, muted `Estimated for {p}% of it: small-scale zones set no FAR limit, so site coverage × storeys stands in`; `Built {x}× the lot (FAR {x.xx})` |
 
-**Decided (Peter, 2026-12-02, S277: "Should be fine"):** the CG 2.0 residential cap sits in P2, not the tooltip as the plan had it. A cell carries no per-zone breakdown, so the tooltip cannot know a cell is CG; moving it there would need a per-cell CG-share pipeline column.
+**BRB1 — Development → Room to build** (status: **blurb text locked — Peter, 2026-12-03, S278: "yeah this is all fine for now"; title, legend, tooltip and button wording PROPOSED, awaiting Peter's merge**; full build only, so `verify-height.js` checks the shape and the 400-character budget, at no band and at 800 m with future ticked). Same internal view as BH1/BF1 (`state.scale = "room"`), so P3 is BH1's P3 verbatim. 286 characters with no band, 352 at 800 m with a five-digit count. No "Grey =" sentence: the locked text has none, and the legend's grey row and the tooltip say why a cell is grey.
 
-**Decided (Peter, 2026-12-01):** P2 names what the base limit leaves out, in reader words: FAR bonuses → "floor-area", the CB/CG 30 m hotel height → "hotel" (DATA.md §22). The legend's grey row reads "Limit not known"; the under-half rule stays in P2 and the toggle's tooltip.
+| part | text |
+|---|---|
+| P1 | `Each 100 m cell's built floor area as a **share of what its zoning permits**. A low share means more room to build.` |
+| P2 | `In small-scale residential zones the permitted figure is our estimate from site coverage and storeys; setbacks usually allow less, so the room shown is the most it could be.` |
+| P3 (band on) | as BH1 |
+| title (proposed) | `Edmonton: Floor Area Built vs Permitted` |
+| button (proposed) | `Room to build` |
+| legend | label `% of permitted floor area built` (locked S278); classes `Up to 15%` · `Up to 20%` · `Up to 25%` · `Up to 35%` · `Up to 100%` · `Over 100%` · `Not known` (proposed: "Limit not known" would be wrong for a cell greyed by a missing built floor area) |
+| tooltip | `Built {b} of {p} permitted ({s}%)` (locked S278); muted, when `far_est_frac` > 0: `Permitted figure estimated for {p}% of it: small-scale zones set no FAR limit, so site coverage × storeys stands in`; grey cells: `No built floor area recorded on the known land — not coloured`, or floor area's two grey lines |
 
 Already open elsewhere and on the public default blurb: **J1** (*"class-differential
 mill rates"*) and **J2** (*"set-aside"*, in every public blurb except Services: Roads).
