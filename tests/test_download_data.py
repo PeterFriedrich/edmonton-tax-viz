@@ -365,6 +365,21 @@ def test_server_count_records_deprecation(monkeypatch):
     assert "http://x/resource/abcd-1234.json" in download_data.DEPRECATIONS
 
 
+def test_report_collapses_headers_the_server_sent_twice(tmp_path):
+    """The real 410 (2026-12-03) carried every header twice; requests joins them."""
+    link = '<https://support.socrata.com/hc/en-us/articles/43491231777047>; rel="deprecation"'
+    note_deprecation(OLD_URL, {
+        "Deprecation": "@1791331200, @1791331200",
+        "Sunset": "Tue, 22 Dec 2026 00:00:00 GMT, Tue, 22 Dec 2026 00:00:00 GMT",
+        "Link": f"{link}, {link}",
+    })
+    report = tmp_path / "dep.md"
+    write_deprecation_report(report)
+    row = [l for l in report.read_text().splitlines() if OLD_URL in l][0]
+    assert "| 2026-10-07 | Tue, 22 Dec 2026 00:00:00 GMT |" in row
+    assert row.count("43491231777047") == 1
+
+
 def test_plain_response_records_nothing():
     note_deprecation("http://x", {"Content-Type": "text/csv", "X-Error-Code": "other"})
     assert download_data.DEPRECATIONS == {}

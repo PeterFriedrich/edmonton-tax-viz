@@ -293,8 +293,19 @@ def note_deprecation(url: str, headers) -> None:
     if not any(h in headers for h in DEPRECATION_HEADERS):
         return
     keep = DEPRECATION_HEADERS + ("X-Error-Code", "Link")
-    DEPRECATIONS[url] = {h: headers[h] for h in keep if h in headers}
+    DEPRECATIONS[url] = {h: _collapse_repeats(headers[h]) for h in keep if h in headers}
     logger.warning("%s announces deprecation: %s", url, DEPRECATIONS[url])
+
+
+def _collapse_repeats(value: str) -> str:
+    """``"A, A"`` → ``"A"``: Socrata sent each header twice (2026-12-03) and
+    requests joins duplicates with ", ". Splits on ", " so a date like
+    ``Tue, 22 Dec 2026`` repeats as a unit too."""
+    parts = value.split(", ")
+    for n in range(1, len(parts)):
+        if len(parts) % n == 0 and parts == parts[:n] * (len(parts) // n):
+            return ", ".join(parts[:n])
+    return value
 
 
 def endpoint_family(url: str) -> str:
