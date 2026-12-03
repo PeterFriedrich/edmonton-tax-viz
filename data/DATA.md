@@ -2410,6 +2410,14 @@ Retrieved 2026-11-30 from this box. For T-123 (permitted scale near LRT).
   2,137 for `permitted_far`; 22,735 fully estimated, 1,175 partly, 2,137 not at all.
   Within 600 m of a station: 310 cells with `permitted_far_any`, 113 with
   `permitted_far`. The two columns add **+2.4%** to the gzipped 100 m grid.
+- **`built_far_known`** (T-123 P4, 2026-12-03; DECISIONS 2026-12-03). `built_far`
+  over the known-scale points only: Σ floor area ÷ deduped lot m² of the points whose
+  permitted scale is known (a point's known-ness is its deduped row's, as in
+  `_cell_scale`). Room to build divides it by `permitted_far_any`, which covers the
+  same land; `built_far` also counts DC and other unknown land, so on partly-known
+  cells (1,199 on the 2026-12-02 grid, 24 of the 283 coloured cells within 600 m of a
+  station) the ratio mixed the two. Null, never 0, where no known point records floor
+  area. Equals `built_far` wherever `scale_known_frac` is 1.
 
 ## 23. Future LRT stations (hand-kept, added 2026-12-01)
 
