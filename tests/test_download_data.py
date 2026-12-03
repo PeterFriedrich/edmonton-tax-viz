@@ -408,3 +408,19 @@ def test_main_writes_the_report_before_failing(tmp_path, monkeypatch):
         download_data.main(["--only", "assessment", "--report", str(report)])
     assert "flagged=1" in out.read_text().splitlines()
     assert report.exists()
+
+
+def test_main_normalises_a_v3_source_before_verifying(tmp_path, monkeypatch):
+    """The wiring: main must run the strip on a source that declares numeric_columns."""
+    dest = tmp_path / "pi.csv"
+
+    def fake_download(url, d, timeout=300):
+        d.write_text(V3_PROPERTY_INFO, encoding="utf-8")
+        return 1
+
+    monkeypatch.setattr(download_data, "download_with_retry", fake_download)
+    monkeypatch.setattr(download_data, "server_count", lambda url, timeout=30: 3)
+    monkeypatch.setitem(SOURCES, "property_info", {**SOURCES["property_info"], "dest": dest})
+    download_data.main(["--only", "property_info"])
+    text = dest.read_text(encoding="utf-8")
+    assert "27903.936" in text and "27,903.936" not in text
