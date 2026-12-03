@@ -8,6 +8,42 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-124. ✅ Closed S280: PR #920 merged; refresh run 47206254618 green and deployed 2026-12-03 (live `value_grid.json` carries `built_far_known`; no deprecation issue filed). Move `assessment` and `property_info` to the v3 export, and warn on
+  `Deprecation`/`Sunset` headers.** ⚠️ **The weekly refresh fails until this lands**
+  (manual run 47197696511, 2026-12-03: "Download failed for: assessment, property_info").
+  The live site keeps the 2026-12-02 data (deploy skipped). Cause, checked from this box:
+  `/api/views/<id>/rows.csv?accessType=DOWNLOAD` returns **410 Gone**, `X-Error-Code:
+  feature_deprecated`, headers `Deprecation: @1791331200` (2026-10-07) and `Sunset:
+  2026-12-22`, linking Socrata's SODA3 guide (support.socrata.com article 43491231777047).
+  It is a platform-wide Socrata change, not Edmonton's; no City notice found. It 410s
+  before its stated sunset (2026-12-02's run succeeded). The datasets are fine.
+  **Plan (Peter S278: "yeah sure" to both, one PR):**
+  1. `scripts/download_data.py`: both URLs → `https://data.edmonton.ca/api/v3/views/<id>/export.csv`.
+     Checked 2026-12-03: 200 with no token, headers identical to the old files, 439,806
+     rows each = server `count(*)`. Two format changes: `Assessed Value` arrives as
+     `$490,000` (was `326000`), coordinates at 11 decimals (were 13–14; ~1 µm, consistent
+     per point). Strip `$`/`,` from `Assessed Value` at download time and FAIL if any
+     non-empty value does not parse, so the ~30 readers of the display headers are
+     untouched (`load_assessment` would otherwise crash on `astype(float)`, loudly).
+     Rejected: `/resource/<id>.csv` (raw numbers, but snake_case renamed headers,
+     `mill_class_1` for `Assessment Class 1`, across ~30 files). Unconfirmed: whether
+     v3 export stays open without an app token.
+  2. A guard: any download whose response carries `Deprecation` or `Sunset` opens a
+     GitHub issue (the `check_permit_names` channel pattern; RUNBOOK §0 entry). Not
+     known whether the 200 responses carried these headers since October; this run
+     only saw them on the 410.
+  3. Test the currency parse and the header check; break each on purpose.
+  4. After merge: re-run `refresh.yml`, which unblocks T-123 P4 (`built_far_known`).
+  - **Built S279 (branch `fix/socrata-v3-export`), waiting on Peter's merge.** Steps 1–3
+    done. ⚠️ The S278 comparison missed one format change: v3 also writes `lot_size`
+    as `27,903.936` on 20,676 rows, which `load_property_info` and `load_stormwater`
+    would have turned into NaN silently (`errors="coerce"`). Both sources now
+    declare `numeric_columns`, stripped at download. The guard is RUNBOOK §0i,
+    label `socrata-deprecation`. Close this item once a refresh runs green on it.
+  - The report session's `notebooks/standalone/exemption_uncertainty.py` (+ `.ipynb`)
+    uses the same dead URL; `evidence-recheck.yml` (15th) will fail. Messaged
+    `edmonton-tax-viz-report` 2026-12-03.
+
 - [x] **Run `docs/FABLE_AUDIT_money_path_checks.md`.** — CLOSED 2026-11-26 (S264): run; matrix in `docs/FINDINGS_money_path_checks.md`, checklist in `docs/MONEY_PATH_CHECKS.md`. 16 mutations; every code mutation blocked at the merge gate; missing accounts and a wrong rate value publish green. Follow-ons below. Break each Money step on purpose (C2–C6, C8) and record which checks go red, so we know which are load-bearing and which steps only Peter's hand checks cover. Outputs the matrix in `docs/FINDINGS_money_path_checks.md` and the plain-language checklist `docs/MONEY_PATH_CHECKS.md`. Gaps get follow-on items here; new guards are code PRs.
 
 - [x] **Audit when a PR needs the whole browser suite** — CLOSED 2026-11-20 S257: no PR needs it; change-class table in `docs/CHANGE_PIPELINE.md` step 5, findings in `docs/FINDINGS_verify_selection.md` (Peter's ask,

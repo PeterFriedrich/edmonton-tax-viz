@@ -51,6 +51,8 @@ function check(name, ok, detail) {
       heightActive: document.querySelector('#devmode button[data-devmode="height"]').classList.contains('active'),
       farBtn: getComputedStyle(document.querySelector('#devmode button[data-devmode="floorarea"]')).display !== 'none',
       farActive: document.querySelector('#devmode button[data-devmode="floorarea"]').classList.contains('active'),
+      roomBtn: getComputedStyle(document.querySelector('#devmode button[data-devmode="room"]')).display !== 'none',
+      roomActive: document.querySelector('#devmode button[data-devmode="room"]').classList.contains('active'),
       legendLabel: document.getElementById('legend-label').textContent,
       lensOrder: [...document.querySelectorAll('#devmode button')].map(b => b.dataset.devmode).join(),
       lensTop: Math.round(document.getElementById('devmode').getBoundingClientRect().top),
@@ -96,8 +98,8 @@ function check(name, ok, detail) {
   await page.waitForTimeout(5000);
   let c = await chrome();
   check('development: opens on Housing built', c.view === 'development' && !c.heightActive, c.view);
-  check('development: lens row is Housing built · Permitted floor area · Permitted height · Infill',
-    c.modeShown && c.lensOrder === 'development,floorarea,height,infill', c.lensOrder);
+  check('development: lens row is Housing built · Permitted floor area · Room to build · Permitted height · Infill',
+    c.modeShown && c.lensOrder === 'development,floorarea,room,height,infill', c.lensOrder);
   check('development: no amenity rows in Housing built', !c.amenityShown);
   check('uses: the old Land use / Permitted height toggle is gone', c.usesModeGone);
   // Read AFTER the button check: loading the grid here would mask a broken
@@ -308,6 +310,137 @@ function check(name, ok, detail) {
     await page.waitForTimeout(1000);
   }
 
+  // 5c. Room to build (T-123 P4): built_far_known ÷ permitted_far_any, the
+  // same internal view again. Classes re-derived from the RAW columns with
+  // literal steps, and matched CLASS BY CLASS against the ramp colour (a sorted
+  // multiset of counts would pass with two classes' colours swapped).
+  const hasRoomCol = await page.evaluate(() => gridStore[100].columns.built_far_known >= 0 &&
+    gridStore[100].columns.permitted_far_any >= 0 && gridStore[100].columns.far_est_frac >= 0);
+  c = await chrome();
+  check('room: button shown iff the grid carries built_far_known', c.roomBtn === hasRoomCol,
+    JSON.stringify({ button: c.roomBtn, column: hasRoomCol }));
+  if (hasRoomCol) {
+    const rawRoom = band => page.evaluate(band => {
+      const g = gridStore[100], c = g.columns;
+      const cells = g.cells.filter(d => band == null ||
+        (d[c.dist_lrt_m] != null && d[c.dist_lrt_m] <= band));
+      const known = d => d[c.scale_known_frac] != null && d[c.scale_known_frac] >= 0.5 &&
+        d[c.permitted_far_any] != null && d[c.permitted_far_any] > 0 && d[c.built_far_known] != null;
+      const pct = d => 100 * d[c.built_far_known] / d[c.permitted_far_any];
+      // FARs are served to 3 decimals, so exact steps occur: 0.27 / 1.35 is
+      // 20.000000000000004 in floating point (3 cells on 2026-12-03). "Up to
+      // 20%" includes 20%, hence the tolerance; without it those cells move up.
+      const e = 1e-9;
+      const cls = p => p <= 15 + e ? 0 : p <= 20 + e ? 1 : p <= 25 + e ? 2 : p <= 35 + e ? 3 : p <= 100 + e ? 4 : 5;
+      const classes = [0, 0, 0, 0, 0, 0];
+      cells.filter(known).forEach(d => classes[cls(pct(d))]++);
+      return { n: cells.length, grey: cells.filter(d => !known(d)).length, classes };
+    }, band);
+    await click('#devmode button[data-devmode="room"]');
+    await page.waitForTimeout(2000);
+    c = await chrome();
+    let rr = await rawRoom(600);
+    check('room: same internal view, its button active, the others not',
+      c.view === 'height' && c.devActive && c.roomActive && !c.farActive && !c.heightActive,
+      JSON.stringify({ view: c.view, room: c.roomActive, far: c.farActive, height: c.heightActive }));
+    check('room: the 600 m band carries over', c.amenity.lrt && c.lrtChecked && c.drawn === rr.n,
+      `drawn=${c.drawn} raw600=${rr.n}`);
+    check('room: grey in band matches raw', c.grey === rr.grey, `rendered=${c.grey} raw=${rr.grey}`);
+    await click('#amenity-lrt-on');  // untick: the class check wants the whole city
+    await page.waitForTimeout(1500);
+    c = await chrome();
+    rr = await rawRoom(null);
+    const ramp = await page.evaluate(() => [0, 1, 2, 3, 4, 5].map(i => heightRampAt(i).join()));
+    const renderedByClass = ramp.map(k => c.byClass[k] || 0);
+    check('room: each class\'s count matches raw built_far_known ÷ permitted_far_any at 15/20/25/35/100%',
+      JSON.stringify(renderedByClass) === JSON.stringify(rr.classes),
+      `rendered=${JSON.stringify(renderedByClass)} raw=${JSON.stringify(rr.classes)}`);
+    check('room: grey count matches raw city-wide', c.grey === rr.grey, `rendered=${c.grey} raw=${rr.grey}`);
+    check('room: the over-100% class is populated (precondition for its colour check)', rr.classes[5] > 0,
+      `${rr.classes[5]}`);
+    check('room: grey is a real minority', rr.grey / rr.n < 0.5, `${(100 * rr.grey / rr.n).toFixed(1)}%`);
+    // A null built_far_known on otherwise-coloured land greys: "not known", never 0%.
+    const nullBuilt = await page.evaluate(() => {
+      const g = gridStore[100], c = g.columns;
+      const layer = overlay._deck.props.layers.filter(Boolean).find(l => l.id === 'height-grid');
+      const d = g.cells.find(d => d[c.scale_known_frac] >= 0.5 && d[c.permitted_far_any] > 0 &&
+                                  d[c.built_far_known] == null);
+      return d ? { fill: layer.props.getFillColor(d).join(), grey: tc(UNKNOWN_SCALE_COLOR).join(),
+                   tip: tooltipFor({ object: d, layer: { id: 'height-grid' } }).html } : null;
+    });
+    check('room: a known-limit cell with no recorded floor area is grey, and its tooltip says why',
+      !!nullBuilt && nullBuilt.fill === nullBuilt.grey && /No built floor area recorded/.test(nullBuilt.tip),
+      JSON.stringify(nullBuilt));
+    check('room: legend has six classes plus the grey row',
+      c.legend.length === 7 && /Up to 15%/.test(c.legend[0]) && /Over 100%/.test(c.legend[5]) &&
+      /Not known/.test(c.legend[6]) && /% of permitted floor area built/.test(c.legendLabel),
+      JSON.stringify([c.legendLabel, ...c.legend]));
+    check('room: title', /Floor Area Built vs Permitted/.test(c.title), c.title);
+    check('room: blurb names the share, the room and the estimate',
+      /share of what its zoning permits/.test(c.blurb) && /more room to build/.test(c.blurb) &&
+      /our estimate/.test(c.blurb) && /the most it could be/.test(c.blurb), c.blurb);
+    check('room: blurb within 400 characters', c.blurb.length <= 400, `${c.blurb.length}`);
+    check('room: URL state', c.hash === 'view=development&mode=room', c.hash);
+    await click('#amenity-lrt800-on');
+    await page.waitForTimeout(1500);
+    const hasFuture = await page.evaluate(() => gridStore[100].columns.dist_lrt_future_m >= 0);
+    if (hasFuture) { await click('#amenity-future-on'); await page.waitForTimeout(1500); }
+    c = await chrome();
+    check('room: blurb within 400 characters at 800 m (future ticked when offered)', c.blurb.length <= 400,
+      `${c.blurb.length}`);
+    check('room: the band rides the URL', c.hash.startsWith('view=development&mode=room&amenity=lrt800'), c.hash);
+    if (hasFuture) { await click('#amenity-future-on'); await page.waitForTimeout(500); }
+    await click('#amenity-lrt800-on');
+    await page.waitForTimeout(1000);
+    // Tooltip numbers re-derived from the raw columns.
+    const rtip = await page.evaluate(() => {
+      const g = gridStore[100], c = g.columns, layer = { id: 'height-grid' };
+      const ok = d => d[c.scale_known_frac] === 1 && d[c.permitted_far_any] > 0 && d[c.built_far_known] != null;
+      const pick = f => { const d = g.cells.find(d => ok(d) && f(d)); return d && {
+        html: tooltipFor({ object: d, layer }).html, b: d[c.built_far_known], p: d[c.permitted_far_any] }; };
+      return { est: pick(d => d[c.far_est_frac] === 1), bylaw: pick(d => d[c.far_est_frac] === 0),
+               over: pick(d => d[c.built_far_known] > d[c.permitted_far_any]),
+               // Partly known: the one place built_far and built_far_known differ,
+               // so the tooltip's numerator is only tested here.
+               partial: (() => { const d = g.cells.find(d => d[c.scale_known_frac] >= 0.5 &&
+                 d[c.scale_known_frac] < 1 && d[c.permitted_far_any] > 0 && d[c.built_far_known] != null &&
+                 d[c.built_far] != null && d[c.built_far].toFixed(2) !== d[c.built_far_known].toFixed(2));
+                 return d && { html: tooltipFor({ object: d, layer }).html, b: d[c.built_far_known],
+                               p: d[c.permitted_far_any] }; })() };
+    });
+    const line = t => `Built ${t.b.toFixed(2)} of ${t.p.toFixed(2)} permitted (${Math.round(100 * t.b / t.p)}%)`;
+    check('room tooltip: built of permitted with the share, from the raw columns, and the estimate line',
+      !!rtip.est && rtip.est.html.includes(line(rtip.est)) && /estimated for 100%/.test(rtip.est.html),
+      rtip.est && rtip.est.html);
+    check('room tooltip: a bylaw-FAR cell carries no estimate line',
+      !!rtip.bylaw && rtip.bylaw.html.includes(line(rtip.bylaw)) && !/estimated/i.test(rtip.bylaw.html),
+      rtip.bylaw && rtip.bylaw.html);
+    check('room tooltip: an over-100% cell prints its share past 100',
+      !!rtip.over && rtip.over.html.includes(line(rtip.over)) && Math.round(100 * rtip.over.b / rtip.over.p) > 100,
+      rtip.over && rtip.over.html);
+    check('room tooltip: a partly-known cell divides built_far_known, not built_far',
+      !!rtip.partial && rtip.partial.html.includes(line(rtip.partial)), rtip.partial && rtip.partial.html);
+    // A shared link lands on the lens.
+    const linked = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    linked.on('pageerror', e => { errors.push(e.message); console.log('PAGE EXCEPTION:', e.message); });
+    await linked.goto(url + '#view=development&mode=room&amenity=lrt', { waitUntil: 'networkidle', timeout: 30000 });
+    await linked.waitForTimeout(6000);
+    const ls = await linked.evaluate(() => ({ view: state.view, scale: state.scale, hash: urlHash(),
+      active: document.querySelector('#devmode button.active')?.dataset.devmode }));
+    check('room: a mode=room link opens Room to build with its band',
+      ls.view === 'height' && ls.active === 'room' && ls.hash === 'view=development&mode=room&amenity=lrt',
+      JSON.stringify(ls));
+    await linked.close();
+    await click('#devmode button[data-devmode="height"]');
+    await page.waitForTimeout(1500);
+    c = await chrome();
+    check('room → height: height active again, height legend and URL',
+      c.heightActive && !c.roomActive && /Height the zoning permits/.test(c.legendLabel) &&
+      c.hash === 'view=development&mode=height', JSON.stringify({ label: c.legendLabel, hash: c.hash }));
+    await click('#amenity-lrt-on');  // restore step 6's precondition (600 m on in height)
+    await page.waitForTimeout(1000);
+  }
+
   // 6. Infill must not inherit an LRT-800 band from Permitted height.
   await click('#amenity-lrt800-on');
   await page.waitForTimeout(1000);
@@ -378,6 +511,35 @@ function check(name, ok, detail) {
   check('late grid: the height button appears once the grid lands, no click needed',
     after[1] && await heightBtnShown(), JSON.stringify({ after }));
   await slow.close();
+
+  // 9. Five lenses wrap to two rows (Peter, S279), never clip: at phone and
+  // desktop width every #devmode button is inside the row's box and hit-tests
+  // as itself. ⚠️ This box has no web fonts, so labels read wider than on a
+  // real device; the check is containment and clickability, not a line count.
+  for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+    const pg = await browser.newPage({ viewport: vp });
+    pg.on('pageerror', e => { errors.push(e.message); console.log('PAGE EXCEPTION:', e.message); });
+    await pg.goto(url + '#view=development', { waitUntil: 'networkidle', timeout: 30000 });
+    await pg.waitForTimeout(6000);
+    const res = await pg.evaluate(() => {
+      document.getElementById('optpanel')?.classList.remove('folded');
+      const row = document.getElementById('devmode');
+      row.scrollIntoView({ block: 'center' });
+      const rr = row.getBoundingClientRect();
+      return [...row.querySelectorAll('button')].map(b => {
+        const r = b.getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return { mode: b.dataset.devmode, shown: getComputedStyle(b).display !== 'none',
+                 inside: r.left >= rr.left - 0.5 && r.right <= rr.right + 0.5 &&
+                         r.top >= rr.top - 0.5 && r.bottom <= rr.bottom + 0.5 && r.width > 2,
+                 hit: b === top || b.contains(top), top: Math.round(r.top) };
+      });
+    });
+    const bad = res.filter(b => !(b.shown && b.inside && b.hit));
+    check(`lens row at ${vp.width} px: all ${res.length} buttons shown, unclipped and clickable`,
+      res.length === 5 && bad.length === 0, JSON.stringify(bad.length ? bad : res));
+    await pg.close();
+  }
 
   check('no page exceptions', errors.length === 0, errors.join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);

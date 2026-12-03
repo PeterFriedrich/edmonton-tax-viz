@@ -346,6 +346,12 @@ html, body {
 /* Four lenses in the 289 px panel: at 10 px side padding "Infill opportunity"
    ran past the row's clip (S277, measured with a proportional font). */
 #devmode button { padding: 4px 6px; }
+/* Five lenses since Room to build (T-123 P4) do not fit one row at any width,
+   so the row wraps to two (Peter, S279: "wraps to two lines", not a select).
+   `auto` basis lets each button keep its label's width and the rows share the
+   slack; the old one-row `flex: 1` would squeeze labels before wrapping. */
+#devmode { flex-wrap: wrap; }
+#devmode button { flex: 1 1 auto; }
 #denom button:hover, #ratio-denom button:hover, #devmetric button:hover, #devwindow button:hover, #moneydetail button:hover, #devdetail button:hover, #devmode button:hover, #chgwindow button:hover, #labpick button:hover, #labcut button:hover { color: var(--ink); }
 #denom button.active, #ratio-denom button.active, #devmetric button.active, #devwindow button.active, #moneydetail button.active, #devdetail button.active, #devmode button.active, #chgwindow button.active, #labpick button.active, #labcut button.active { background: var(--accent); color: var(--ink-on-accent); font-weight: 600; }
 /* The two grid buttons fetch their cells on first use, and the button reports
