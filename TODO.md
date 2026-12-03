@@ -560,13 +560,14 @@ item says whether it is worth settling first.
        floor area as a share of what its zoning permits. A low share means more room to
        build. In small-scale residential zones the permitted figure is our estimate from
        site coverage and storeys; setbacks usually allow less, so the room shown is the
-       most it could be." `#devmode` was to become a select (five lenses don't fit).
-       ⚠️ **OPEN, asked S278, no answer yet:** the app has NO `<select>` anywhere; every
-       picker is a button row, and `#views`/`#metric-row`/`#revcut`/`#moneymode` already
-       WRAP on small screens (`web/styles.css` ~1085). Recommended instead: let `#devmode`
-       wrap to two lines (all five lenses visible, no new control type, none of the 7
-       verify scripts that click `#devmode button` change; the band rows move down
-       ~24 px). Get Peter's pick before building.
+       most it could be." **`#devmode` WRAPS to two lines** (Peter, S279: "wraps to two lines"),
+       not a select: the app has no `<select>` anywhere and every picker is a button row;
+       `#views`/`#metric-row`/`#revcut`/`#moneymode` already wrap on small screens
+       (`web/styles.css` `flex-wrap: wrap`). All five lenses stay visible, and the 7
+       verify scripts that click `#devmode button` don't change; the band rows move down
+       ~24 px when it wraps. Build it with the lens; its DECISIONS row (amending the
+       2026-12-03 row's "becoming a select") lands in that PR with a verify check that
+       all five buttons are visible and clickable at phone width.
        Original plan: built_far ÷ permitted_far_any. Grey when built_far is null
        (never 0%), over 100% its own class, RS/RSF shown and marked estimated
        ("setbacks usually allow less"). Last because it is the hardest, not a lower
