@@ -167,9 +167,9 @@ print(f"cache: {CACHE}")
 # assessed value, its assessment class, and its coordinates.
 
 # %%
-ROLL_URL = (
-    "https://data.edmonton.ca/api/views/q7d6-ambg/rows.csv?accessType=DOWNLOAD"
-)
+# SODA1 `rows.csv` returns 410 since Socrata retired it (Dec 2026); the v3
+# export serves the same rows but formats money as "$490,000".
+ROLL_URL = "https://data.edmonton.ca/api/v3/views/q7d6-ambg/export.csv"
 roll_path = fetch(ROLL_URL, "assessment_roll.csv")
 
 roll = pd.read_csv(roll_path, low_memory=False).rename(
@@ -186,6 +186,10 @@ roll = pd.read_csv(roll_path, low_memory=False).rename(
         "Latitude": "lat",
         "Longitude": "lon",
     }
+)
+# Raises on any value that isn't money-shaped, so nothing turns NaN quietly.
+roll["assessed"] = pd.to_numeric(
+    roll["assessed"].astype("string").str.replace(r"[$,]", "", regex=True)
 )
 
 print(f"\naccounts published:   {len(roll):,}")
