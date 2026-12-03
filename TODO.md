@@ -512,7 +512,7 @@ item says whether it is worth settling first.
        cap in the tooltip. New COPY_DECISIONS row.
      - **P4 Room to build** — 🔨 **lens built S280, PR `feat/room-to-build`** (button after
        Permitted floor area; `state.scale = "room"`; copy row BRB1 with title, legend and
-       tooltip wording PROPOSED; `verify-height.js` +23 checks (90 total) incl. the lens row at 390 px).
+       tooltip wording PROPOSED; `verify-height.js` +24 checks (91 total) incl. the lens row at 390 px).
        Re-measured on the 2026-12-03 grid with `built_far_known`: median 19%, p95 34%,
        20 cells over 100% (2 within 600 m); city 32/24/20/21/4/0.1%, 600 m 44/22/13/7/13/0.7%;
        538 cells change class vs `built_far`, 11 go grey (no floor area on the known land).
