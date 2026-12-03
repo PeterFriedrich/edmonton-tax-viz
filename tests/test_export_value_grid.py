@@ -974,6 +974,22 @@ def test_built_far_known_is_null_not_zero_without_floor_area_on_known_land():
     assert pd.isna(g["built_far_known"])
 
 
+def test_built_far_known_takes_a_split_point_whole_on_its_first_rows_side():
+    """A point split across zones is known or not as a whole, as in _cell_scale.
+
+    Row 2 of A carries no limits; masking by each row's own flag would drop its
+    floor area from the numerator while the point's lot stays in the denominator.
+    """
+    nan = float("nan")
+    df = _frame([
+        _scale_row(A, 3000.0, 10.0, nan, True, gross=300.0, envelope=1.35),
+        _scale_row(A, 3000.0, nan, nan, False, gross=300.0),
+        _scale_row(A2, 1000.0, nan, nan, False, gross=9000.0),  # DC, unknown
+    ])
+    g = build_value_grid(df).iloc[0]
+    assert g["built_far_known"] == pytest.approx(600.0 / 3000.0)
+
+
 def test_export_appends_scale_columns_last_with_nulls(tmp_path):
     nan = float("nan")
     df = _frame([

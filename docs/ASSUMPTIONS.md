@@ -48,6 +48,7 @@ this table stops existing. Section citations to `.md` files are checked by
 | B8 | Future LRT stations are placed at OSM platforms where they exist, else at the cross street the City names or its transit centre, not surveyed platforms | SUPPORTED | ≤ ~100 m (a staggered stop's platforms); every station within 50 m of its OSM track | full | DATA.md §23; `data/future_lrt_stations.csv` `placed_by` |
 | B9 | Envelope FAR (coverage × storeys, `permitted_far_any` on RS/RSF/RSM land) assumes the full site coverage on every storey; setbacks, step-backs and the height limit usually allow less | ACCEPTED | unmeasured; direction known (high) | full | `data/zone_permitted_scale.json`; DATA.md §22 |
 | B10 | RSM h12 = 3 storeys and h14 = 4 storeys: the bylaw says "up to 3 or 4 Storeys" without tying either to a modifier, so the split is our reading. City rationale requested (eSCRIBE 248232, 189695) | UNVERIFIED | RSM h14 envelope 2.4 vs 1.8 if it were 3 | full | `data/zone_permitted_scale.json` RSM `envelope_source`; TODO.md T-123 |
+| B11 | A known-scale point with no recorded floor area (null or 0 `gross_area`) has nothing built: its lot stays in `built_far`/`built_far_known`'s denominator, so on that land Room to build reads more room than there is. Inherited from the hood `far` formula; the unrecorded-floor-area share of the lens's land is not sized | UNVERIFIED | unmeasured; 6.2% of roll rows have no floor area; direction known (room reads high) | full | DATA.md §22 `built_far_known`; `src/export_value_grid.py` `_cell_lot_metrics` |
 
 ## Not indexed yet
 

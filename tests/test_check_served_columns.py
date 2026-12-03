@@ -359,5 +359,6 @@ def test_the_committed_baseline_pins_each_grids_columns():
                        / "data" / "expected_columns.json").read_text())["grid_columns"]
     for name in ("value_grid.json", "value_grid_50.json"):
         assert {"exempt_frac_res", "exempt_frac_nonres"} <= set(pins[name]), name
-    assert {"permitted_h_m", "permitted_far", "scale_known_frac", "built_far"} \
+    assert {"permitted_h_m", "permitted_far", "scale_known_frac", "built_far",
+            "permitted_far_any", "far_est_frac", "built_far_known"} \
         <= set(pins["value_grid.json"])

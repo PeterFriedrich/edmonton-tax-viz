@@ -2415,8 +2415,11 @@ Retrieved 2026-11-30 from this box. For T-123 (permitted scale near LRT).
   permitted scale is known (a point's known-ness is its deduped row's, as in
   `_cell_scale`). Room to build divides it by `permitted_far_any`, which covers the
   same land; `built_far` also counts DC and other unknown land, so on partly-known
-  cells (1,199 on the 2026-12-02 grid, 24 of the 283 coloured cells within 600 m of a
-  station) the ratio mixed the two. Null, never 0, where no known point records floor
+  cells the ratio mixed the two: 2,371 cells on the 2026-12-02 grid have
+  0 < `scale_known_frac` < 1, and 1,199 of the 24,476 the lens would colour
+  (`scale_known_frac` ≥ 0.5 with both FARs; 24 of 283 within 600 m of a station).
+  Like `built_far`, a known point with no recorded floor area keeps its lot in the
+  denominator, so the column reads low there (ASSUMPTIONS B11). Null, never 0, where no known point records floor
   area. Equals `built_far` wherever `scale_known_frac` is 1.
 
 ## 23. Future LRT stations (hand-kept, added 2026-12-01)
