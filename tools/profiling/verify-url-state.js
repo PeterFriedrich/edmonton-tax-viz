@@ -243,6 +243,7 @@ const screen = page => page.evaluate(skip => {
         ['view=development&mode=height&amenity=lrt800', 'view=development', 'development'],
         ['view=uses&mode=height&amenity=lrt', 'view=development', 'development'],
         ['view=development&mode=floorarea&amenity=lrt', 'view=development', 'development'],
+        ['view=development&mode=room&amenity=lrt', 'view=development', 'development'],
         ['view=services&on=roads,fire,transit', 'view=services', 'services'],
         ['view=ratio&denom=fire', 'view=ratio', 'ratio'],
       ]) await lands(h, want, v);
@@ -284,6 +285,7 @@ const screen = page => page.evaluate(skip => {
       ['view=uses&prisms=1', 'uses'],
       ['view=development&mode=height&amenity=lrt800', 'height'],
       ['view=development&mode=floorarea&amenity=lrt800', 'height'],
+      ['view=development&mode=room&amenity=lrt800', 'height'],
       // Permitted height lived in Uses until 2026-12-02; its links forward.
       ['view=uses&mode=height&amenity=lrt', 'height', 'view=development&mode=height&amenity=lrt'],
       ['view=lab&cut=residential', 'deviation'],
