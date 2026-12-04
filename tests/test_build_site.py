@@ -79,6 +79,11 @@ def test_build_emits_both_copies(tmp_path):
         assert "beta" in label.lower()
     assert "work in progress" in root.lower()
     assert "work in progress" in full.lower()
+    # Phones show a short label (T-24); it must name the build just as distinctly.
+    assert build_site.BADGE_SHORT["public"] in root
+    assert build_site.BADGE_SHORT["full"] in full
+    assert build_site.BADGE_SHORT["full"] not in root
+    assert build_site.BADGE_SHORT["public"] not in full
 
     # Both copies carry the SAME token, and it is the source CSS's own hash —
     # the specialist copy reads the root's styles.css through its <base>, so a divergent
