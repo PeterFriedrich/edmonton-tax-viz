@@ -2401,6 +2401,27 @@
       antialias: true,
     });
 
+    // Camera readout, specialist build only (T-129): rendering glitches depend
+    // on zoom, tilt AND rotation, and a share link does not carry the camera,
+    // so a report needs these numbers to be reproducible.
+    if (FULL_BUILD) {
+      const cam = document.createElement("div");
+      cam.id = "cam-debug";
+      cam.style.cssText = "position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:5;" +
+        "pointer-events:none;font:11px/1.4 monospace;padding:1px 6px;border-radius:3px;" +
+        "background:rgba(0,0,0,.55);color:#ddd;white-space:nowrap";
+      document.body.appendChild(cam);
+      let queued = false;
+      const show = () => {
+        queued = false;
+        const c = map.getCenter();
+        cam.textContent = `z ${map.getZoom().toFixed(2)} · tilt ${map.getPitch().toFixed(0)}° · ` +
+          `rot ${map.getBearing().toFixed(0)}° · ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`;
+      };
+      map.on("move", () => { if (!queued) { queued = true; requestAnimationFrame(show); } });
+      show();
+    }
+
     // Backdrop grid (Peter, 2026-10-09): faint square lines on the ground plane
     // around the city. Its own background layer over "bg", so every ramp keeps
     // its backdrop colour. "city-mask" fills the city limit with the backdrop
@@ -2992,6 +3013,7 @@
         },
         pickable: false,
         updateTriggers: { getFillColor: [state.devMetric, state.devWindow, state.theme] },
+        parameters: { depthTest: false },
       });
     }
     // ⚠️ NO FLOOR, DECIDED — do not "fix" this. DECISIONS.md 2026-09-20 closed
@@ -3021,6 +3043,7 @@
         getPosition: d => [d[0], d[1]], // cell SW corner
         getFillColor: d => amenityInBand(d) ? tc(AMENITY_HIGHLIGHT_COLOR) : [0, 0, 0, 0],
         pickable: false, // the hood hover layer keeps the tooltip
+        parameters: { depthTest: false },
         updateTriggers: { getFillColor: [state.amenity.infill.lrt, state.amenity.infill.school, state.theme] },
       });
     }
@@ -3118,6 +3141,10 @@
         key === "all" ? gridData.cells : gridData.cells.filter(amenityInBand));
     };
     function heightGridLayer() {
+      // depthTest off (and on the plane under it): the two are flat and
+      // coplanar, and deck's per-layer polygon offset did not keep them apart.
+      // At z16.5 / 40° tilt the plane hid up to 3.8% of the screen in patches
+      // that moved with the rotation (T-129, measured). Draw order decides.
       return new deck.GridCellLayer({
         id: "height-grid",
         data: heightCells(),
@@ -3128,6 +3155,7 @@
         pickable: true, // the cell carries the tooltip here, not the hood
         autoHighlight: true,
         highlightColor: tc(HOVER_COLOR_SOFT),
+        parameters: { depthTest: false },
         updateTriggers: { getFillColor: [state.ramp, state.theme, scaleLens()] },
       });
     }
@@ -5006,6 +5034,7 @@
           getFillColor: tc(GLASS_PLANE_COLOR),
           updateTriggers: { getFillColor: [state.theme] },
           pickable: false,
+          parameters: { depthTest: false },
         });
         return gridData && gridData.hasScale
           ? [plane, heightGridLayer(), ...lrtStationRingLayers(), ...labelLayer()]
