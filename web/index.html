@@ -4206,7 +4206,7 @@
     function lrtStationRingLayers() {
       if (!lrtRingsOn()) return [];
       if (!lrtStationsData) { ensureLrtStations(); return []; }
-      const ring = (id, data, width, fade) => [["halo", LRT_RING_HALO, width + 2.5],
+      const ring = (id, data, width, fade) => [["halo", LRT_RING_HALO, width + 2],
                                                ["ring", LRT_RING_COLOR, width]]
         .map(([part, col, w]) => new deck.ScatterplotLayer({
           id: `lrt-${id}-${part}`,
@@ -4218,8 +4218,11 @@
           lineWidthUnits: "pixels",
           getLineWidth: w,
           getRadius: 60,
-          radiusMinPixels: 5,
-          radiusMaxPixels: 12,
+          // deck centres the stroke on the radius, so the hole is about
+          // 2 × (radius − halo/2): 7 px keeps ~10 px of the cell visible at the
+          // home zoom, where 5 px left ~3 px and the ring read as a dot.
+          radiusMinPixels: 7,
+          radiusMaxPixels: 13,
           updateTriggers: { getLineColor: [state.theme] },
           pickable: false,
           parameters: { depthTest: false },

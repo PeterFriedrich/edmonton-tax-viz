@@ -555,8 +555,6 @@ def run(
                         [amenities["dist_lrt_m"], future], ignore_index=True)
                 else:
                     logger.warning("%s not found — no dist_lrt_future_m column", FUTURE_LRT_CSV)
-                # The rings drawn under an LRT band: the same frames as the distances.
-                export_lrt_stations_web(amenities["dist_lrt_m"], future, LRT_STATIONS_WEB_OUT)
             if (
                 schools_public_csv is not None and Path(schools_public_csv).exists()
                 and schools_catholic_csv is not None and Path(schools_catholic_csv).exists()
@@ -573,6 +571,10 @@ def run(
                     col: network_distance_m(graph, grid_input, points, col)
                     for col, points in amenities.items()
                 })
+                # The rings drawn under an LRT band: the frames the distances just
+                # used, written only once those distances exist.
+                if "dist_lrt_m" in amenities:
+                    export_lrt_stations_web(amenities["dist_lrt_m"], future, LRT_STATIONS_WEB_OUT)
         elif amenity_distances:
             logger.warning(
                 "Roads file not found (%s) — no amenity-distance columns on the grid",
