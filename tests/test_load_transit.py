@@ -500,6 +500,6 @@ def test_lrt_station_export_without_a_future_set_writes_an_empty_list(tmp_path):
     assert json.loads(out_path.read_text(encoding="utf-8"))["future"] == []
 
 
-def test_lrt_station_export_refuses_no_open_lrt_frame(tmp_path):
+def test_lrt_station_export_refuses_no_open_stations(tmp_path):
     with pytest.raises(ValueError, match="no open LRT stations"):
         export_lrt_stations_web(_lrt_frame([]), None, tmp_path / "out.json")
