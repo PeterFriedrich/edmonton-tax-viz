@@ -552,8 +552,11 @@ item says whether it is worth settling first.
        398/400), and the grey reads "not covered by the data". The phone fit of 4–5
        buttons can't be measured on this box (no web fonts): a select past 3 buttons,
        or a render on Peter's device.
-  4. **Station ranking** (after P4): rank stations on Room to build, each carrying its
-     known share and its estimated share.
+  4. ✅ **Station ranking** (S282; DECISIONS 2026-12-04): two lists, underzoned and
+     underbuilt, one station per cell, in `docs/FINDINGS_station_room.md` from
+     `scripts/station_room_rank.py --write`. 12 stations ranked on floor area, 11 on
+     room; 19 not ranked (downtown and Davies have 0–1 known cells). Not published;
+     an app panel or report use is a later call.
 
 ### A data graph for each lens (OPEN 2026-10-17 S233, Peter's ask; not scoped yet)
 - [ ] **T-26. One graph per lens whose nodes are its sources, pipeline steps and joins**
