@@ -69,6 +69,13 @@ MIN_EDGE_M = 1e-3
 # roads, not that the properties are remote.
 FAR_SNAP_WARN_M = 500.0
 
+# Every point snaps to the largest component (T-126), which is only right while
+# the others are scraps: the biggest is 68 nodes (2026-12-04). A lost bridge or
+# a truncated export would split off a real district, and its properties would
+# get long straight-line hops across the gap — finite, plausible and wrong — so
+# the build fails instead.
+MAX_FRAGMENT_NODES = 500
+
 
 @dataclass(frozen=True)
 class RoadGraph:
@@ -153,6 +160,13 @@ def build_road_graph(roads_path: str) -> RoadGraph:
         "Road graph: %d nodes, %d edges, %d components, %.2f%% in the largest",
         n, int(real.sum()), n_comp, 100 * sizes[main] / n,
     )
+    rest = np.delete(sizes, main)
+    if len(rest) and rest.max() > MAX_FRAGMENT_NODES:
+        raise ValueError(
+            f"road graph splits: a {int(rest.max())}-node component besides the "
+            f"main {int(sizes[main])} — over MAX_FRAGMENT_NODES={MAX_FRAGMENT_NODES}. "
+            f"Points there would be re-snapped across the gap; check {roads_path}"
+        )
     main_nodes = np.flatnonzero(labels == main)
     return RoadGraph(
         node_xy=node_xy, edges=edges, tree=cKDTree(node_xy),
@@ -191,7 +205,9 @@ def _snap(
 
 def _warn_resnapped(graph, label, near, near_offset, offset, names=None) -> None:
     """Report every point the main-component rule moved off a fragment."""
-    moved = graph.component[near] != graph.main_component
+    # A tie can return a fragment node from `tree` at the same distance as the
+    # main node: nothing moved, so nothing to report.
+    moved = (graph.component[near] != graph.main_component) & (offset > near_offset + 1e-6)
     if not moved.any():
         return
     extra = offset[moved] - near_offset[moved]
@@ -235,7 +251,7 @@ def network_distance_m(
     a_node, a_offset, a_near, a_near_offset = _snap(
         graph, amenities["longitude"], amenities["latitude"],
     )
-    name_col = next((c for c in amenities.columns if str(c).endswith("_name")), None)
+    name_col = next((c for c in ("station_name", "school_name") if c in amenities.columns), None)
     names = (amenities[name_col] if name_col else pd.Series(amenities.index)).to_numpy()
     _warn_resnapped(graph, label, a_near, a_near_offset, a_offset, names=names)
     far = a_offset > FAR_SNAP_WARN_M

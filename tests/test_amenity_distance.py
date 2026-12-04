@@ -122,6 +122,13 @@ def test_station_by_a_fragment_is_reached_and_named(tmp_path, caplog):
     assert "10 m -> 60 m" in caplog.text
 
 
+def test_a_split_graph_fails_rather_than_hopping_the_gap(tmp_path):
+    """Two 1 km+ halves: re-snapping one to the other would invent a crossing."""
+    rows = [_line((0, 0), (6000, 0)), _line((0, 3000), (6000, 3000))]
+    with pytest.raises(ValueError, match="road graph splits"):
+        build_road_graph(_roads(tmp_path, rows))
+
+
 def test_points_on_the_main_network_log_no_resnap(tmp_path, caplog):
     graph = build_road_graph(_roads(tmp_path, L_ROADS + [FRAGMENT]))
     with caplog.at_level(logging.WARNING):
