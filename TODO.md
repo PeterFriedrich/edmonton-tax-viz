@@ -366,6 +366,10 @@ item says whether it is worth settling first.
 - ✅ **F2 fixed S234 (Peter: drop the row below the title):** `syncControlsTop` measures whether
   `#views` reaches the title, mill rates or search/? buttons, and drops `#controls` under them
   if so (no fixed band). `syncTemporalPos` clears any control row in its column.
+- [ ] **T-125. Badge, pre-existing, found by the T-24 review (S281):** (a) between 641 and ~900 px
+  (tablets, 844x390 landscape) the long label sits bottom-centre at z 9999 and may cover the legend,
+  as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on desktop it
+  overlaps the `#gridbusy` loading toast (bottom 22px, z 5) and wins. Render first, then decide.
 - ✅ **F4 fixed S222:** `themed()` throws on a missing or mis-sized light value (the page dies at
   load, so smoke goes red), and `test_every_themed_colour_has_a_light_value` checks every call
   has two same-length arrays. RIVER, ARTERIAL and HOVER mutants each red the pytest; the HOVER

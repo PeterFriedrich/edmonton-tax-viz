@@ -80,8 +80,9 @@ def test_build_emits_both_copies(tmp_path):
     assert "work in progress" in root.lower()
     assert "work in progress" in full.lower()
     # Phones show a short label (T-24); it must name the build just as distinctly.
-    assert build_site.BADGE_SHORT["public"] in root
-    assert build_site.BADGE_SHORT["full"] in full
+    # On the rendered span: "Beta build" is also a substring of the long label.
+    assert f'<span class="wip-short">{build_site.BADGE_SHORT["public"]}</span>' in root
+    assert f'<span class="wip-short">{build_site.BADGE_SHORT["full"]}</span>' in full
     assert build_site.BADGE_SHORT["full"] not in root
     assert build_site.BADGE_SHORT["public"] not in full
 

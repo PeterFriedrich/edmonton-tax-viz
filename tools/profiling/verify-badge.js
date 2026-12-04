@@ -58,7 +58,8 @@ const DESKTOP = [1280, 800];
              views: [...document.querySelectorAll('#views [data-view]')].filter(v => vis(v)).map(v => v.dataset.view) };
   };
   const overlap = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
-  const hits = m => Object.entries(m.others).filter(([, o]) => overlap(m.badge, o)).map(([k]) => k);
+  // A missing or hidden badge must print a FAIL, not crash on a null box.
+  const hits = m => m && m.badge ? Object.entries(m.others).filter(([, o]) => overlap(m.badge, o)).map(([k]) => k) : ['(no badge)'];
 
   const browser = await chromium.launch({ args: ARGS });
   const open = async (w, h, view) => {
@@ -91,16 +92,25 @@ const DESKTOP = [1280, 800];
       const { ctx, page } = await open(w, h, view);
       const m = await page.evaluate(measure);
       const tag = `${w}x${h} ${view}`;
-      check(`${tag}: badge shows the short label only`, m.badge && m.short && !m.long, m.text);
-      check(`${tag}: badge clears the legend, buttons, pods and attribution`, m.badge && !hits(m).length,
+      check(`${tag}: badge shows the short label only`, m && m.badge && m.short && !m.long, m && m.text);
+      check(`${tag}: badge clears the legend, buttons, pods and attribution`, !hits(m).length,
             hits(m).join(', '));
-      check(`${tag}: badge is on screen`, m.badge && m.badge.l >= 0 && m.badge.r <= m.w && m.badge.t >= 0 && m.badge.b <= m.h,
+      check(`${tag}: badge is on screen`, m && m.badge && m.badge.l >= 0 && m.badge.r <= m.w && m.badge.t >= 0 && m.badge.b <= m.h,
             JSON.stringify(m.badge));
-      const zs = await page.evaluate(() => ({
-        budget: (() => { const e = document.getElementById('budget'); return e ? Number(getComputedStyle(e).zIndex) : null; })(),
-      }));
-      check(`${tag}: badge stacks below the bottom sheets and opened pods (z < 4)`,
-            Number(m.z) < 4 && (zs.budget == null || Number(m.z) < zs.budget), `badge z ${m.z}, sheet z ${zs.budget}`);
+      // Every sheet/card that opens over the bottom band, and the opened About pod.
+      const zs = await page.evaluate(() => {
+        const out = {};
+        for (const id of ['budget', 'temporal', 'peek']) {
+          const e = document.getElementById(id);
+          if (e) out[id] = Number(getComputedStyle(e).zIndex);
+        }
+        const a = document.getElementById('about');
+        if (a) { a.classList.add('open'); out['about.open'] = Number(getComputedStyle(a).zIndex); a.classList.remove('open'); }
+        return out;
+      });
+      const zbad = Object.entries(zs).filter(([, z]) => !(Number(m && m.z) < z)).map(([k]) => k);
+      check(`${tag}: badge stacks below the bottom sheets and opened pods`,
+            m && Number(m.z) < 4 && Object.keys(zs).length >= 3 && !zbad.length, `badge z ${m && m.z}, ${JSON.stringify(zs)}`);
       await ctx.close();
     }
 
@@ -108,10 +118,10 @@ const DESKTOP = [1280, 800];
       const { ctx, page } = await open(...DESKTOP, view);
       const m = await page.evaluate(measure);
       const tag = `${DESKTOP.join('x')} ${view}`;
-      check(`${tag}: badge shows the long label only`, m.badge && m.long && !m.short, m.text);
-      check(`${tag}: badge is bottom-centre`, m.badge && Math.abs((m.badge.l + m.badge.r) / 2 - m.w / 2) <= 2 && m.h - m.badge.b <= 12,
+      check(`${tag}: badge shows the long label only`, m && m.badge && m.long && !m.short, m && m.text);
+      check(`${tag}: badge is bottom-centre`, m && m.badge && Math.abs((m.badge.l + m.badge.r) / 2 - m.w / 2) <= 2 && m.h - m.badge.b <= 12,
             JSON.stringify(m.badge));
-      check(`${tag}: badge clears the legend, buttons, pods and attribution`, m.badge && !hits(m).length,
+      check(`${tag}: badge clears the legend, buttons, pods and attribution`, !hits(m).length,
             hits(m).join(', '));
       await ctx.close();
     }
