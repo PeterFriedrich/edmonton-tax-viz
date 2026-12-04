@@ -95,13 +95,38 @@ def test_railways_and_alleys_are_excluded_from_the_graph(tmp_path):
     assert d[0] == pytest.approx(2000, abs=2)  # 1414 if the railway routed
 
 
-def test_unreachable_point_is_null_not_a_large_number(tmp_path):
-    """A sentinel distance would read downstream as a real 'far away'."""
-    rows = L_ROADS + [_line((50_000, 50_000), (51_000, 50_000))]  # a separate island
-    graph = build_road_graph(_roads(tmp_path, rows))
-    d = network_distance_m(graph, _points((0, 0), (50_500, 50_000)), _points((0, 0)), "test")
-    assert d[0] == pytest.approx(0, abs=2)
-    assert np.isnan(d[1])
+# A 40 m stub 50 m north of the L's first leg, joined to nothing: the shape of
+# the fragments University Station and Churchill Stop sat by (T-126). A point
+# at (500, 60) is 10 m from it and 60 m from the main road at (500, 0).
+FRAGMENT = _line((480, 50), (520, 50))
+
+
+def test_point_by_a_fragment_resnaps_to_the_main_network(tmp_path, caplog):
+    """Snapped onto the stub it reached nothing and read null (331 properties)."""
+    graph = build_road_graph(_roads(tmp_path, L_ROADS + [FRAGMENT]))
+    with caplog.at_level(logging.WARNING):
+        d = network_distance_m(graph, _points((500, 60)), _points((0, 0)), "test")
+    assert d[0] == pytest.approx(500 + 60, abs=2)
+    assert "1 point(s) sit by road fragments" in caplog.text
+
+
+def test_station_by_a_fragment_is_reached_and_named(tmp_path, caplog):
+    """Snapped onto the stub, the station was invisible and cells near it read
+    the walk to the next one. The warning names it, so a new case is findable."""
+    graph = build_road_graph(_roads(tmp_path, L_ROADS + [FRAGMENT]))
+    station = _points((500, 60)).assign(station_name="Stub Station")
+    with caplog.at_level(logging.WARNING):
+        d = network_distance_m(graph, _points((0, 0)), station, "test")
+    assert d[0] == pytest.approx(500 + 60, abs=2)
+    assert "Stub Station sits by a 5-node road fragment" in caplog.text
+    assert "10 m -> 60 m" in caplog.text
+
+
+def test_points_on_the_main_network_log_no_resnap(tmp_path, caplog):
+    graph = build_road_graph(_roads(tmp_path, L_ROADS + [FRAGMENT]))
+    with caplog.at_level(logging.WARNING):
+        network_distance_m(graph, _points((1000, 1000)), _points((0, 0)), "test")
+    assert "fragment" not in caplog.text
 
 
 def test_never_shorter_than_straight_line(tmp_path):
