@@ -382,6 +382,10 @@ item says whether it is worth settling first.
   cell against the rotated lattice. Start by rendering the reported views at phone and desktop
   in both themes, then list every oddity before touching code.
 - [ ] **T-128. LRT station rings: #933 review leftovers (legend, verify, fetch retry)**
+  **Next (Peter, S287):** stations under construction get a whole other colour, kept quite light.
+  Today they differ from open ones only by being thinner and fainter (DECISIONS 2026-12-04, S284/S285
+  rows; amend those when it lands). Applies to the ring and to the cell outline if `marker=cell` wins.
+  Check both themes and both against the infill and height ramps, and the legend line if one exists by then.
   **Trial open (S285):** `&marker=cell` (full build only) outlines the station's own 100 m cell
   once a cell is ≥ 8 px, ring below that. Peter compares and picks; delete the loser
   (`state.lrtMarker`, `lrtCellOutline`, `lrtStationCells`, the `marker` hash key, the moveend
