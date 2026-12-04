@@ -371,6 +371,10 @@ item says whether it is worth settling first.
   as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on desktop it
   overlaps the `#gridbusy` loading toast (bottom 22px, z 5) and wins. Render first, then decide.
 - [ ] **T-128. LRT station rings: #933 review leftovers (legend, verify, fetch retry)**
+  **Trial open (S285):** `&marker=cell` (full build only) outlines the station's own 100 m cell
+  once a cell is ≥ 8 px, ring below that. Peter compares and picks; delete the loser
+  (`state.lrtMarker`, `lrtCellOutline`, `lrtStationCells`, the `marker` hash key, the moveend
+  hook). 23 of 49 stations sit on no grid cell, so their square outlines blank map.
   (Peter, S284 "tough on our resolution"; S285 settled the size and brightness.) The rings are
   now sized on the ground (100 m radius, 3 px floor, 13 px cap) so they shrink as you zoom out,
   and the open ring draws at 70% strength; the cell-outline idea was dropped (DECISIONS
