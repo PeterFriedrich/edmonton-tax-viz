@@ -371,6 +371,14 @@ item says whether it is worth settling first.
   as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on desktop it
   overlaps the `#gridbusy` loading toast (bottom 22px, z 5) and wins. Render first, then decide.
 - [ ] **T-129. Rendering issues: take a good long look (Peter, S285, next session's first job)**
+  **S286–S287:** Peter named the Permitted height / floor area / Room to build lens, cells glitching at
+  high zoom and some rotations. Cause measured: the flat plane and grid z-fight (up to 3.8% of the
+  screen at z16.5 / 40° / 37°). Fix on `fix/flat-lens-zfight` (height + infill draw with
+  `depthTest:false`, pinned by `verify-flat-depth.js`), plus a camera readout on the full build.
+  Open: Peter's eyeball on his own GPU (send the readout if anything still flickers); measure the
+  other flat layers (`roads-ground`, `svc-plane`, `dev-plane`, `zoning-ground`, `uses-flat`,
+  `dev-neutral-plane`, `glass-plane`) with the A/B probe, checking draw order under any prisms first.
+  Items (1)–(4) below are still unexamined.
   Peter: "we need to work on the weird rendering issues next time. probably take a good long
   look at it." He did not list them; ASK which ones he means before fixing. Seen in S285 renders
   (`render-compare`, 1280×800): (1) station rings/squares draw THROUGH the translucent Options
