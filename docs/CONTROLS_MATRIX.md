@@ -564,7 +564,7 @@ change (`replaceState`).
 | `view=` | keys (default in **bold**; defaults are never written) |
 |---|---|
 | *(omitted)* **money** | `metric=`**total**/residential/nonresidential/value · `detail=`**hood**/grid/grid50 · `denom=`**ground**/lot · `scale=`**sqrt**/linear · `mode=change` with `window=`**long**/short |
-| development | `mode=infill`/`height`/`floorarea`/`room` · `metric=`units/permits/industrial · `window=`3yr/5yr/**long** · `detail=`hood/**grid** · `amenity=lrt,school` (Infill) or `lrt`/`lrt800` with `future=1` (Permitted height, floor area and Room to build) |
+| development | `mode=infill`/`height`/`floorarea`/`room` · `metric=`units/permits/industrial · `window=`3yr/5yr/**long** · `detail=`hood/**grid** · `amenity=lrt,school` (Infill) or `lrt`/`lrt800` with `future=1` (Permitted height, floor area and Room to build) · `rings=0` when "Show stations on the map" is unticked under an LRT band (both modes; one flag for all views, T-128) |
 | services | `on=`**roads**/…/`none` (comma list) · `colour=` one of those, written when ≥2 are on |
 | ratio | `denom=`**roads**/fire |
 | uses | `prisms=1` · ⚠️ `mode=height` (2026-12-01 → 12-02) forwards to `view=development&mode=height` |
