@@ -445,6 +445,8 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-12-03** — ⚠️ **AMENDED 2026-12-03 (S280): `#devmode` WRAPS to two lines, not a select; see the Room to build lens row.**
 - **2026-12-03** — **`assessment` and `property_info` download from Socrata's v3 export (`/api/v3/views/<id>/export.csv`), with display formatting stripped from declared `numeric_columns` at download and the run … … Rejected: SODA2 `/resource/<id>.csv`, which gives raw numbers but snake_case headers that ~30 readers would need changed.
 - **2026-12-03** — **Development gains a *Room to build* lens, after Permitted floor area: `#devmode` reads Housing built · Permitted floor area · Room to build · Permitted height · Infill opportunity, and the row …
+- **2026-12-04** — **Room to build's remaining wording is locked as proposed: title `Edmonton: Floor Area Built vs Permitted`, legend grey row `Not known`, button `Room to build` placed after Permitted floor area** …
+- **2026-12-04** — **On phones (<= 640 px) the work-in-progress badge shortens to `Beta build` / `Specialist (beta)` and sits right-aligned just above Copy link, at z-index 0; desktop keeps the long label at … … Rejected: the title tag, because "specialist beta" overflowed the title at 360 px and every title setter would need to keep it.
 
 ## Open work
 
@@ -494,7 +496,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 **README + licence follow-ons (OPEN 2026-10-05 S215, `docs/FINDINGS_readme_claims.md`)**
 
 **Light-mode audit follow-ons (OPEN 2026-10-09 S221, `docs/FINDINGS_light_mode.md`)**
-- **T-24. F3 (public): the Beta badge covers the phone legend and sheet.** Move or shrink it under 641 px; fix `build_site.py`'s "keeps clear of the legend" comment. load, so smoke goes red), and `test_every_themed_colour_has_a_light_value` checks every call has two same-length …
+- **T-125. Badge, pre-existing, found by the T-24 review (S281):** (a) between 641 and ~900 px (tablets, 844x390 landscape) the long label sits bottom-centre at z 9999 and may cover the legend, as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on …
 
 **Alpha-build notice on the specialist build (OPEN 2026-10-10 S227, Peter's ask; not scoped yet)**
 - **T-25. Anyone who lands on the specialist (full) build gets a pop-up on arrival.** Peter's wording: "you've been linked to the alpha build, experimental lenses intended for development or specialist use only". Full build only; the public build shows nothing. Peter called it a …
