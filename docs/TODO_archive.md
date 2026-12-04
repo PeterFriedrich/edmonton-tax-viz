@@ -8,6 +8,13 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-24. F3 (public): the Beta badge covers the phone legend and sheet.** ✅ Fixed S281
+  (Peter picked option A from renders): at <= 640 px the badge shows a short label ("Beta build" /
+  "Specialist (beta)") at 10 px, right-aligned above Copy link (`bottom: 130px`), at z-index 0 so
+  sheets and opened pods cover it; desktop unchanged. `build_site.py` comment corrected.
+  `verify-badge.js` (new; 44 checks public, 66 specialist, every offered view) and
+  `test_build_site.py` short-label asserts; 4 reintroduced bugs each red a named check.
+
 - [x] **T-124. ✅ Closed S280: PR #920 merged; refresh run 47206254618 green and deployed 2026-12-03 (live `value_grid.json` carries `built_far_known`; no deprecation issue filed). Move `assessment` and `property_info` to the v3 export, and warn on
   `Deprecation`/`Sunset` headers.** ⚠️ **The weekly refresh fails until this lands**
   (manual run 47197696511, 2026-12-03: "Download failed for: assessment, property_info").

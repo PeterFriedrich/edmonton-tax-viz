@@ -45,26 +45,46 @@ import subprocess
 from pathlib import Path
 
 # WIP badge, one per build with its own label. pointer-events:none so it never
-# eats a map click; bottom-centre keeps clear of the legend (bottom-left) and
-# the MapLibre attribution (bottom-right).
+# eats a map click. Desktop: bottom-centre, between the legend (bottom-left) and
+# the MapLibre attribution (bottom-right). Phones (<= 640 px, the app's own
+# breakpoint): the legend and the bottom-right pods fill that whole band, so the
+# badge shortens and sits right-aligned just above #share (bottom 96px + 28px
+# tall), at z-index 0 so the pods' menus and the bottom sheets (z 4) cover it
+# rather than it covering them (T-24, light-mode audit F3).
 BADGE_LABELS = {
     "public": "Beta build — work in progress",
     "full": "Specialist build (beta) — work in progress",
+}
+# The phone labels must stay distinct too: the badge is the reader's only
+# on-page cue to which build they are in.
+BADGE_SHORT = {
+    "public": "Beta build",
+    "full": "Specialist (beta)",
 }
 
 # The URL segment the specialist build is served at. ⚠️ NOT the build keyword —
 # see the module docstring. One level deep, always.
 FULL_DIR = "dev-build-full"
 
+BADGE_CSS = (
+    "#wip-badge{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);"
+    "z-index:9999;pointer-events:none;"
+    "font:600 11px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;"
+    "color:#f3e2b0;background:rgba(40,30,12,0.92);border:1px solid #6b5a2a;"
+    "border-radius:5px;padding:4px 10px}"
+    "#wip-badge .wip-short{display:none}"
+    "@media (max-width:640px){"
+    "#wip-badge{left:auto;right:22px;bottom:130px;transform:none;z-index:0;white-space:nowrap;"
+    "font-size:10px;padding:3px 8px}"
+    "#wip-badge .wip-long{display:none}#wip-badge .wip-short{display:inline}}"
+)
 
-def wip_badge(label: str) -> str:
+
+def wip_badge(mode: str) -> str:
     return (
-        '<div id="wip-badge" style="position:fixed;left:50%;bottom:10px;'
-        'transform:translateX(-50%);z-index:9999;pointer-events:none;'
-        "font:600 11px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;"
-        'color:#f3e2b0;background:rgba(40,30,12,0.92);border:1px solid #6b5a2a;'
-        'border-radius:5px;padding:4px 10px;">'
-        f'{label}</div>'
+        f"<style>{BADGE_CSS}</style>"
+        f'<div id="wip-badge"><span class="wip-long">{BADGE_LABELS[mode]}</span>'
+        f'<span class="wip-short">{BADGE_SHORT[mode]}</span></div>'
     )
 
 
@@ -77,7 +97,7 @@ def inject_badge(html: str, mode: str) -> str:
     body_end = html.rfind("</body>")
     if body_end < 0:
         raise SystemExit("build_site: no </body> in the source")
-    return html[:body_end] + f"  {wip_badge(BADGE_LABELS[mode])}\n" + html[body_end:]
+    return html[:body_end] + f"  {wip_badge(mode)}\n" + html[body_end:]
 
 BUILD_RE = re.compile(r'const DEFAULT_BUILD = "(?:public|full)";')
 STYLES_RE = re.compile(r'href="styles\.css"')

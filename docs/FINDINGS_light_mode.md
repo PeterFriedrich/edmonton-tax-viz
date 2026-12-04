@@ -135,6 +135,8 @@ Measured rects (light, 800 px high):
   Peter's call.
 
 **F3 — On phones, the "Beta build" badge covers the legend's last line and the bottom sheet's last lines. MEDIUM; public; pre-existing; both themes.**
+
+> **FIXED 2026-12-04 (S281, T-24).** On phones the badge shortens and sits above Copy link, below the sheets; `verify-badge.js` pins it. Item 5 of the comment fixes (the badge comment) is corrected in the same change.
 - **What it is:** `build_site.py` injects `#wip-badge` with `position:fixed;
   left:50%; bottom:10px; z-index:9999`. Its comment says bottom-centre "keeps
   clear of the legend (bottom-left)".
