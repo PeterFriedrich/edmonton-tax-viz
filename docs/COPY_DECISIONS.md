@@ -473,16 +473,16 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 | legend | label `Floor area the zoning permits`; classes `Up to 1.5× the lot` · `Up to 2×` · `Up to 2.5×` · `Up to 3.5×` · `Up to 5×` · `Over 5×` · `Limit not known` |
 | tooltip | `Permitted floor area {x}× the lot (FAR {x.xx})`; when `far_est_frac` > 0, muted `Estimated for {p}% of it: small-scale zones set no FAR limit, so site coverage × storeys stands in`; `Built {x}× the lot (FAR {x.xx})` |
 
-**BRB1 — Development → Room to build** (status: **blurb text locked — Peter, 2026-12-03, S278: "yeah this is all fine for now"; title, legend, tooltip and button wording PROPOSED, awaiting Peter's merge**; full build only, so `verify-height.js` checks the shape and the 400-character budget, at no band and at 800 m with future ticked). Same internal view as BH1/BF1 (`state.scale = "room"`), so P3 is BH1's P3 verbatim. 286 characters with no band, 352 at 800 m with a five-digit count. No "Grey =" sentence: the locked text has none, and the legend's grey row and the tooltip say why a cell is grey.
+**BRB1 — Development → Room to build** (status: **blurb, legend label and the tooltip's main line locked — Peter, 2026-12-03, S278: "yeah this is all fine for now"; title, the "Not known" grey row, the button label and its place after Permitted floor area: Peter, 2026-12-04, S281, from renders of the full build at 1280 and 360 px, both themes, with a hovered tooltip and the 600 m band; the tooltip's estimate and grey-cell lines are still PROPOSED (shown in that render, not asked)**; full build only, so `verify-height.js` checks the shape and the 400-character budget, at no band and at 800 m with future ticked). Same internal view as BH1/BF1 (`state.scale = "room"`), so P3 is BH1's P3 verbatim. 286 characters with no band, 352 at 800 m with a five-digit count. No "Grey =" sentence: the locked text has none, and the legend's grey row and the tooltip say why a cell is grey.
 
 | part | text |
 |---|---|
 | P1 | `Each 100 m cell's built floor area as a **share of what its zoning permits**. A low share means more room to build.` |
 | P2 | `In small-scale residential zones the permitted figure is our estimate from site coverage and storeys; setbacks usually allow less, so the room shown is the most it could be.` |
 | P3 (band on) | as BH1 |
-| title (proposed) | `Edmonton: Floor Area Built vs Permitted` |
-| button (proposed) | `Room to build` |
-| legend | label `% of permitted floor area built` (locked S278); classes `Up to 15%` · `Up to 20%` · `Up to 25%` · `Up to 35%` · `Up to 100%` · `Over 100%` · `Not known` (proposed: "Limit not known" would be wrong for a cell greyed by a missing built floor area) |
+| title | `Edmonton: Floor Area Built vs Permitted` |
+| button | `Room to build` |
+| legend | label `% of permitted floor area built` (locked S278); classes `Up to 15%` · `Up to 20%` · `Up to 25%` · `Up to 35%` · `Up to 100%` · `Over 100%` · `Not known` ("Limit not known" would be wrong for a cell greyed by a missing built floor area) |
 | tooltip | `Built {b} of {p} permitted ({s}%)` (locked S278); muted, when `far_est_frac` > 0: `Permitted figure estimated for {p}% of it: small-scale zones set no FAR limit, so site coverage × storeys stands in`; grey cells: `No built floor area recorded on the known land — not coloured`, or floor area's two grey lines |
 
 Already open elsewhere and on the public default blurb: **J1** (*"class-differential
