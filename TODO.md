@@ -370,7 +370,22 @@ item says whether it is worth settling first.
   (tablets, 844x390 landscape) the long label sits bottom-centre at z 9999 and may cover the legend,
   as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on desktop it
   overlaps the `#gridbusy` loading toast (bottom 22px, z 5) and wins. Render first, then decide.
+- [ ] **T-129. Rendering issues: take a good long look (Peter, S285, next session's first job)**
+  Peter: "we need to work on the weird rendering issues next time. probably take a good long
+  look at it." He did not list them; ASK which ones he means before fixing. Seen in S285 renders
+  (`render-compare`, 1280×800): (1) station rings/squares draw THROUGH the translucent Options
+  panel and the legend (deck overlay sits above the chrome's see-through background; S284
+  called this "not a bug", worth re-deciding); (2) at the home zoom the 3D tilt squashes rings
+  into ellipses; (3) a layer that changes class under a reused deck id kept its old drawing
+  (the ring halo stayed under the cell squares until the ids split; check other id reuse);
+  (4) the grid is EPSG:3400 binned and drawn axis-aligned, so drawn cells overlap/gap ~2 m per
+  cell against the rotated lattice. Start by rendering the reported views at phone and desktop
+  in both themes, then list every oddity before touching code.
 - [ ] **T-128. LRT station rings: #933 review leftovers (legend, verify, fetch retry)**
+  **Trial open (S285):** `&marker=cell` (full build only) outlines the station's own 100 m cell
+  once a cell is ≥ 8 px, ring below that. Peter compares and picks; delete the loser
+  (`state.lrtMarker`, `lrtCellOutline`, `lrtStationCells`, the `marker` hash key, the moveend
+  hook). 23 of 49 stations sit on no grid cell, so their square outlines blank map.
   (Peter, S284 "tough on our resolution"; S285 settled the size and brightness.) The rings are
   now sized on the ground (100 m radius, 3 px floor, 13 px cap) so they shrink as you zoom out,
   and the open ring draws at 70% strength; the cell-outline idea was dropped (DECISIONS
