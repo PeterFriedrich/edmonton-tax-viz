@@ -1,13 +1,15 @@
-// Verify the flat lenses draw in layer order, not by depth test (T-129,
-// 2026-12-04). Permitted height and Infill are all-flat: a plane, then grid
-// cells on the same z=0 surface. Depth-tested, deck's per-layer polygon offset
-// did not keep them apart, and at z16.5 / 40° tilt / 37° rotation the plane hid
-// 3.8% of the screen (38,965 px at 1280x800) in patches that moved with the
-// rotation. FULL BUILD ONLY (the lens row is):
+// Verify flat layers draw in layer order, not by depth test (T-129,
+// 2026-12-04). Depth-tested, deck's per-layer polygon offset did not keep
+// coplanar layers apart: on the all-flat height lens at z16.5 / 40° tilt / 37°
+// rotation the plane hid 3.8% of the screen (38,965 px at 1280x800) in patches
+// that moved with the rotation. Overlapping features inside ONE layer fought
+// too (zoning, road segments). Rule: every flat layer drawn before the first
+// extruded layer skips the depth test; extruded prisms keep it.
+// FULL BUILD ONLY (the height/infill lens row is):
 //   node verify.js --serve <site> --page dev-build-full/index.html flat-depth
-// Two checks per lens. The pixel one is the real one: the same frame drawn as
-// shipped and with depth testing forced off everywhere must match, because on
-// a flat lens depth can only ever decide a tie it gets wrong.
+// Two checks per lens. The flag check covers every view. The pixel check runs
+// where a fight was measured: the frame drawn as shipped and with those flat
+// layers' depth test forced off must match. It proves the flag takes effect.
 const { chromium } = require('playwright');
 const [url] = process.argv.slice(2);
 
@@ -17,18 +19,32 @@ function check(name, ok, detail) {
   ok ? pass++ : fail++;
 }
 
-// The worst camera the T-129 sweep found, before the fix.
-const CAMERA = { center: [-113.50, 53.545], zoom: 16.5, pitch: 40, bearing: 37 };
-// Drawn last over the flat data and still depth-tested on purpose; with nothing
-// under it writing depth it always passes, so it cannot fight.
+const CENTER = [-113.50, 53.545];
+// Drawn last and still depth-tested on purpose; on a flat lens nothing under
+// it writes depth, so it always passes and cannot fight.
 const DEPTH_OK = new Set(['reference-highway']);
-// Measured after the fix: 0 px at this camera. A little room for SwiftShader.
+// Measured after the fix: 0 px at each camera. A little room for SwiftShader.
 const MAX_DIFF_PX = 50;
 
+// cam: the worst camera the pre-fix A/B sweep found for that view (px differing
+// then). No cam: no fight was measured, flag check only.
 const LENSES = [
-  { name: 'height', hash: 'view=development&mode=height', must: ['height-plane', 'height-grid'] },
+  { name: 'height', hash: 'view=development&mode=height', must: ['height-plane', 'height-grid'],
+    cam: { zoom: 16.5, pitch: 40, bearing: 37 } },                   // 38,965 px
   { name: 'infill + LRT band', hash: 'view=development&mode=infill&amenity=lrt',
-    must: ['infill-plane', 'infill-amenity-grid'] },
+    must: ['infill-plane', 'infill-amenity-grid'], cam: { zoom: 16.5, pitch: 40, bearing: 37 } },
+  { name: 'uses', hash: 'view=uses', must: ['zoning-ground'],
+    cam: { zoom: 15, pitch: 60, bearing: -18 } },                    // 3,473 px
+  { name: 'services roads', hash: 'view=services', must: ['roads-ground'],
+    cam: { zoom: 12, pitch: 60, bearing: 37 } },                     // 1,458 px
+  { name: 'uses prisms', hash: 'view=uses&prisms=1', must: ['zoning-ground', 'uses-res-prisms'] },
+  { name: 'services roads + storm', hash: 'view=services&on=roads,storm&colour=storm',
+    must: ['svc-plane', 'roads-ground'] },
+  { name: 'development hood', hash: 'view=development&detail=hood', must: ['dev-plane'] },
+  { name: 'development grid', hash: 'view=development', must: ['dev-neutral-plane', 'dev-grid-cells'] },
+  { name: 'Glass', hash: 'view=money&detail=grid', must: ['glass-plane', 'glass-grid'] },
+  { name: 'money', hash: 'view=money', must: ['metric-extrusion'] },
+  { name: 'ratio', hash: 'view=ratio', must: ['roads-ground', 'ratio-extrusion'] },
 ];
 
 (async () => {
@@ -58,19 +74,28 @@ const LENSES = [
     const missing = lens.must.filter(id => !ids.includes(id));
     check(`${lens.name}: precondition — the flat layers under test are drawn`, !missing.length,
       missing.length ? `missing ${missing.join(', ')}; drawn ${ids.join(', ')}` : '');
-    const extruded = layers.filter(l => l.extruded).map(l => l.id);
-    check(`${lens.name}: nothing is extruded (the lens is flat)`, !extruded.length, extruded.join(', '));
-    const tested = layers.filter(l => l.depthTest !== false && !DEPTH_OK.has(l.id)).map(l => l.id);
+    // Flat = not extruded and drawn before the first extruded layer.
+    const k = layers.findIndex(l => l.extruded);
+    const flat = layers.filter((l, i) => !l.extruded && (k < 0 || i < k)).map(l => l.id);
+    const late = lens.must.filter(id => !flat.includes(id) && !layers.find(l => l.id === id && l.extruded));
+    check(`${lens.name}: the flat layers under test draw before any prism`, !late.length, late.join(', '));
+    const tested = layers.filter(l => flat.includes(l.id) && l.depthTest !== false && !DEPTH_OK.has(l.id))
+      .map(l => l.id);
     check(`${lens.name}: every flat layer draws with depthTest:false`, !tested.length,
       tested.length ? `depth-tested: ${tested.join(', ')}` : '');
+    if (!lens.cam) { check(`${lens.name}: no page errors`, !errors.length, errors.join(' | ')); await page.close(); continue; }
+    const CAMERA = { center: CENTER, ...lens.cam };
 
     // Map pixels only: hide the HTML chrome.
     await page.addStyleTag({ content: 'body > *:not(#map){visibility:hidden !important} .maplibregl-ctrl{display:none}' });
     await page.evaluate(c => map.jumpTo(c), CAMERA);
     await page.waitForTimeout(2500);
     const shipped = await page.screenshot();
-    await page.evaluate(() => overlay.setProps({ layers: buildLayers().map(l =>
-      l.clone({ parameters: { ...(l.props.parameters || {}), depthTest: false } })) }));
+    await page.evaluate(() => {
+      const ls = buildLayers(), k = ls.findIndex(l => l.props.extruded);
+      overlay.setProps({ layers: ls.map((l, i) => !l.props.extruded && (k < 0 || i < k)
+        ? l.clone({ parameters: { ...(l.props.parameters || {}), depthTest: false } }) : l) });
+    });
     await page.waitForTimeout(2000);
     const ordered = await page.screenshot();
     await page.evaluate(() => overlay.setProps({ layers: buildLayers() }));
