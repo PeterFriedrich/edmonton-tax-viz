@@ -370,16 +370,14 @@ item says whether it is worth settling first.
   (tablets, 844x390 landscape) the long label sits bottom-centre at z 9999 and may cover the legend,
   as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on desktop it
   overlaps the `#gridbusy` loading toast (bottom 22px, z 5) and wins. Render first, then decide.
-- [ ] **T-128. LRT station marker: decide hollow ring vs the station's own cell outlined past a zoom threshold**
-  (Peter, S284, after #933 shipped hollow rings while an LRT band is on: "that's tough on our
-  resolution"). A 7 px-minimum ring covers many 100 m cells at the home zoom. A web search found no
-  published rule for this case; the recommended option is to outline the station's own 100 m
-  cell (the heatmap selected-cell convention) and show it only once a cell is about 8 px or wider
-  (around z13, NOT yet measured), drawing nothing or a tiny ring below that. Other options weighed:
-  tip-anchored pin, on-demand reveal, track lines, a small high-contrast disc. Peter has not
-  picked yet. `web/data/lrt_stations.json` stays either way; only `lrtStationRingLayers` changes.
-  Also open from the #933 review: no legend line or tooltip names the rings (a COPY_DECISIONS row),
-  no verify script pins their gates, and a failed fetch never retries (same as the sibling fetches).
+- [ ] **T-128. LRT station rings: tune line thinness; #933 review leftovers**
+  (Peter, S284 "tough on our resolution"; S285 settled the size and brightness.) The rings are
+  now sized on the ground (100 m radius, 3 px floor, 13 px cap) so they shrink as you zoom out,
+  and the open ring draws at 70% strength; the cell-outline idea was dropped (DECISIONS
+  2026-12-04). Open: Peter wants to try thinner lines next ("we can also mess with thinness
+  after"). Also open from the #933 review: no legend line or tooltip names the rings (a
+  COPY_DECISIONS row), no verify script pins their gates, and a failed fetch never retries
+  (same as the sibling fetches).
 - [ ] **T-127. Decide whether a long re-snap to the main road network should count as walk**
   (Peter, S283: "we could think about the cost some other time"). Since T-126 a property by an
   unjoined road fragment re-snaps to the main network and the straight-line hop counts as walk:

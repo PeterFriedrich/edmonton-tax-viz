@@ -4217,18 +4217,20 @@
           getLineColor: (c => [c[0], c[1], c[2], Math.round(c[3] * fade)])(tc(col)),
           lineWidthUnits: "pixels",
           getLineWidth: w,
-          getRadius: 60,
-          // deck centres the stroke on the radius, so the hole is about
-          // 2 × (radius − halo/2): 7 px keeps ~10 px of the cell visible at the
-          // home zoom, where 5 px left ~3 px and the ring read as a dot.
-          radiusMinPixels: 7,
+          // Sized on the ground so rings shrink as you zoom out (Peter, T-128: a
+          // fixed 7 px ring hid too many cells at the home zoom). 100 m is ~4 px
+          // at z12, ~9 px at z13; the 3 px floor keeps a station a dot, not gone.
+          getRadius: 100,
+          radiusMinPixels: 3,
           radiusMaxPixels: 13,
           updateTriggers: { getLineColor: [state.theme] },
           pickable: false,
           parameters: { depthTest: false },
         }));
       return [...(lrtFuture() ? ring("future", lrtStationsData.future, 1.25, 0.6) : []),
-              ...ring("open", lrtStationsData.open, 2, 1)];
+              // Open at 0.7, not full strength: a full-white ring outshone the
+              // cells (Peter, T-128); the width still tells open from future.
+              ...ring("open", lrtStationsData.open, 2, 0.7)];
     }
     function ensureLrtStations() {
       lrtStationsFetch ??= fetch(LRT_STATIONS_URL)
