@@ -82,6 +82,15 @@ def test_two_lists_sort_on_their_own_question():
     assert list(uz_out["station"]) == list(ub_out["station"]) == ["Few"]
 
 
+def test_not_ranked_says_which_list():
+    """Ranked on floor area but short of known built FAR: missing from the underbuilt list only."""
+    rows = _known("Half", 1.35, 0.2, n=srr.MIN_KNOWN - 1)
+    rows += [("Half", 300.0, 1.0, 1.35, 1.0, None)]
+    s = srr.summarise(_cells(rows), 600, ["Half"])
+    not_ranked = srr.render(s, 600, "2026-01-01").split("### Not ranked")[1]
+    assert "| Half | underbuilt | 10 | 10 | 9 |" in not_ranked
+
+
 def test_write_section_keeps_hand_prose(tmp_path):
     doc = tmp_path / "d.md"
     doc.write_text(f"intro\n{srr.BEGIN}\nold\n{srr.END}\noutro\n")
