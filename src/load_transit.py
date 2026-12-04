@@ -569,6 +569,34 @@ def load_future_lrt_stations(csv_path: str | Path, open_stations: pd.DataFrame) 
     })
 
 
+def export_lrt_stations_web(
+    open_stations: pd.DataFrame, future: pd.DataFrame | None, out_path: str | Path,
+) -> tuple[int, int]:
+    """Write the LRT station rings for the grid lenses' LRT bands:
+    ``{"open": [[lon, lat, name], ...], "future": [...]}``.
+
+    Takes the SAME frames the walk distances are measured from, so a ring marks
+    exactly a station the band counts. ``transit_stations.json`` is not that
+    set: it carries the transit centres too. Returns (open, future) counts.
+    """
+    def rows(df):
+        if df is None:
+            return []
+        return [[round(float(x), 5), round(float(y), 5), str(n)]
+                for x, y, n in zip(df["longitude"], df["latitude"], df["station_name"])]
+
+    out = {"open": rows(open_stations), "future": rows(future)}
+    if not out["open"]:
+        raise ValueError("no open LRT stations to export")
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
+    logger.info("Wrote %d open + %d future LRT stations to %s",
+                len(out["open"]), len(out["future"]), out_path)
+    return len(out["open"]), len(out["future"])
+
+
 # Closest a future station sits to an OPEN one on the 2026-12 data is 321 m
 # (Alex Decoteau to Corona); a station that has opened lands within metres of
 # its own GTFS parent.
