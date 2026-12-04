@@ -74,7 +74,8 @@ BADGE_CSS = (
     "border-radius:5px;padding:4px 10px}"
     "#wip-badge .wip-short{display:none}"
     "@media (max-width:640px){"
-    "#wip-badge{left:auto;right:22px;bottom:130px;transform:none;z-index:0;white-space:nowrap}"
+    "#wip-badge{left:auto;right:22px;bottom:130px;transform:none;z-index:0;white-space:nowrap;"
+    "font-size:10px;padding:3px 8px}"
     "#wip-badge .wip-long{display:none}#wip-badge .wip-short{display:inline}}"
 )
 

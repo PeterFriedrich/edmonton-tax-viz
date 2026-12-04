@@ -366,8 +366,6 @@ item says whether it is worth settling first.
 - ✅ **F2 fixed S234 (Peter: drop the row below the title):** `syncControlsTop` measures whether
   `#views` reaches the title, mill rates or search/? buttons, and drops `#controls` under them
   if so (no fixed band). `syncTemporalPos` clears any control row in its column.
-- [ ] **T-24. F3 (public): the Beta badge covers the phone legend and sheet.** Move or shrink it
-  under 641 px; fix `build_site.py`'s "keeps clear of the legend" comment.
 - ✅ **F4 fixed S222:** `themed()` throws on a missing or mis-sized light value (the page dies at
   load, so smoke goes red), and `test_every_themed_colour_has_a_light_value` checks every call
   has two same-length arrays. RIVER, ARTERIAL and HOVER mutants each red the pytest; the HOVER
@@ -3711,6 +3709,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-24. F3 (public): the Beta badge covers the phone legend and sheet.** · `docs/TODO_archive.md`
 
 - [x] **T-124. Move `assessment` and `property_info` to the v3 export; warn on `Deprecation`/`Sunset`** — closed S280: PR #920, refresh 47206254618 green and deployed — 2026-12-03 · `docs/TODO_archive.md`
 

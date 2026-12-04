@@ -359,7 +359,7 @@ were the audits' own errors, and 10 audits started from a false premise.
 | 10-09 S221 | Light mode F1: hover tooltip renders on deck's inline slate; light muted lines 1.2:1, name 2.2:1 (`.tip` surface never applied since 06-25) | render | yes | scoped | fixed |
 | 10-09 S221 | Light mode F1b: `test_light_inks_are_legible` checks `--ink-tip`/`--read-bg`, a pair the tooltip never renders with | guard-blind | no | scoped | open |
 | 10-09 S221 | Light mode F2: 641–~930 px, title column covers the view buttons; #698 widened the band ~40 px | render | yes | scoped | open |
-| 10-09 S221 | Light mode F3: Beta badge covers the phone legend's last line and the sheet's last lines; build_site comment says it keeps clear | render | yes | side | open |
+| 10-09 S221 | Light mode F3: Beta badge covers the phone legend's last line and the sheet's last lines; build_site comment says it keeps clear | render | yes | side | fixed S281 (T-24) |
 | 10-09 S221 | Light mode F4: a `themed()` colour with no light value passes pytest and the light smoke when `undefined` does not crash | guard-blind | latent | scoped | fixed |
 | 10-09 S221 | Light mode F5: revenue-mix greys on the light reading panel 1.3:1 / 1.7:1 (dark 2.1 / 3.7); never measured vs a panel | render | yes | scoped | open |
 | 10-09 S221 | Light mode F6: forced-dark browsers repaint the stored-light chrome (no `color-scheme` declared) | render | yes | scoped | fixed |

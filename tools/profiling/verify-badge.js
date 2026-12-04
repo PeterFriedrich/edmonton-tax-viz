@@ -19,7 +19,6 @@ const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swif
               '--ignore-gpu-blocklist', '--enable-webgl'];
 const PHONES = [[360, 780], [390, 844]];
 const DESKTOP = [1280, 800];
-const VIEWS = ['money', 'development'];
 
 (async () => {
   let fail = 0, ran = 0;
@@ -55,7 +54,8 @@ const VIEWS = ['money', 'development'];
     const long = vis(b.querySelector('.wip-long')), short = vis(b.querySelector('.wip-short'));
     return { badge: box(vis(b)), others, long: !!long, short: !!short,
              text: (long || short) ? (long ? b.querySelector('.wip-long') : b.querySelector('.wip-short')).textContent : '',
-             z: getComputedStyle(b).zIndex, w: innerWidth, h: innerHeight };
+             z: getComputedStyle(b).zIndex, w: innerWidth, h: innerHeight,
+             views: [...document.querySelectorAll('#views [data-view]')].filter(v => vis(v)).map(v => v.dataset.view) };
   };
   const overlap = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
   const hits = m => Object.entries(m.others).filter(([, o]) => overlap(m.badge, o)).map(([k]) => k);
@@ -84,6 +84,9 @@ const VIEWS = ['money', 'development'];
       process.exit(1);
     }
 
+    // Every view this build offers: the bottom-left cluster's height differs per
+    // view (legend lines, checkboxes), and the specialist build offers more.
+    const VIEWS = first.views;
     for (const [w, h] of PHONES) for (const view of VIEWS) {
       const { ctx, page } = await open(w, h, view);
       const m = await page.evaluate(measure);
