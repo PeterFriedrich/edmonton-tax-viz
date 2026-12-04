@@ -51,6 +51,7 @@ from load_transit import (
     load_future_lrt_stations,
     export_transit_stations_web,
     export_transit_lines_web,
+    export_lrt_stations_web,
 )
 from load_permits import load_permits, export_dev_grid, export_dev_history
 from load_schools import load_schools
@@ -129,6 +130,7 @@ DEV_HISTORY_WEB_OUT = ROOT / "web/data/dev_history.json"
 FIRE_STATIONS_WEB_OUT = ROOT / "web/data/fire_stations.json"
 TRANSIT_STATIONS_WEB_OUT = ROOT / "web/data/transit_stations.json"
 TRANSIT_LINES_WEB_OUT = ROOT / "web/data/lrt_lines.json"
+LRT_STATIONS_WEB_OUT = ROOT / "web/data/lrt_stations.json"
 TEMPORAL_WEB_OUT = ROOT / "web/data/temporal.json"
 # Committed, not under web/ — see src/load_temporal.write_archive.
 TEMPORAL_ARCHIVE = ROOT / "data/temporal_archive.json"
@@ -546,11 +548,11 @@ def run(
                 # Open plus under-construction stations, for Permitted height's
                 # "count stations under construction" option. A separate column,
                 # not a replacement: the default stays the stations you can ride.
+                future = None
                 if FUTURE_LRT_CSV.exists():
-                    amenities["dist_lrt_future_m"] = pd.concat([
-                        amenities["dist_lrt_m"],
-                        load_future_lrt_stations(FUTURE_LRT_CSV, amenities["dist_lrt_m"]),
-                    ], ignore_index=True)
+                    future = load_future_lrt_stations(FUTURE_LRT_CSV, amenities["dist_lrt_m"])
+                    amenities["dist_lrt_future_m"] = pd.concat(
+                        [amenities["dist_lrt_m"], future], ignore_index=True)
                 else:
                     logger.warning("%s not found — no dist_lrt_future_m column", FUTURE_LRT_CSV)
             if (
@@ -569,6 +571,10 @@ def run(
                     col: network_distance_m(graph, grid_input, points, col)
                     for col, points in amenities.items()
                 })
+                # The rings drawn under an LRT band: the frames the distances just
+                # used, written only once those distances exist.
+                if "dist_lrt_m" in amenities:
+                    export_lrt_stations_web(amenities["dist_lrt_m"], future, LRT_STATIONS_WEB_OUT)
         elif amenity_distances:
             logger.warning(
                 "Roads file not found (%s) — no amenity-distance columns on the grid",

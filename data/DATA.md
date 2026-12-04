@@ -2282,7 +2282,9 @@ STALE SILENTLY** while the two board feeds refresh weekly. Open in
   station has at least one `location_type == 2` **street entrance** child, and
   those three have none. 30 stations survive. ⚠️ **The 58 `location_type == 1`
   stops are a DIFFERENT and wrong set** — that one mixes LRT with bus transit
-  centres, and it is what the `transit_stations.json` context dots draw.
+  centres, and it is what the `transit_stations.json` context dots draw. The
+  30-station set (plus the hand-kept future stations) is what
+  `web/data/lrt_stations.json` carries: the rings drawn while an LRT band is on.
 - ⚠️ **Railway centrelines are excluded from the road graph on purpose.** Routing
   over them lets a walk travel *along the LRT track* to reach an LRT station.
   Dropping alleys + railways also leaves the graph better connected: 163,841

@@ -2026,6 +2026,8 @@
     let transitStationsFetch = null; // in-flight fetch guard; missing file => no dots
     let lrtLinesData = null;         // lazy-fetched LRT track lines (transit on)
     let lrtLinesFetch = null;        // in-flight fetch guard; missing file => no lines
+    let lrtStationsData = null;      // lazy-fetched LRT station rings (an LRT band on)
+    let lrtStationsFetch = null;     // in-flight fetch guard; missing file => no rings
     let bikeLinesData = null;        // lazy-fetched bike network (bike on)
     let bikeLinesFetch = null;       // in-flight fetch guard; missing file => no lines
     let temporalData = null;   // hood x year assessment history; missing file => lens absent
@@ -4191,6 +4193,53 @@
         .catch(() => {});
     }
 
+    // LRT station rings, drawn while an LRT band is on (Infill, Permitted
+    // height): the stations the band measures from, the same frames as
+    // dist_lrt_m / dist_lrt_future_m (main.py). HOLLOW so the cell a station
+    // sits in keeps its colour; a halo in the other theme colour keeps the ring
+    // readable on any palette. Future stations are thinner and fainter, and only
+    // drawn when the band counts them. Not pickable: the cells keep the hover.
+    const LRT_RING_COLOR = themed([255, 255, 255, 240], [20, 20, 20, 240]);
+    const LRT_RING_HALO = themed([0, 0, 0, 170], [255, 255, 255, 210]);
+    const LRT_STATIONS_URL = "./data/lrt_stations.json";
+    const lrtRingsOn = () => amenityOn().some(k => k === "lrt" || k === "lrt800");
+    function lrtStationRingLayers() {
+      if (!lrtRingsOn()) return [];
+      if (!lrtStationsData) { ensureLrtStations(); return []; }
+      const ring = (id, data, width, fade) => [["halo", LRT_RING_HALO, width + 2],
+                                               ["ring", LRT_RING_COLOR, width]]
+        .map(([part, col, w]) => new deck.ScatterplotLayer({
+          id: `lrt-${id}-${part}`,
+          data,
+          getPosition: d => [d[0], d[1]],
+          filled: false,
+          stroked: true,
+          getLineColor: (c => [c[0], c[1], c[2], Math.round(c[3] * fade)])(tc(col)),
+          lineWidthUnits: "pixels",
+          getLineWidth: w,
+          getRadius: 60,
+          // deck centres the stroke on the radius, so the hole is about
+          // 2 × (radius − halo/2): 7 px keeps ~10 px of the cell visible at the
+          // home zoom, where 5 px left ~3 px and the ring read as a dot.
+          radiusMinPixels: 7,
+          radiusMaxPixels: 13,
+          updateTriggers: { getLineColor: [state.theme] },
+          pickable: false,
+          parameters: { depthTest: false },
+        }));
+      return [...(lrtFuture() ? ring("future", lrtStationsData.future, 1.25, 0.6) : []),
+              ...ring("open", lrtStationsData.open, 2, 1)];
+    }
+    function ensureLrtStations() {
+      lrtStationsFetch ??= fetch(LRT_STATIONS_URL)
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          lrtStationsData = d;
+          if (d && lrtRingsOn()) overlay.setProps({ layers: buildLayers() });
+        })
+        .catch(() => {});
+    }
+
     // The dedicated bike network (SPEC_services.md "Transportation lens"): a
     // CONTEXT layer in the LRT-lines mould — geometry only, carrying no value.
     // The metric lives on the hood plane (bike_m_per_acre), so this just shows
@@ -4951,7 +5000,7 @@
           pickable: false,
         });
         return gridData && gridData.hasScale
-          ? [plane, heightGridLayer(), ...labelLayer()]
+          ? [plane, heightGridLayer(), ...lrtStationRingLayers(), ...labelLayer()]
           : [plane, ...labelLayer()];
       }
       if (state.view === "uses") {
@@ -5069,7 +5118,7 @@
         // the plane itself never changes.
         return [infillPlaneLayer(),
                 ...(gridData && amenityActive() ? [amenityHighlightGridLayer()] : []),
-                hoodHoverLayer(), ...labelLayer()];
+                hoodHoverLayer(), ...lrtStationRingLayers(), ...labelLayer()];
       }
 
       if (state.view === "change") {

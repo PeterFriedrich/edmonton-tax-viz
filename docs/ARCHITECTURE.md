@@ -88,7 +88,11 @@ point-in-polygon) and produces a per-hood column merged in
 `join_and_calculate` (`transit_dep_total`; `transit_dep_per_acre` computed
 there). It also exports the location_type-1 stations (LRT + transit
 centres) to `web/data/transit_stations.json` for the Services view's
-context dots. Full module section below.
+context dots. `export_lrt_stations_web` writes the 30 passenger LRT stations
+plus the under-construction set to `web/data/lrt_stations.json`
+(`{"open": [[lon, lat, name], ...], "future": [...]}`), from the same frames the
+amenity distances use, for the rings drawn under an LRT band. Full module
+section below.
 
 **Also in the flow (water lens, built 2026-07-07):** `load_water.py` reads
 the assessment CSV (scope classes, roll points) plus the property-info CSV

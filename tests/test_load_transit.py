@@ -10,6 +10,7 @@ from shapely.geometry import Polygon
 sys.path.insert(0, "src")
 from load_transit import (
     derive_lrt_stations,
+    export_lrt_stations_web,
     export_transit_lines_web,
     export_transit_stations_web,
     load_future_lrt_stations,
@@ -469,3 +470,36 @@ def test_future_stations_tooltip_matches_the_file():
     assert "Valley Line West (16 stops" in tip
     for name in df.loc[df["line"] != "Valley Line West", "station_name"]:
         assert name in tip, name
+
+
+# --- export_lrt_stations_web --------------------------------------------------
+
+
+def _lrt_frame(rows):
+    return pd.DataFrame(rows, columns=["station_name", "latitude", "longitude"])
+
+
+def test_lrt_station_export_keeps_open_and_future_apart(tmp_path):
+    out_path = tmp_path / "web" / "lrt_stations.json"
+    n = export_lrt_stations_web(
+        _lrt_frame([["Central Station", 53.541041, -113.491721]]),
+        _lrt_frame([["Glenora", 53.5426, -113.5545], ["Lewis Farms", 53.52308, -113.66633]]),
+        out_path,
+    )
+    assert n == (1, 2)
+    assert json.loads(out_path.read_text(encoding="utf-8")) == {
+        "open": [[-113.49172, 53.54104, "Central Station"]],
+        "future": [[-113.5545, 53.5426, "Glenora"], [-113.66633, 53.52308, "Lewis Farms"]],
+    }
+
+
+def test_lrt_station_export_without_a_future_set_writes_an_empty_list(tmp_path):
+    out_path = tmp_path / "lrt_stations.json"
+    assert export_lrt_stations_web(
+        _lrt_frame([["Central Station", 53.54, -113.49]]), None, out_path) == (1, 0)
+    assert json.loads(out_path.read_text(encoding="utf-8"))["future"] == []
+
+
+def test_lrt_station_export_refuses_no_open_stations(tmp_path):
+    with pytest.raises(ValueError, match="no open LRT stations"):
+        export_lrt_stations_web(_lrt_frame([]), None, tmp_path / "out.json")
