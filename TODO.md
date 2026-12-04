@@ -375,10 +375,10 @@ item says whether it is worth settling first.
   high zoom and some rotations. Cause measured: the flat plane and grid z-fight (up to 3.8% of the
   screen at z16.5 / 40° / 37°). Fix on `fix/flat-lens-zfight` (height + infill draw with
   `depthTest:false`, pinned by `verify-flat-depth.js`), plus a camera readout on the full build.
-  Open: Peter's eyeball on his own GPU (send the readout if anything still flickers); measure the
-  other flat layers (`roads-ground`, `svc-plane`, `dev-plane`, `zoning-ground`, `uses-flat`,
-  `dev-neutral-plane`, `glass-plane`) with the A/B probe, checking draw order under any prisms first.
-  Items (1)–(4) below are still unexamined.
+  S288: the other flat layers measured (zoning 3,473 px, roads 1,458, uses prisms 341) and fixed
+  the same way, so every flat layer under any prism skips the depth test; the verify covers 11 views.
+  Open: Peter's eyeball on his own GPU after #940 merges (send the readout if anything still
+  flickers). Items (1)–(4) below are still unexamined.
   Peter: "we need to work on the weird rendering issues next time. probably take a good long
   look at it." He did not list them; ASK which ones he means before fixing. Seen in S285 renders
   (`render-compare`, 1280×800): (1) station rings/squares draw THROUGH the translucent Options
