@@ -2290,9 +2290,16 @@ STALE SILENTLY** while the two board feeds refresh weekly. Open in
 - **`responsible_party` is NOT filtered here**, unlike `load_roads`. That filter
   exists there because the services lens measures what the City maintains; a
   provincial or private road is still walkable, and excluding it carves holes.
-- **440 of 439,685 properties (0.1%) cannot reach any amenity** over the graph —
-  they sit in one of the 17 disconnected fragments. They emit `null`, never a
-  large sentinel a filter would read as a real "far away".
+- **Every point snaps to the LARGEST component only** (T-126, 2026-12-04). The
+  graph has 15 components; the other 14 are 2–68-node fragments the centreline
+  file leaves unjoined. Snapping to the nearest node of ANY component had
+  stranded University Station (2-node fragment) and Churchill Stop (4-node), so
+  cells near them read the walk to the next station, and left 331 of 439,622
+  properties (0.08%) with a `null` distance. Re-snapping adds the straight line
+  to the main network (+11 m median, +150 m max for those properties), so it
+  can only overstate. Each re-snapped amenity is logged by name, properties as
+  one count. Measured effect on the 100 m grid: LRT 113 cells changed, 11 into
+  the 600 m band, none out; schools 23 cells, none across 600 m.
 - **Points snap to the nearest graph NODE, not the nearest point on an edge.**
   Measured over 20,000 real properties: median 3.5 m of excess, p90 35 m, p99
   67 m, 0.19% over 100 m. It always ADDS distance, so the error direction

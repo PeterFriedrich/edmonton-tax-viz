@@ -370,14 +370,11 @@ item says whether it is worth settling first.
   (tablets, 844x390 landscape) the long label sits bottom-centre at z 9999 and may cover the legend,
   as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on desktop it
   overlaps the `#gridbusy` loading toast (bottom 22px, z 5) and wins. Render first, then decide.
-- [ ] **T-126. Two LRT stations snap onto dead road-graph fragments, so `dist_lrt_m` never reaches
-  them** (pre-existing, found by the T-123 step 4 review, S282). University Station snaps 24 m onto a
-  2-node component and the Valley Line's Churchill Stop 26 m onto a 4-node one (`amenity_distance._snap`
-  takes the nearest node of any component); cells near them read the walk to the next station.
-  Re-snapping both to the main component (40 m and 27 m) moves ~10 cells into the 600 m band and 14
-  into 800 m (cell-centre proxy, scratch). Served: the LRT bands in Infill and the scale lenses. Fix
-  candidate: snap amenities to the largest component only, with a WARN naming each re-snap. Check
-  schools for the same fault first.
+- [ ] **T-127. Decide whether a long re-snap to the main road network should count as walk**
+  (Peter, S283: "we could think about the cost some other time"). Since T-126 a property by an
+  unjoined road fragment re-snaps to the main network and the straight-line hop counts as walk:
+  +11 m median, +150 m max over 331 properties (2026-12-04). Options when this comes up: leave it;
+  cap the hop and emit `null` past it; or flag those cells. Small (≤ 25 cells), so not urgent.
 - ✅ **F4 fixed S222:** `themed()` throws on a missing or mis-sized light value (the page dies at
   load, so smoke goes red), and `test_every_themed_colour_has_a_light_value` checks every call
   has two same-length arrays. RIVER, ARTERIAL and HOVER mutants each red the pytest; the HOVER
@@ -3724,6 +3721,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-126. Two LRT stations snap onto dead road-graph fragments, so `dist_lrt_m` never reaches them** · `docs/TODO_archive.md`
 
 - [x] **T-24. F3 (public): the Beta badge covers the phone legend and sheet.** · `docs/TODO_archive.md`
 
