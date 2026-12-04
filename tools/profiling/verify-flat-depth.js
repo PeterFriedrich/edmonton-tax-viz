@@ -5,7 +5,8 @@
 // that moved with the rotation. Overlapping features inside ONE layer fought
 // too (zoning, road segments). Rule: every flat layer drawn before the first
 // extruded layer skips the depth test; extruded prisms keep it.
-// FULL BUILD ONLY (the height/infill lens row is):
+// `full` lenses (height, infill, uses, storm) exist on the full build only; on
+// the public build they are skipped and the run ends PARTIAL:
 //   node verify.js --serve <site> --page dev-build-full/index.html flat-depth
 // Two checks per lens. The flag check covers every view. The pixel check runs
 // where a fight was measured: the frame drawn as shipped and with those flat
@@ -29,17 +30,17 @@ const MAX_DIFF_PX = 50;
 // cam: the worst camera the pre-fix A/B sweep found for that view (px differing
 // then). No cam: no fight was measured, flag check only.
 const LENSES = [
-  { name: 'height', hash: 'view=development&mode=height', must: ['height-plane', 'height-grid'],
+  { name: 'height', hash: 'view=development&mode=height', must: ['height-plane', 'height-grid'], full: true,
     cam: { zoom: 16.5, pitch: 40, bearing: 37 } },                   // 38,965 px
   { name: 'infill + LRT band', hash: 'view=development&mode=infill&amenity=lrt',
-    must: ['infill-plane', 'infill-amenity-grid'], cam: { zoom: 16.5, pitch: 40, bearing: 37 } },
-  { name: 'uses', hash: 'view=uses', must: ['zoning-ground'],
+    must: ['infill-plane', 'infill-amenity-grid'], full: true, cam: { zoom: 16.5, pitch: 40, bearing: 37 } },
+  { name: 'uses', hash: 'view=uses', must: ['zoning-ground'], full: true,
     cam: { zoom: 15, pitch: 60, bearing: -18 } },                    // 3,473 px
   { name: 'services roads', hash: 'view=services', must: ['roads-ground'],
     cam: { zoom: 12, pitch: 60, bearing: 37 } },                     // 1,458 px
-  { name: 'uses prisms', hash: 'view=uses&prisms=1', must: ['zoning-ground', 'uses-res-prisms'] },
+  { name: 'uses prisms', hash: 'view=uses&prisms=1', must: ['zoning-ground', 'uses-res-prisms'], full: true },
   { name: 'services roads + storm', hash: 'view=services&on=roads,storm&colour=storm',
-    must: ['svc-plane', 'roads-ground'] },
+    must: ['svc-plane', 'roads-ground'], full: true },
   { name: 'development hood', hash: 'view=development&detail=hood', must: ['dev-plane'] },
   { name: 'development grid', hash: 'view=development', must: ['dev-neutral-plane', 'dev-grid-cells'] },
   { name: 'Glass', hash: 'view=money&detail=grid', must: ['glass-plane', 'glass-grid'] },
@@ -52,6 +53,7 @@ const LENSES = [
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
            '--ignore-gpu-blocklist', '--enable-webgl'],
   });
+  const skipped = [];
   for (const lens of LENSES) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     const errors = [];
@@ -61,6 +63,9 @@ const LENSES = [
       const el = document.getElementById('loading');
       return !el || el.hidden || getComputedStyle(el).display === 'none';
     }, null, { timeout: 60000 });
+    if (lens.full && !(await page.evaluate(() => FULL_BUILD))) {
+      skipped.push(lens.name); await page.close(); continue;
+    }
     await page.waitForFunction(ids => {
       const have = new Set(buildLayers().map(l => l.id));
       return ids.every(id => have.has(id));
@@ -117,6 +122,7 @@ const LENSES = [
     await page.close();
   }
   await browser.close();
+  if (skipped.length) console.log(`\nPARTIAL — ran ${pass + fail} checks; public build, skipped: ${skipped.join(', ')}`);
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 })();

@@ -5169,8 +5169,8 @@
 
       if (state.view === "services") {
         // Ground-level service layers, stacked per the checkboxes: the shared
-        // service plane first (flat polygons), the road lines over it (drawn
-        // later at the same z, so LEQUAL depth lets them win), station dots,
+        // service plane first (flat polygons), the road lines over it (both
+        // skip the depth test, so draw order decides; T-129), station dots,
         // hover + labels on top. Exactly one checked service drives the ramp
         // (state.svcDriver); the rest render neutral. No prisms at all — an
         // opacity-0 layer would still tessellate, draw, pick, and highlight.
