@@ -649,7 +649,8 @@ LRT") and stay independent of whether the score itself ever re-grains.
 | Per-cell statistic | **Median** of the cell's properties, not the minimum — one corner property must not make a whole cell read as served |
 | LRT station set | The **30** parents with a street entrance, not the 33 served parents and not the 58 `location_type == 1` stops |
 | Schools | Both public boards, **catchment schools only** (19 city-wide/specialized programs excluded). ⚠️ Private/charter/francophone are absent and **cannot be recovered from data we hold** — probed three ways 2026-08-23 (`ANALYSIS_BACKLOG.md` §13) |
-| Missing | `null`, never a large sentinel — 0.1% of properties reach no amenity over the graph |
+| Snapping | To the **largest** road component only; a point by an unjoined fragment re-snaps to the main network and is logged (T-126: it stranded University Station and Churchill Stop, and left 331 properties `null`) |
+| Missing | `null`, never a large sentinel — after T-126 no property reaches no amenity |
 
 **The UI — two independent checkboxes** in the layers panel (`#amenity`).
 **Two, not one**, because the bands are ~14x apart in what they select and

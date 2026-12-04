@@ -69,14 +69,35 @@ MIN_EDGE_M = 1e-3
 # roads, not that the properties are remote.
 FAR_SNAP_WARN_M = 500.0
 
+# Every point snaps to the largest component (T-126), which is only right while
+# the others are scraps: the biggest is 68 nodes (2026-12-04). A lost bridge or
+# a truncated export would split off a real district, and its properties would
+# get long straight-line hops across the gap — finite, plausible and wrong — so
+# the build fails instead.
+MAX_FRAGMENT_NODES = 500
+
 
 @dataclass(frozen=True)
 class RoadGraph:
-    """A routable undirected road graph in ``PROJECTED_CRS``."""
+    """A routable undirected road graph in ``PROJECTED_CRS``.
 
-    node_xy: np.ndarray  # (n, 2) node coordinates, metres
-    edges: csr_matrix    # (n, n) upper-triangular-ish weights, metres
-    tree: cKDTree        # spatial index over node_xy, for snapping
+    Points snap only to the LARGEST connected component (``main_tree``). The
+    other components are 2- to 68-node fragments the centreline file leaves
+    unjoined (15 components, 99.87% of nodes in the largest, 2026-12-04); a
+    point snapped onto one can reach nothing beyond it. That stranded University
+    Station and Churchill Stop, so cells near them read the walk to the next
+    station, and left 331 properties with no distance at all (T-126). The
+    fragments stay in the graph, unused; ``tree`` covers every node only so a
+    re-snap can be detected and reported.
+    """
+
+    node_xy: np.ndarray       # (n, 2) node coordinates, metres
+    edges: csr_matrix         # (n, n) upper-triangular-ish weights, metres
+    tree: cKDTree             # spatial index over every node
+    component: np.ndarray     # (n,) connected-component label per node
+    main_component: int       # label of the largest component
+    main_nodes: np.ndarray    # node ids of the largest component, main_tree order
+    main_tree: cKDTree        # spatial index over main_nodes, for snapping
 
     @property
     def n_nodes(self) -> int:
@@ -133,12 +154,25 @@ def build_road_graph(roads_path: str) -> RoadGraph:
     edges = _min_duplicates(ia[real], ib[real], np.maximum(length[real], MIN_EDGE_M), n)
 
     n_comp, labels = connected_components(edges, directed=False)
-    largest = np.bincount(labels).max()
+    sizes = np.bincount(labels)
+    main = int(sizes.argmax())
     logger.info(
         "Road graph: %d nodes, %d edges, %d components, %.2f%% in the largest",
-        n, int(real.sum()), n_comp, 100 * largest / n,
+        n, int(real.sum()), n_comp, 100 * sizes[main] / n,
     )
-    return RoadGraph(node_xy=node_xy, edges=edges, tree=cKDTree(node_xy))
+    rest = np.delete(sizes, main)
+    if len(rest) and rest.max() > MAX_FRAGMENT_NODES:
+        raise ValueError(
+            f"road graph splits: a {int(rest.max())}-node component besides the "
+            f"main {int(sizes[main])} — over MAX_FRAGMENT_NODES={MAX_FRAGMENT_NODES}. "
+            f"Points there would be re-snapped across the gap; check {roads_path}"
+        )
+    main_nodes = np.flatnonzero(labels == main)
+    return RoadGraph(
+        node_xy=node_xy, edges=edges, tree=cKDTree(node_xy),
+        component=labels, main_component=main,
+        main_nodes=main_nodes, main_tree=cKDTree(node_xy[main_nodes]),
+    )
 
 
 def _min_duplicates(ia: np.ndarray, ib: np.ndarray, w: np.ndarray, n: int) -> csr_matrix:
@@ -152,11 +186,46 @@ def _min_duplicates(ia: np.ndarray, ib: np.ndarray, w: np.ndarray, n: int) -> cs
     return coo_matrix((w, (key // n, key % n)), shape=(n, n)).tocsr()
 
 
-def _snap(graph: RoadGraph, lon: np.ndarray, lat: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Nearest graph node per lon/lat point, with the offset to reach it (metres)."""
+def _snap(
+    graph: RoadGraph, lon: np.ndarray, lat: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Nearest MAIN-component node per lon/lat point and the offset to reach it
+    (metres), plus, for reporting, the node it would have snapped to without
+    the main-component rule and that node's offset.
+
+    The re-snap offset is the straight line to the main network, so a distance
+    can still only be overstated, never understated (DECISIONS 2026-08-23).
+    """
     x, y = _TO_ALBERTA.transform(np.asarray(lon, dtype=float), np.asarray(lat, dtype=float))
-    offset, node = graph.tree.query(np.column_stack([x, y]))
-    return node, offset
+    xy = np.column_stack([x, y])
+    near_offset, near = graph.tree.query(xy)
+    offset, i = graph.main_tree.query(xy)
+    return graph.main_nodes[i], offset, near, near_offset
+
+
+def _warn_resnapped(graph, label, near, near_offset, offset, names=None) -> None:
+    """Report every point the main-component rule moved off a fragment."""
+    # A tie can return a fragment node from `tree` at the same distance as the
+    # main node: nothing moved, so nothing to report.
+    moved = (graph.component[near] != graph.main_component) & (offset > near_offset + 1e-6)
+    if not moved.any():
+        return
+    extra = offset[moved] - near_offset[moved]
+    if names is not None:
+        sizes = np.bincount(graph.component)
+        for i in np.flatnonzero(moved):
+            logger.warning(
+                "%s: %s sits by a %d-node road fragment cut off from the network "
+                "— re-snapped to the main network, %.0f m -> %.0f m",
+                label, names[i], int(sizes[graph.component[near[i]]]),
+                float(near_offset[i]), float(offset[i]),
+            )
+    else:
+        logger.warning(
+            "%s: %d point(s) sit by road fragments cut off from the network — "
+            "re-snapped to the main network, +%.0f m median, +%.0f m max",
+            label, int(moved.sum()), float(np.median(extra)), float(extra.max()),
+        )
 
 
 def network_distance_m(
@@ -170,7 +239,8 @@ def network_distance_m(
     Both frames need ``latitude``/``longitude``. Returns a float array aligned to
     ``points``; ``NaN`` where no amenity is reachable (a disconnected fragment of
     the graph) — never a sentinel large number, which would read downstream as a
-    real "far away".
+    real "far away". Since every point snaps to the main component (T-126),
+    a NaN would mean the main component itself is broken.
 
     Both snap offsets are INCLUDED: the amenity's walk to the network and the
     property's walk from it. A station 90 m off the nearest centreline is 90 m
@@ -178,7 +248,12 @@ def network_distance_m(
     """
     if amenities.empty:
         raise ValueError(f"{label}: no amenity points to measure to")
-    a_node, a_offset = _snap(graph, amenities["longitude"], amenities["latitude"])
+    a_node, a_offset, a_near, a_near_offset = _snap(
+        graph, amenities["longitude"], amenities["latitude"],
+    )
+    name_col = next((c for c in ("station_name", "school_name") if c in amenities.columns), None)
+    names = (amenities[name_col] if name_col else pd.Series(amenities.index)).to_numpy()
+    _warn_resnapped(graph, label, a_near, a_near_offset, a_offset, names=names)
     far = a_offset > FAR_SNAP_WARN_M
     if far.any():
         logger.warning(
@@ -211,7 +286,10 @@ def network_distance_m(
 
     dist_from_source = dijkstra(aug, directed=False, indices=n)[:n]
 
-    p_node, p_offset = _snap(graph, points["longitude"], points["latitude"])
+    p_node, p_offset, p_near, p_near_offset = _snap(
+        graph, points["longitude"], points["latitude"],
+    )
+    _warn_resnapped(graph, label, p_near, p_near_offset, p_offset)
     far_p = p_offset > FAR_SNAP_WARN_M
     if far_p.any():
         logger.warning(

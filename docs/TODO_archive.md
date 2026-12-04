@@ -8,6 +8,21 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-126. Two LRT stations snap onto dead road-graph fragments, so `dist_lrt_m` never reaches
+  them** (pre-existing, found by the T-123 step 4 review, S282). ✅ **Fixed S283** (Peter: option 1,
+  stations AND properties): `_snap` uses the largest component only and `_warn_resnapped` logs each
+  re-snapped amenity by name and properties as a count. Schools were clean (0 of 303). Effect on
+  the 100 m grid (local data): LRT 113 cells changed, 11 into the 600 m band, none out; schools 23
+  cells; 331 properties `null` → a distance; no property's distance got longer. Tests:
+  `test_point_by_a_fragment_resnaps_to_the_main_network`, `test_station_by_a_fragment_is_reached_and_named`,
+  `test_points_on_the_main_network_log_no_resnap`. University Station snaps 24 m onto a
+  2-node component and the Valley Line's Churchill Stop 26 m onto a 4-node one (`amenity_distance._snap`
+  takes the nearest node of any component); cells near them read the walk to the next station.
+  Re-snapping both to the main component (40 m and 27 m) moves ~10 cells into the 600 m band and 14
+  into 800 m (cell-centre proxy, scratch). Served: the LRT bands in Infill and the scale lenses. Fix
+  candidate: snap amenities to the largest component only, with a WARN naming each re-snap. Check
+  schools for the same fault first.
+
 - [x] **T-24. F3 (public): the Beta badge covers the phone legend and sheet.** ✅ Fixed S281
   (Peter picked option A from renders): at <= 640 px the badge shows a short label ("Beta build" /
   "Specialist (beta)") at 10 px, right-aligned above Copy link (`bottom: 130px`), at z-index 0 so

@@ -43,11 +43,13 @@ the tables below are the authority after a re-run.
   coverage × storeys envelope (DECISIONS 2026-12-02; RSM's storeys are
   ASSUMPTIONS B10). Setbacks usually allow less, so the true permitted floor area
   there is at most this, and those stations are, if anything, more underzoned.
-- **University Station and the Valley Line's Churchill Stop reach no cell.** Each
-  snaps to a 2- or 4-node fragment of the road graph, so no walk reaches them,
-  here or in the served `dist_lrt_m`; cells near them are measured to the next
-  station instead. Re-snapping both to the main graph moves about 10 cells into
-  the 600 m band (14 at 800 m, cell-centre proxy). Pre-existing; TODO T-126.
+- **University Station and the Valley Line's Churchill Stop reached no cell until
+  T-126** (fixed 2026-12-04). Each sat by a 2- or 4-node road fragment that no
+  walk reached, so their cells went to the next station. They now snap to the
+  main road network: University gets 2 cells and Churchill Stop 12, taken from
+  Central, Churchill Underground, Health Sciences and Quarters. Neither reaches the
+  10-known-cell floor, so neither is ranked. The served `dist_lrt_m` changes on
+  the next grid build.
 - **Downtown can't be ranked, nor Davies.** Near Central, Corona, Bay
   Enterprise, MacEwan, 102 St and Davies, 0–1 cells have known scale: the land
   is in zones outside the scale table's 10 standard ones (DATA.md §22), so it is
@@ -79,14 +81,14 @@ Grid `web/data/value_grid.json` generated 2026-12-02; 30 stations from the local
 | 9 | Kingsway RAH Station | 27 | 18 (67%) | 9% | 0% | 2.38 |
 | 10 | Coliseum Station | 24 | 17 (71%) | 4% | 0% | 3.50 |
 | 11 | Government Station | 29 | 15 (52%) | 0% | 0% | 5.50 |
-| 12 | Quarters Stop | 26 | 22 (85%) | 0% | 0% | 7.20 |
+| 12 | Quarters Stop | 24 | 21 (88%) | 0% | 0% | 7.21 |
 
 ### Underbuilt (Room to build): median built ÷ permitted floor area
 
 | # | Station | Cells | Known | Estimated | Median built | ≤ 20% built | Median permitted FAR |
 |---|---|---|---|---|---|---|---|
 | 1 | Coliseum Station | 24 | 17 (71%) | 4% | 8% | 82% | 3.50 |
-| 2 | Quarters Stop | 26 | 18 (69%) | 0% | 12% | 83% | 6.77 |
+| 2 | Quarters Stop | 24 | 17 (71%) | 0% | 12% | 82% | 7.21 |
 | 3 | Grey Nuns Stop | 25 | 20 (80%) | 89% | 13% | 80% | 1.35 |
 | 4 | Avonmore Stop | 48 | 45 (94%) | 99% | 14% | 98% | 1.35 |
 | 5 | Holyrood Stop | 31 | 28 (90%) | 92% | 15% | 89% | 1.35 |
@@ -104,14 +106,14 @@ Grid `web/data/value_grid.json` generated 2026-12-02; 30 stations from the local
 | 102 St Stop | both | 16 | 0 | 0 |
 | Bay Enterprise Station | both | 23 | 0 | 0 |
 | Belvedere Station | underbuilt | 22 | 12 | 8 |
-| Central Station | both | 21 | 1 | 1 |
+| Central Station | both | 17 | 0 | 0 |
 | Century Park Station | both | 5 | 1 | 1 |
-| Churchill Station Underground | both | 14 | 4 | 4 |
-| Churchill Stop | both | 1 | 0 | 0 |
+| Churchill Station Underground | both | 9 | 4 | 4 |
+| Churchill Stop | both | 12 | 2 | 2 |
 | Clareview Station | both | 5 | 2 | 2 |
 | Corona Station | both | 36 | 0 | 0 |
 | Davies Station | both | 19 | 0 | 0 |
-| Health Sciences Jubilee Station | both | 11 | 3 | 3 |
+| Health Sciences Jubilee Station | both | 9 | 2 | 2 |
 | MacEwan Station | both | 14 | 0 | 0 |
 | Mill Woods Stop | both | 17 | 5 | 5 |
 | Millbourne/Woodvale Stop | both | 6 | 6 | 6 |
@@ -119,5 +121,5 @@ Grid `web/data/value_grid.json` generated 2026-12-02; 30 stations from the local
 | NAIT-Blatchford Market Station | both | 1 | 0 | 0 |
 | South Camputs Ft. Edmonton Station | both | 3 | 0 | 0 |
 | Southgate Station | both | 11 | 5 | 5 |
-| University Station | both | 0 | 0 | 0 |
+| University Station | both | 2 | 1 | 1 |
 <!-- END station_room_rank.py output -->
