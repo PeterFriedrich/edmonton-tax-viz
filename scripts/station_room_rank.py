@@ -45,12 +45,13 @@ DOC = ROOT / "docs" / "FINDINGS_station_room.md"
 BEGIN = "<!-- BEGIN station_room_rank.py output -->"
 END = "<!-- END station_room_rank.py output -->"
 
-# Mirrors web/index.html: SCALE_KNOWN_MIN, the first FAR_STEPS bound, and the
-# first two ROOM_STEPS bounds.
+# Mirrors web/index.html: SCALE_KNOWN_MIN, the first FAR_STEPS bound and the
+# second ROOM_STEPS bound.
 SCALE_KNOWN_MIN = 0.5
 LOW_FAR = 1.5
 LOW_ROOM_PCT = 20
-MIN_KNOWN = 10
+
+MIN_KNOWN = 10  # known cells a station needs to be ranked; the app has no counterpart
 
 
 def far_known(df: pd.DataFrame) -> pd.Series:
@@ -90,6 +91,8 @@ def summarise(cells: pd.DataFrame, band_m: float, stations: list[str]) -> pd.Dat
             "low_far_pct": 100 * (f["permitted_far_any"] <= LOW_FAR + 1e-9).mean() if len(f) else np.nan,
             "median_far": f["permitted_far_any"].median() if len(f) else np.nan,
             "room_known": len(r),
+            "est_room_pct": 100 * r["far_est_frac"].mean() if len(r) else np.nan,
+            "median_far_room": r["permitted_far_any"].median() if len(r) else np.nan,
             "median_room_pct": r["room_pct"].median() if len(r) else np.nan,
             "low_room_pct": 100 * (r["room_pct"] <= LOW_ROOM_PCT + 1e-9).mean() if len(r) else np.nan,
         })
@@ -147,20 +150,22 @@ def _fmt(v, nd=0, suffix=""):
     return "—" if pd.isna(v) else f"{v:.{nd}f}{suffix}"
 
 
-def render(summary: pd.DataFrame, band_m: float, grid_date: str) -> str:
+def render(summary: pd.DataFrame, band_m: float, grid_date: str, gtfs_date: str = "") -> str:
     uz, uz_out = underzoned(summary)
     ub, ub_out = underbuilt(summary)
     lines = [
-        f"Grid `web/data/value_grid.json` generated {grid_date}; {band_m:.0f} m LRT band "
+        f"Grid `web/data/value_grid.json` generated {grid_date}; {len(summary)} stations from "
+        f"the local GTFS ({gtfs_date or 'date unknown'}), which must be the station set the grid's "
+        f"`dist_lrt_m` was built with; {band_m:.0f} m LRT band "
         f"(`dist_lrt_m`), {summary.attrs['cells_in_band']} cells, each credited to its nearest "
         f"station by walk; {summary.attrs['unassigned']} reached no station and are not in any row. "
         f"Ranked when a station has at least {MIN_KNOWN} known cells. "
-        "*Estimated* is the mean share of known land whose permitted floor area is the "
-        "RS/RSF/RSM coverage × storeys estimate.",
+        "*Estimated* is the mean over the row's known cells of each cell's share of known "
+        "land whose permitted floor area is the RS/RSF/RSM coverage × storeys estimate.",
         "",
         f"### Underzoned: share of known land permitted up to {LOW_FAR}× the lot",
         "",
-        "| # | Station | Cells | Known | Estimated | ≤ 1.5× | Median permitted FAR |",
+        f"| # | Station | Cells | Known | Estimated | ≤ {LOW_FAR:g}× | Median permitted FAR |",
         "|---|---|---|---|---|---|---|",
     ]
     for i, r in enumerate(uz.itertuples(), 1):
@@ -178,17 +183,20 @@ def render(summary: pd.DataFrame, band_m: float, grid_date: str) -> str:
     for i, r in enumerate(ub.itertuples(), 1):
         lines.append(
             f"| {i} | {r.station} | {r.cells} | {r.room_known} ({_fmt(100 * r.room_known / r.cells, 0, '%')}) "
-            f"| {_fmt(r.est_pct, 0, '%')} | {_fmt(r.median_room_pct, 0, '%')} "
-            f"| {_fmt(r.low_room_pct, 0, '%')} | {_fmt(r.median_far, 2)} |"
+            f"| {_fmt(r.est_room_pct, 0, '%')} | {_fmt(r.median_room_pct, 0, '%')} "
+            f"| {_fmt(r.low_room_pct, 0, '%')} | {_fmt(r.median_far_room, 2)} |"
         )
-    not_ranked = sorted(set(uz_out["station"]) | set(ub_out["station"]))
+    uz_miss, ub_miss = set(uz_out["station"]), set(ub_out["station"])
     lines += ["", f"### Not ranked (fewer than {MIN_KNOWN} known cells in a list)", ""]
-    if not not_ranked:
+    if not uz_miss | ub_miss:
         lines.append("None.")
     else:
-        lines += ["| Station | Cells | Known (floor area) | Known (room) |", "|---|---|---|---|"]
-        for r in summary[summary["station"].isin(not_ranked)].sort_values("station").itertuples():
-            lines.append(f"| {r.station} | {r.cells} | {r.far_known} | {r.room_known} |")
+        lines += ["| Station | Missing from | Cells | Known (floor area) | Known (room) |",
+                  "|---|---|---|---|---|"]
+        for r in summary[summary["station"].isin(uz_miss | ub_miss)].sort_values("station").itertuples():
+            missing = ("both" if r.station in uz_miss and r.station in ub_miss
+                       else "underzoned" if r.station in uz_miss else "underbuilt")
+            lines.append(f"| {r.station} | {missing} | {r.cells} | {r.far_known} | {r.room_known} |")
     return "\n".join(lines) + "\n"
 
 
@@ -209,7 +217,8 @@ def main(argv: list[str] | None = None) -> int:
     grid = pd.DataFrame(g["cells"], columns=g["columns"])
     grid["station"], stations = nearest_station(grid)
     summary = summarise(grid, args.band, stations)
-    body = render(summary, args.band, json.loads(STATUS.read_text())["generated"])
+    gtfs_date = pd.Timestamp((RAW / "gtfs_stops.csv").stat().st_mtime, unit="s").strftime("%Y-%m-%d")
+    body = render(summary, args.band, json.loads(STATUS.read_text())["generated"], gtfs_date)
     if args.write:
         write_section(DOC, body)
     else:

@@ -370,6 +370,14 @@ item says whether it is worth settling first.
   (tablets, 844x390 landscape) the long label sits bottom-centre at z 9999 and may cover the legend,
   as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on desktop it
   overlaps the `#gridbusy` loading toast (bottom 22px, z 5) and wins. Render first, then decide.
+- [ ] **T-126. Two LRT stations snap onto dead road-graph fragments, so `dist_lrt_m` never reaches
+  them** (pre-existing, found by the T-123 step 4 review, S282). University Station snaps 24 m onto a
+  2-node component and the Valley Line's Churchill Stop 26 m onto a 4-node one (`amenity_distance._snap`
+  takes the nearest node of any component); cells near them read the walk to the next station.
+  Re-snapping both to the main component (40 m and 27 m) moves ~10 cells into the 600 m band and 14
+  into 800 m (cell-centre proxy, scratch). Served: the LRT bands in Infill and the scale lenses. Fix
+  candidate: snap amenities to the largest component only, with a WARN naming each re-snap. Check
+  schools for the same fault first.
 - ✅ **F4 fixed S222:** `themed()` throws on a missing or mis-sized light value (the page dies at
   load, so smoke goes red), and `test_every_themed_colour_has_a_light_value` checks every call
   has two same-length arrays. RIVER, ARTERIAL and HOVER mutants each red the pytest; the HOVER
@@ -554,8 +562,8 @@ item says whether it is worth settling first.
        or a render on Peter's device.
   4. ✅ **Station ranking** (S282; DECISIONS 2026-12-04): two lists, underzoned and
      underbuilt, one station per cell, in `docs/FINDINGS_station_room.md` from
-     `scripts/station_room_rank.py --write`. 12 stations ranked on floor area, 11 on
-     room; 19 not ranked (downtown and Davies have 0–1 known cells). Not published;
+     `scripts/station_room_rank.py --write`. On the 2026-12-02 grid: 12 stations ranked
+     on floor area, 11 on room; 19 not ranked (downtown and Davies have 0–1 known cells). Not published;
      an app panel or report use is a later call.
 
 ### A data graph for each lens (OPEN 2026-10-17 S233, Peter's ask; not scoped yet)

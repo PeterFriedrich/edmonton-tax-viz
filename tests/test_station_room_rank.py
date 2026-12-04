@@ -32,6 +32,12 @@ def test_rules_match_the_app():
     assert far_steps[0] == srr.LOW_FAR
     room_steps = [float(v) for v in re.search(r"const ROOM_STEPS = \[([^\]]+)\]", html)[1].split(",")]
     assert room_steps[1] == srr.LOW_ROOM_PCT
+    # The known rules themselves, as the app writes them; summarise() mirrors these.
+    flat = re.sub(r"\s+", " ", html)
+    assert re.search(r"const farKnown = d => \{ const k = d\[gridData\.columns\.scale_known_frac\]; "
+                     r"return k != null && k >= SCALE_KNOWN_MIN && d\[gridData\.columns\.permitted_far_any\] != null; \};", flat)
+    assert re.search(r"const roomKnown = d => farKnown\(d\) && d\[gridData\.columns\.built_far_known\] != null && "
+                     r"d\[gridData\.columns\.permitted_far_any\] > 0;", flat)
 
 
 def test_unknown_scale_and_null_built_are_not_counted():
@@ -60,7 +66,7 @@ def test_station_with_no_cells_reaches_not_ranked():
     assert s.set_index("station").at["Empty", "cells"] == 0
     out = srr.render(s, 600, "2026-01-01")
     not_ranked = out.split("### Not ranked")[1]
-    assert "| Empty | 0 | 0 | 0 |" in not_ranked
+    assert "| Empty | both | 0 | 0 | 0 |" in not_ranked
     assert "| A |" not in not_ranked
 
 
@@ -81,3 +87,14 @@ def test_write_section_keeps_hand_prose(tmp_path):
     doc.write_text(f"intro\n{srr.BEGIN}\nold\n{srr.END}\noutro\n")
     srr.write_section(doc, "new\n")
     assert doc.read_text() == f"intro\n{srr.BEGIN}\nnew\n{srr.END}\noutro\n"
+
+
+def test_underbuilt_estimated_share_uses_the_rows_own_cells():
+    """A far-known cell with no built FAR is not in the underbuilt row, so its estimate isn't either."""
+    rows = _known("A", 1.35, 0.2, est=0.0)
+    rows += [("A", 300.0, 1.0, 9.0, 1.0, None)] * (srr.MIN_KNOWN + 1)  # estimated, no built FAR
+    s = srr.summarise(_cells(rows), 600, ["A"])
+    ub = srr.render(s, 600, "2026-01-01").split("### Underbuilt")[1].split("###")[0]
+    assert "| 1 | A | 21 | 10 (48%) | 0% | 15% | 100% | 1.35 |" in ub
+    uz = srr.render(s, 600, "2026-01-01").split("### Underzoned")[1].split("###")[0]
+    assert "| 1 | A | 21 | 21 (100%) | 52% | 48% | 9.00 |" in uz
