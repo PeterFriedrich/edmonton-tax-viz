@@ -2616,6 +2616,7 @@
         lineWidthMinPixels: 1,
         // Not pickable: hood hover/tooltips come from the flat hood layer.
         pickable: false,
+        parameters: { depthTest: false }, // T-129: overlapping segments fought
         updateTriggers: { getLineColor: [state.ramp, neutral, state.theme] },
       })];
     }
@@ -2738,6 +2739,7 @@
           return rampColorAt(svcT(p[col], col));
         },
         pickable: false,
+        parameters: { depthTest: false }, // T-129
         updateTriggers: { getFillColor: [state.ramp, col, state.theme] },
       });
     }
@@ -2823,6 +2825,7 @@
           return v == null ? tc(GLASS_PLANE_COLOR) : rampColorAt(devT(v));
         },
         pickable: false,
+        parameters: { depthTest: false }, // T-129
         updateTriggers: { getFillColor: [state.ramp, state.devMetric, state.devWindow, state.theme] },
       });
     }
@@ -5140,6 +5143,7 @@
               getFillColor: f => { const u = USE_BY_KEY[f.properties.u]; return u ? tc(u.color) : [0, 0, 0, 0]; },
               updateTriggers: { getFillColor: [state.theme] },
               pickable: false, // hood hover layer handles tooltips
+              parameters: { depthTest: false }, // T-129: overlapping zones fought
             }),
             ...(state.usesPrisms ? [resPrisms()] : []),
             hoodHoverLayer(),
@@ -5159,6 +5163,7 @@
           pickable: true,
           autoHighlight: true,
           highlightColor: tc(HOVER_COLOR_SOFT),
+          parameters: { depthTest: false }, // T-129
         }), ...(state.usesPrisms ? [resPrisms()] : []), ...labelLayer()];
       }
 
@@ -5202,6 +5207,7 @@
             extruded: false,
             getFillColor: tc(GLASS_PLANE_COLOR),
             pickable: false, // hood hover layer handles tooltips
+            parameters: { depthTest: false }, // T-129
           }), devGridLayer(),
           hoodHoverLayer(), ...labelLayer()];
         }
@@ -5257,6 +5263,7 @@
           pickable: true,
           autoHighlight: true,
           highlightColor: tc(HOVER_COLOR_SOFT),
+          parameters: { depthTest: false }, // T-129
         });
         const colKey = gridColKey();
         const col = gridData ? (gridData.columns[colKey] ?? -1) : -1;
