@@ -1996,6 +1996,10 @@
                     // The station rings drawn under an LRT band (T-128): one flag for
                     // every view, since the rings are display, not a filter.
                     lrtRings: true,
+                    // TRIAL (T-128, Peter S285): "ring" or "cell" — the station's own
+                    // 100 m cell outlined once a cell is ~8 px, the ring below that.
+                    // Set only by the link (`marker=cell`, full build); the loser goes.
+                    lrtMarker: "ring",
                     // Which permitted limit the height view colours: "height" or
                     // "floorarea" (T-123 P3). One internal view, so the LRT bands
                     // above are shared and stay put when the lens switches.
@@ -4233,10 +4237,68 @@
           pickable: false,
           parameters: { depthTest: false },
         }));
-      return [...(lrtFuture() ? ring("future", lrtStationsData.future, 1, 0.6) : []),
+      lrtCellDrawn = state.lrtMarker === "cell" && lrtCellPx() >= LRT_CELL_MIN_PX;
+      const mark = lrtCellDrawn ? lrtCellOutline : ring;
+      return [...(lrtFuture() ? mark("future", lrtStationsData.future, 1, 0.6) : []),
               // Open at 0.7, not full strength: a full-white ring outshone the
               // cells (Peter, T-128); the width still tells open from future.
-              ...ring("open", lrtStationsData.open, 1.25, 0.7)];
+              ...mark("open", lrtStationsData.open, 1.25, 0.7)];
+    }
+    // TRIAL marker (T-128): outline the grid cell the station sits in. Drawn as
+    // paths because GridCellLayer is fill-only (see the exempt-grid note). The
+    // cell is found from the NEAREST drawn SW corner and floored onto the
+    // grid's lattice, so a station on a cell with no properties still gets the
+    // square the grid would have drawn there. ⚠️ The lattice is ROTATED: cells
+    // are binned in EPSG:3400 (10-TM, central meridian 115° W), whose north is
+    // ~1.2° off true north here (neighbour corners step 2.1 m sideways per
+    // 100 m, measured 2026-12-04). Flooring along true east/north put a square
+    // up to ~7 m off its cell. Each square is then drawn axis-aligned from its
+    // SW corner, exactly as GridCellLayer draws the cells.
+    const LRT_CELL_MIN_PX = 8;
+    let lrtCellDrawn = false;
+    const lrtCellPx = () => gridData ? gridData.cell * 512 * 2 ** map.getZoom() /
+      (40075016.686 * Math.cos(map.getCenter().lat * Math.PI / 180)) : 0;
+    const lrtCellCache = new Map();
+    function lrtStationCells(stations) {
+      const key = stations;
+      const hit = lrtCellCache.get(key);
+      if (hit && hit.grid === gridData) return hit.paths;
+      const c = gridData.cell, M = 111319.49;
+      const paths = stations.map(([lon, lat]) => {
+        let best = null, bd = Infinity;
+        for (const d of gridData.cells) {
+          const dd = (d[0] - lon) ** 2 + (d[1] - lat) ** 2;
+          if (dd < bd) { bd = dd; best = d; }
+        }
+        const k = M * Math.cos(best[1] * Math.PI / 180);
+        const g = (best[0] + 115) * Math.sin(best[1] * Math.PI / 180) * Math.PI / 180;
+        const ex = (lon - best[0]) * k, ny = (lat - best[1]) * M;
+        const i = Math.floor((ex * Math.cos(g) - ny * Math.sin(g)) / c);
+        const j = Math.floor((ex * Math.sin(g) + ny * Math.cos(g)) / c);
+        const x0 = best[0] + c * (i * Math.cos(g) + j * Math.sin(g)) / k;
+        const y0 = best[1] + c * (j * Math.cos(g) - i * Math.sin(g)) / M;
+        const dx = c / k, dy = c / M;
+        return [[x0, y0], [x0 + dx, y0], [x0 + dx, y0 + dy], [x0, y0 + dy], [x0, y0]];
+      });
+      lrtCellCache.set(key, { grid: gridData, paths });
+      return paths;
+    }
+    function lrtCellOutline(id, stations, width, fade) {
+      const data = lrtStationCells(stations);
+      return [["halo", LRT_RING_HALO, width + 2], ["cell", LRT_RING_COLOR, width]]
+        .map(([part, col, w]) => new deck.PathLayer({
+          // Own ids: a shared "halo" id let deck keep the ring's halo layer.
+          id: `lrt-cell-${id}-${part}`,
+          data,
+          getPath: d => d,
+          getColor: (c => [c[0], c[1], c[2], Math.round(c[3] * fade)])(tc(col)),
+          widthUnits: "pixels",
+          getWidth: w,
+          jointRounded: false,
+          updateTriggers: { getColor: [state.theme] },
+          pickable: false,
+          parameters: { depthTest: false },
+        }));
     }
     function ensureLrtStations() {
       lrtStationsFetch ??= fetch(LRT_STATIONS_URL)
@@ -8705,6 +8767,7 @@
         const am = amenityOn();
         if (v === "infill" && am.length) put("amenity", am.join(","));
         if (v === "infill" && lrtRingsOn() && !state.lrtRings) put("rings", "0");
+        if (v === "infill" && lrtRingsOn() && state.lrtMarker === "cell") put("marker", "cell");
       } else if (v === "services") {
         put("view", "services");
         const on = Object.keys(SERVICES).filter(k => state.services[k]);
@@ -8723,6 +8786,7 @@
         if (am.length) put("amenity", am.join(","));
         if (am.length && lrtFuture()) put("future", "1");
         if (lrtRingsOn() && !state.lrtRings) put("rings", "0");
+        if (lrtRingsOn() && state.lrtMarker === "cell") put("marker", "cell");
       } else if (LAB_VIEWS.includes(v)) {
         put("view", "lab");
         if (v !== DEFAULT_LAB) put("exp", v);
@@ -8820,6 +8884,10 @@
         if (p.get("future") === "1") tick(document.getElementById("amenity-future-on"));
         const rings = document.getElementById("amenity-rings-on");
         if (p.get("rings") === "0" && offered(rings) && rings.checked) rings.click();
+        if (p.get("marker") === "cell" && FULL_BUILD) {
+          state.lrtMarker = "cell";
+          overlay.setProps({ layers: buildLayers() });
+        }
       } else if (view === "services") {
         await applyView("services");
         const on = p.get("on");
@@ -9257,6 +9325,13 @@
       // (which rebuilds for its own reasons) unstuck them.
       map.on("moveend", () => {
         if (labelPool().length) overlay.setProps({ layers: buildLayers() });
+      });
+      // The cell marker trial swaps to the ring below LRT_CELL_MIN_PX; rebuild
+      // only when the camera crosses that line.
+      map.on("moveend", () => {
+        if (state.lrtMarker === "cell" && lrtRingsOn() && state.lrtRings &&
+            (lrtCellPx() >= LRT_CELL_MIN_PX) !== lrtCellDrawn)
+          overlay.setProps({ layers: buildLayers() });
       });
       // --- capability flags: what this data file can render ------------------
       // A data file from before the services lens can't drive the services/
