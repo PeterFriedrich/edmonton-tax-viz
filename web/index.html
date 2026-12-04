@@ -341,6 +341,9 @@
       <label id="amenity-future-row" title="Count the LRT stations that are being built but are not open yet as well: Valley Line West (16 stops, downtown to Lewis Farms), the Capital Line south extension (Twin Brooks, Heritage Valley North) and Blatchford Gate (built, waiting on ridership to open). Funded-but-not-started and long-range stations are not counted. No open dataset lists these, so the locations are placed by hand from City project documents.">
         <input type="checkbox" id="amenity-future-on" /> Count stations under construction
       </label>
+      <label id="amenity-rings-row" title="Draw a ring on each LRT station the band measures from. Untick to see the cells under them.">
+        <input type="checkbox" id="amenity-rings-on" checked /> Show stations on the map
+      </label>
       <label id="amenity-school-row" title="Highlight the {{cellGlass}} cells within 800 m of a school by ROAD. Public and Catholic catchment schools only — city-wide programs (Learning Stores, hospital and outreach schools) are excluded because nobody walks to them from the next block, and private, charter and francophone schools are absent from the open data entirely.">
         <input type="checkbox" id="amenity-school-on" /> Within 800 m of a school
       </label>
@@ -1990,6 +1993,9 @@
                     // One set of bands PER VIEW: both views offer a 600 m LRT row, and a
                     // shared flag let a tick in one filter the other (#894 review).
                     amenity: { infill: { lrt: false, school: false }, height: { lrt: false, lrt800: false, future: false } },
+                    // The station rings drawn under an LRT band (T-128): one flag for
+                    // every view, since the rings are display, not a filter.
+                    lrtRings: true,
                     // Which permitted limit the height view colours: "height" or
                     // "floorarea" (T-123 P3). One internal view, so the LRT bands
                     // above are shared and stay put when the lens switches.
@@ -4204,7 +4210,7 @@
     const LRT_STATIONS_URL = "./data/lrt_stations.json";
     const lrtRingsOn = () => amenityOn().some(k => k === "lrt" || k === "lrt800");
     function lrtStationRingLayers() {
-      if (!lrtRingsOn()) return [];
+      if (!lrtRingsOn() || !state.lrtRings) return [];
       if (!lrtStationsData) { ensureLrtStations(); return []; }
       const ring = (id, data, width, fade) => [["halo", LRT_RING_HALO, width + 2],
                                                ["ring", LRT_RING_COLOR, width]]
@@ -4227,10 +4233,10 @@
           pickable: false,
           parameters: { depthTest: false },
         }));
-      return [...(lrtFuture() ? ring("future", lrtStationsData.future, 1.25, 0.6) : []),
+      return [...(lrtFuture() ? ring("future", lrtStationsData.future, 1, 0.6) : []),
               // Open at 0.7, not full strength: a full-white ring outshone the
               // cells (Peter, T-128); the width still tells open from future.
-              ...ring("open", lrtStationsData.open, 2, 0.7)];
+              ...ring("open", lrtStationsData.open, 1.25, 0.7)];
     }
     function ensureLrtStations() {
       lrtStationsFetch ??= fetch(LRT_STATIONS_URL)
@@ -8123,6 +8129,9 @@
         !!gridData && gridData.hasDistLrtFuture && (amenityOf().lrt || amenityOf().lrt800);
       document.getElementById("amenity-future-row").style.display = fut ? "block" : "none";
       document.getElementById("amenity-future-on").checked = !!amenityOf().future;
+      document.getElementById("amenity-rings-row").style.display =
+        v === state.view && lrtRingsOn() ? "block" : "none";
+      document.getElementById("amenity-rings-on").checked = state.lrtRings;
       document.getElementById("amenity-hd").style.display = shown ? "block" : "none";
       document.getElementById("amenity").style.display = shown ? "block" : "none";
     }
@@ -8695,6 +8704,7 @@
         if (v === "development" && !state.devGrid) put("detail", "hood");
         const am = amenityOn();
         if (v === "infill" && am.length) put("amenity", am.join(","));
+        if (v === "infill" && lrtRingsOn() && !state.lrtRings) put("rings", "0");
       } else if (v === "services") {
         put("view", "services");
         const on = Object.keys(SERVICES).filter(k => state.services[k]);
@@ -8712,6 +8722,7 @@
         const am = amenityOn();
         if (am.length) put("amenity", am.join(","));
         if (am.length && lrtFuture()) put("future", "1");
+        if (lrtRingsOn() && !state.lrtRings) put("rings", "0");
       } else if (LAB_VIEWS.includes(v)) {
         put("view", "lab");
         if (v !== DEFAULT_LAB) put("exp", v);
@@ -8807,6 +8818,8 @@
         for (const k of (p.get("amenity") || "").split(","))
           if (Object.hasOwn(amenityOf(), k)) tick(document.getElementById(`amenity-${k}-on`));
         if (p.get("future") === "1") tick(document.getElementById("amenity-future-on"));
+        const rings = document.getElementById("amenity-rings-on");
+        if (p.get("rings") === "0" && offered(rings) && rings.checked) rings.click();
       } else if (view === "services") {
         await applyView("services");
         const on = p.get("on");
@@ -9205,6 +9218,10 @@
         e => applyAmenity("lrt800", e.target.checked));
       document.getElementById("amenity-future-on").addEventListener("change",
         e => applyAmenity("future", e.target.checked));
+      document.getElementById("amenity-rings-on").addEventListener("change", e => {
+        state.lrtRings = e.target.checked;
+        overlay.setProps({ layers: buildLayers() });
+      });
       document.getElementById("amenity-school-on").addEventListener("change",
         e => applyAmenity("school", e.target.checked));
       document.querySelectorAll("#services .svc").forEach(el => {

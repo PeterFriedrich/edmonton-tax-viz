@@ -370,12 +370,12 @@ item says whether it is worth settling first.
   (tablets, 844x390 landscape) the long label sits bottom-centre at z 9999 and may cover the legend,
   as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on desktop it
   overlaps the `#gridbusy` loading toast (bottom 22px, z 5) and wins. Render first, then decide.
-- [ ] **T-128. LRT station rings: tune line thinness; #933 review leftovers**
+- [ ] **T-128. LRT station rings: #933 review leftovers (legend, verify, fetch retry)**
   (Peter, S284 "tough on our resolution"; S285 settled the size and brightness.) The rings are
   now sized on the ground (100 m radius, 3 px floor, 13 px cap) so they shrink as you zoom out,
   and the open ring draws at 70% strength; the cell-outline idea was dropped (DECISIONS
-  2026-12-04). Open: Peter wants to try thinner lines next ("we can also mess with thinness
-  after"). Also open from the #933 review: no legend line or tooltip names the rings (a
+  2026-12-04). S285 also thinned the lines (open 1.25 px, future 1 px) and added a "Show
+  stations on the map" checkbox (`rings=0`); further tuning is Peter's call. Also open from the #933 review: no legend line or tooltip names the rings (a
   COPY_DECISIONS row), no verify script pins their gates, and a failed fetch never retries
   (same as the sibling fetches).
 - [ ] **T-127. Decide whether a long re-snap to the main road network should count as walk**
