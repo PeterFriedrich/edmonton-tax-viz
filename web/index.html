@@ -2834,6 +2834,35 @@
         : state.devMetric === "industrial" ? " industrial permits / acre"
         : " new homes / acre");
 
+    // --- the 100 m grids' lattice (T-129) ------------------------------------
+    // Both grid files bin in EPSG:3400 (10-TM, central meridian 115° W) and
+    // ship each cell's SW corner reprojected to WGS84, so the lattice is
+    // ROTATED against true north: at the city centre its north points 1.214°
+    // clockwise of true north (pyproj, 2026-12-05). Drawn axis-aligned, every
+    // cell corner showed a hole (1 px at z15, ~2 m at z18). One angle serves
+    // the city: it runs 1.04–1.39° across Edmonton, ≤ 0.3 m along an edge.
+    // The SIZE stays nominal on purpose. deck measures metres on a sphere,
+    // the corners sit on the ellipsoid, and in deck's metres a lattice edge
+    // here is 99.74 m east–west and 99.98 m north–south, so a 100 m cell
+    // already covers it (26 cm and 2 cm overlap). Sizing up to the 10-TM
+    // ground length (100.068 m, scale 0.9992) only widens that overlap.
+    // ⚠️ RADIANS: deck 9.0.38's GridCellLayer hands `angle` to the shader
+    // unconverted (ColumnLayer converts degrees; this subclass does not).
+    // ⚠️ `offset` turns too: the shader rotates the cell about its centre and
+    // adds the offset after, so the default [1,1] would put the centre 50 m
+    // due NE of the SW corner rather than along the lattice.
+    // Memoised so a rebuild hands deck the same `offset` array, not a new one.
+    const GRID_LON0 = -113.49, GRID_LAT0 = 53.54, _gridLattice = new Map();
+    function gridLattice(cellM) {
+      if (_gridLattice.has(cellM)) return _gridLattice.get(cellM);
+      // Meridian convergence; negative because deck turns counter-clockwise.
+      const a = -(GRID_LON0 + 115) * Math.PI / 180 * Math.sin(GRID_LAT0 * Math.PI / 180);
+      const lat = { cellSize: cellM, angle: a,
+                    offset: [Math.cos(a) - Math.sin(a), Math.sin(a) + Math.cos(a)] };
+      _gridLattice.set(cellM, lat);
+      return lat;
+    }
+
     // --- Development 100 m detail grid (layers-panel toggle, 2026-07-15) ----
     // Pipeline-binned permit cells (load_permits.export_dev_grid — same
     // EPSG:3400 binning as the Glass grid). Toggling swaps the choropleth for
@@ -2900,7 +2929,7 @@
       return new deck.GridCellLayer({
         id: "dev-grid-cells",
         data: cells,
-        cellSize: devGridData.cell,
+        ...gridLattice(devGridData.cell),
         extruded: true,
         getPosition: d => [d[0], d[1]], // cell SW corner (export_dev_grid)
         getElevation: ind ? (d => Math.max(d[col], floor)) : (d => d[col]),
@@ -3045,7 +3074,7 @@
       return new deck.GridCellLayer({
         id: "infill-amenity-grid",
         data: gridData.cells,
-        cellSize: gridData.cell,
+        ...gridLattice(gridData.cell),
         extruded: false,
         getPosition: d => [d[0], d[1]], // cell SW corner
         getFillColor: d => amenityInBand(d) ? tc(AMENITY_HIGHLIGHT_COLOR) : [0, 0, 0, 0],
@@ -3155,7 +3184,7 @@
       return new deck.GridCellLayer({
         id: "height-grid",
         data: heightCells(),
-        cellSize: gridData.cell,
+        ...gridLattice(gridData.cell),
         extruded: false,
         getPosition: d => [d[0], d[1]], // cell SW corner
         getFillColor: { room: roomColor, floorarea: farColor, height: heightColor }[scaleLens()],
@@ -3816,7 +3845,7 @@
       const mk = (id, getElevation) => new deck.GridCellLayer({
         id,
         data: flagged,
-        cellSize: gridData.cell,
+        ...gridLattice(gridData.cell),
         extruded: true,
         getPosition: d => [d[0], d[1]],
         getElevation,
@@ -4283,8 +4312,8 @@
     // are binned in EPSG:3400 (10-TM, central meridian 115° W), whose north is
     // ~1.2° off true north here (neighbour corners step 2.1 m sideways per
     // 100 m, measured 2026-12-04). Flooring along true east/north put a square
-    // up to ~7 m off its cell. Each square is then drawn axis-aligned from its
-    // SW corner, exactly as GridCellLayer draws the cells.
+    // up to ~7 m off its cell. The square is drawn on the same lattice, so it
+    // sits on the cell gridLattice draws.
     const LRT_CELL_MIN_PX = 8;
     let lrtCellDrawn = false;
     const lrtCellPx = () => gridData ? gridData.cell * 512 * 2 ** map.getZoom() /
@@ -4306,10 +4335,9 @@
         const ex = (lon - best[0]) * k, ny = (lat - best[1]) * M;
         const i = Math.floor((ex * Math.cos(g) - ny * Math.sin(g)) / c);
         const j = Math.floor((ex * Math.sin(g) + ny * Math.cos(g)) / c);
-        const x0 = best[0] + c * (i * Math.cos(g) + j * Math.sin(g)) / k;
-        const y0 = best[1] + c * (j * Math.cos(g) - i * Math.sin(g)) / M;
-        const dx = c / k, dy = c / M;
-        return [[x0, y0], [x0 + dx, y0], [x0 + dx, y0 + dy], [x0, y0 + dy], [x0, y0]];
+        const at = (u, v) => [best[0] + c * (u * Math.cos(g) + v * Math.sin(g)) / k,
+                              best[1] + c * (v * Math.cos(g) - u * Math.sin(g)) / M];
+        return [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1), at(i, j)];
       });
       lrtCellCache.set(key, { grid: gridData, paths });
       return paths;
@@ -5273,7 +5301,7 @@
           return [plane, new deck.GridCellLayer({
             id: "glass-grid",
             data: cells,
-            cellSize: gridData.cell,
+            ...gridLattice(gridData.cell),
             extruded: true,
             getPosition: d => [d[0], d[1]], // cell SW corner (export_value_grid)
             getElevation: d => d[col],
