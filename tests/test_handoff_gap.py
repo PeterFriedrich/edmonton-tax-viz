@@ -11,6 +11,7 @@ noise at the worst possible moment.
 """
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -41,6 +42,9 @@ def repo(tmp_path, monkeypatch):
     _run(tmp_path, "commit", "-qm", "handoff")
     monkeypatch.setattr(hg, "ROOT", tmp_path)
     monkeypatch.setattr(hg, "SUMMARIES", tmp_path / "session-summary")
+    # One session: this repo lists the report role, which the role tests below
+    # set up themselves.
+    monkeypatch.setattr(hg, "ROLES", ())
     return tmp_path
 
 
@@ -100,13 +104,18 @@ def test_counts_only_commits_after_the_handoff(repo):
 
 
 def test_merge_commits_are_not_double_counted(repo):
-    """A merge restates its branch's changes; counting both reports every PR twice."""
+    """A merge restates its branch's changes; counting both reports every PR twice.
+
+    Both sides change a substantive path: a merge that matches one parent there
+    is hidden by `git log`'s path simplification even without `--no-merges`, so
+    a one-sided fixture stays green with the flag deleted (T-19 step 1)."""
     _run(repo, "checkout", "-q", "-b", "feat")
     _commit(repo, "src/f.py", msg="feat: thing")
     _run(repo, "checkout", "-q", "main")
+    _commit(repo, "src/m.py", msg="main: other")
     _run(repo, "merge", "-q", "--no-ff", "feat", "-m", "Merge pull request #1")
     g = hg.gap()
-    assert len(g["commits"]) == 1, g["commits"]
+    assert len(g["commits"]) == 2, g["commits"]
 
 
 # --- fail-silent contract -----------------------------------------------------
@@ -241,11 +250,16 @@ def test_source_uses_no_python37_only_subprocess_kwargs():
         )
 
 
-def test_it_runs_under_the_system_python3(repo):
-    """Not just importable — actually produces the report under the fallback."""
+def test_it_runs_under_the_system_python3(repo, monkeypatch):
+    """Not just importable — actually produces the report under the fallback.
+
+    The subprocess keeps this repo's ROLES, so it runs `own_commits_since`, the
+    path this repo's hook takes. That path counts only commits made in a LATER
+    second than the handoff's, hence the committer date."""
     py3 = "/usr/bin/python3"
     if not Path(py3).exists():
         pytest.skip("no system python3 to check the fallback against")
+    monkeypatch.setenv("GIT_COMMITTER_DATE", "2030-01-01T00:00:00")
     _commit(repo, "src/a.py", msg="feat: work")
     out = subprocess.run(
         [py3, "-c",
@@ -277,15 +291,20 @@ def test_both_hooks_invoke_the_gap_script():
         joined = _hook_commands(event)
         assert "handoff_gap.py" in joined, f"{event} no longer runs the gap script"
         assert flag in joined, f"{event} must pass {flag}"
-        assert "python3" in joined, f"{event} needs the no-venv fallback"
+        # The bare `python3` fallback for handoff_gap.py itself: `python3.12`,
+        # or template_drift.py's own fallback, must not satisfy it.
+        assert re.search(r"(?<![\w.])python3 scripts/handoff_gap\.py", joined), \
+            f"{event} needs the no-venv fallback"
 
 
 def test_the_session_end_hook_does_not_discard_its_own_channel():
     """⚠️ The defect this whole rewiring came from. SessionEnd shows stderr and
     discards everything else, so `2>/dev/null` on that hook silences the guard
     completely — while the hook, the script and every shape test stay green."""
-    joined = _hook_commands("SessionEnd")
-    assert "2>/dev/null" not in joined.split("handoff_gap.py")[-1], (
+    # Everything after the `cd … || exit 0;` guard, every interpreter branch,
+    # any spelling of a stderr redirect.
+    joined = _hook_commands("SessionEnd").split("|| exit 0;", 1)[-1]
+    assert not re.search(r"(2|&)>\s*/dev/null|2>&1", joined), (
         "the SessionEnd hook is redirecting stderr away, which is the only "
         "surface that event has — the guard would reach nobody"
     )
@@ -417,3 +436,94 @@ def test_hooks_reminder_expands_a_home_relative_path(repo, monkeypatch):
     monkeypatch.setenv("HOME", str(repo))
     _run(repo, "config", "core.hooksPath", "~/.githooks")
     assert hg.hooks_reminder() is None
+
+
+# --- roles: two sessions on one repo, one per worktree (T-27) ---------------
+
+_T = [1_800_000_000]
+
+
+def _at(repo, *args):
+    """git with a committer date one minute after the last one: commit times
+    are whole seconds, and own_commits_since compares them."""
+    _T[0] += 60
+    env = {**__import__("os").environ,
+           "GIT_COMMITTER_DATE": f"{_T[0]} +0000", "GIT_AUTHOR_DATE": f"{_T[0]} +0000"}
+    subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True,
+                   text=True, env=env)
+
+
+def _commit_at(repo, path, msg):
+    p = repo / path
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(msg)
+    _run(repo, "add", "-A")
+    _at(repo, "commit", "-qm", msg)
+
+
+@pytest.fixture
+def two(tmp_path, monkeypatch):
+    """A main clone `proj` and a worktree `proj-report`, laid out as on the box.
+    The report session's work and handoff were merged into main; then main did
+    work."""
+    main, wt = tmp_path / "proj", tmp_path / "proj-report"
+    main.mkdir()
+    _run(main, "init", "-q", "-b", "main")
+    _run(main, "config", "user.email", "t@example.com")
+    _run(main, "config", "user.name", "T")
+    _commit_at(main, "session-summary/2026-09-16-s1.md", "main handoff")
+    _run(main, "worktree", "add", "-q", "-b", "r", str(wt))
+    _commit_at(wt, "src/old.py", "report work the handoff records")
+    _commit_at(wt, "session-summary/2026-09-17-s2-report.md", "report handoff")
+    _at(main, "merge", "-q", "--no-ff", "-m", "merge r", "r")
+    _commit_at(main, "src/a.py", "main work")
+    _run(wt, "checkout", "-q", "--detach", "main")  # as the real report worktree
+    monkeypatch.setattr(hg, "ROLES", ("report",))
+
+    def at(root):
+        monkeypatch.setattr(hg, "ROOT", root)
+        monkeypatch.setattr(hg, "SUMMARIES", root / "session-summary")
+    return main, wt, at
+
+
+def test_session_role_comes_from_the_worktree_name(two, monkeypatch):
+    main, wt, at = two
+    at(main)
+    assert hg.session_role() == "main"
+    at(wt)
+    assert hg.session_role() == "report"
+    monkeypatch.setattr(hg, "ROLES", ())
+    assert hg.session_role() == "main"
+
+
+def test_another_roles_handoff_does_not_silence_this_sessions_gap(two):
+    # Main's work came after the merged report handoff, the newest file overall.
+    main, wt, at = two
+    at(main)
+    g = hg.gap()
+    assert g is not None and g["handoff"] == "2026-09-16-s1.md"
+    assert [c.split(" ", 1)[1] for c in g["commits"]] == ["main work"]
+
+
+def test_another_sessions_commits_are_not_this_sessions_gap(two):
+    main, wt, at = two
+    at(wt)
+    # Main's work is on HEAD but wasn't made here; the report work was made
+    # here, but before the handoff that records it.
+    assert hg.gap() is None
+    _run(wt, "checkout", "-q", "-b", "r2")
+    _commit_at(wt, "src/b.py", "report work")
+    g = hg.gap()
+    assert g["handoff"] == "2026-09-17-s2-report.md"
+    assert [c.split(" ", 1)[1] for c in g["commits"]] == ["report work"]
+    assert "made in this checkout" in hg.message(g)
+
+
+def test_without_roles_the_gap_is_every_commit_since_the_newest_handoff(two, monkeypatch):
+    main, wt, at = two
+    monkeypatch.setattr(hg, "ROLES", ())
+    at(wt)
+    g = hg.gap()
+    assert g["handoff"] == "2026-09-17-s2-report.md"
+    assert [c.split(" ", 1)[1] for c in g["commits"]] == ["main work"]
+    assert "landed after" in hg.message(g)

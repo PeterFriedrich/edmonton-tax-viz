@@ -17,26 +17,31 @@ no report and no exit code of its own — it is a repo invariant, and pytest
 already runs on the merge gate. Same shape as `test_ci_workflows.py`.
 """
 import subprocess
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SUMMARIES = REPO / "session-summary"
 
+sys.path.insert(0, str(REPO / "scripts"))
+# ROLES and the suffix rule live in the SessionStart hook, which reads them too
+# and may run on Python 3.6, so it can't import this file.
+from handoff_gap import ROLES, role_of  # noqa: E402
+
 # CLAUDE.md, "Token Efficiency": read only the latest, keep the 3 most recent
 # PER ROLE. A repo with a second session on a worktree (`<repo>-<role>`) has
-# that session end its handoff names with `-<role>` and lists the role here.
+# that session end its handoff names with `-<role>` and lists the role in
+# `ROLES` in scripts/handoff_gap.py.
 # Counted across roles, the keep-3 rule archived the second session's only
 # handoff (tax-viz S251), and its next session read the main session's as its
 # own. Roles are listed, not parsed: the text after a session number is often a
 # topic slug (`_S12_pages-deploy-split`), and a slug read as a role would never
 # be archived.
 MAX_LIVE = 3
-ROLES: tuple[str, ...] = ("report",)
 
 
 def _role(name: str, roles=ROLES) -> str:
-    stem = name[:-3]
-    return next((r for r in roles if stem.endswith(("-" + r, "_" + r))), "main")
+    return role_of(name, roles)
 
 
 def _by_role(names, roles=ROLES) -> dict[str, list[str]]:
