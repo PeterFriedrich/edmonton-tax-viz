@@ -1,14 +1,15 @@
 // Verify the 100 m grids draw on their own lattice, with no holes at the cell
 // corners (T-129 item 4, 2026-12-05). Both grid files bin in EPSG:3400, whose
-// lattice is turned 1.214° clockwise of true north at the city centre and
-// whose 100 m cell is 100.068 m on the ground (pyproj). GridCellLayer drew
-// every cell axis-aligned at 100 m from its SW corner, which left a hole at
-// each corner: 1 px at z15, ~2 m (11 px) at z18.
+// lattice is turned 1.214° clockwise of true north at the city centre
+// (pyproj). GridCellLayer drew every cell axis-aligned from its SW corner,
+// which left a hole at each corner: 9 px at z16, ~130 px at z18 in this
+// script's window.
 //   node verify.js --serve <site> --page dev-build-full/index.html grid-seams
 // Two checks:
 //  1. Props: every GridCellLayer in the views below carries the lattice
-//     angle (radians), the turned offset and the ground cell size. The
-//     expected values are pyproj's, written here, not read from the page.
+//     angle (radians), the turned offset and the nominal 100 m size (see
+//     gridLattice for why not the 10-TM ground length). The expected angle
+//     is pyproj's, written here, not read from the page.
 //  2. Pixels: the Glass grid redrawn flat in one opaque colour, straight
 //     down, over corners where all four cells exist. Any pixel near the
 //     corner that is not that colour is a hole.
@@ -23,10 +24,10 @@ function check(name, ok, detail) {
   ok ? pass++ : fail++;
 }
 
-// pyproj at -113.49, 53.54 (2026-12-05): north axis at azimuth +1.2142°,
-// edge 100.068 m. deck's angle is counter-clockwise, so negative.
+// pyproj at -113.49, 53.54 (2026-12-05): north axis at azimuth +1.2142°.
+// deck's angle is counter-clockwise, so negative.
 const ANGLE = -1.2142 * Math.PI / 180;
-const CELL_M = 100.068;
+const CELL_M = 100;
 const OFFSET = [Math.cos(ANGLE) - Math.sin(ANGLE), Math.sin(ANGLE) + Math.cos(ANGLE)];
 
 const VIEWS = [
@@ -38,8 +39,8 @@ const VIEWS = [
   { name: 'infill + LRT band', hash: 'view=development&mode=infill&amenity=lrt',
     must: ['infill-amenity-grid'], full: true },
 ];
-// z20 is there for the cell SIZE: the 7 cm per cell it adds is 1.5 px there
-// and under a pixel at z18. The angle alone shows from z15.
+// The angle's hole shows from z15 and grows with zoom (master, 2026-12-05:
+// 9 / ~130 / ~1,600 px per corner at z16 / z18 / z20).
 const ZOOMS = [16, 18, 20];
 const N_CORNERS = 4;
 const MAX_HOLE_PX = 0;
@@ -118,13 +119,18 @@ async function open(browser, hash) {
     corners.length === N_CORNERS, `${corners.length} found`);
 
   await page.addStyleTag({ content: 'body > *:not(#map){visibility:hidden !important} .maplibregl-ctrl{display:none}' });
+  // The page rebuilds its layers after a camera move, on timers of its own,
+  // so every later setProps is made to carry the probe layer instead.
   await page.evaluate(col => {
     const g = buildLayers().find(l => l.id === 'glass-grid');
-    overlay.setProps({ layers: [g.clone({
+    const probe = [g.clone({
       id: 'probe-grid', extruded: false, opacity: 1, material: false,
       getFillColor: [...col, 255], parameters: { depthTest: false },
       updateTriggers: { getFillColor: 'probe' },
-    })] });
+    })];
+    const set = overlay.setProps.bind(overlay);
+    overlay.setProps = p => set({ ...p, layers: probe });
+    overlay.setProps({});
   }, PROBE);
   const vp = page.viewportSize();
   for (const z of ZOOMS) {
@@ -133,7 +139,7 @@ async function open(browser, hash) {
     let holes = 0; const per = [];
     for (const c of corners) {
       await page.evaluate(([c, z]) => map.jumpTo({ center: c, zoom: z, pitch: 0, bearing: 0 }), [c, z]);
-      await page.waitForTimeout(1500);
+      await page.waitForTimeout(2000);
       const shot = await page.screenshot({ timeout: 120000, clip: {
         x: vp.width / 2 - half, y: vp.height / 2 - half, width: 2 * half, height: 2 * half } });
       const n = await page.evaluate(async ([src, col]) => {
@@ -147,6 +153,7 @@ async function open(browser, hash) {
         return k;
       }, ['data:image/png;base64,' + shot.toString('base64'), PROBE]);
       holes += n; per.push(n);
+      if (process.env.SEAMS_DUMP) require('fs').writeFileSync(`${process.env.SEAMS_DUMP}/z${z}-${per.length}.png`, shot);
     }
     check(`Glass grid: no hole at ${corners.length} interior corners at z${z} (±${half} px)`,
       holes <= MAX_HOLE_PX, `${holes} px not cell-coloured [${per.join(', ')}]`);

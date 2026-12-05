@@ -164,13 +164,13 @@ Grouped by the file's own `// --- section ---` banners, in file order.
 | `devScale` | 2803–2809 |  |
 | `devT` | 2810–2813 |  |
 | `developmentPlaneLayer` | 2814–2831 |  |
-| `fmtDev` | 2832–2853 |  |
+| `fmtDev` | 2832–2855 |  |
 
 ### the 100 m grids' lattice (T-129)
 
 | symbol | lines | what it does |
 |---|---|---|
-| `gridLattice` | 2854–2876 |  |
+| `gridLattice` | 2856–2876 |  |
 
 ### Development 100 m detail grid (layers-panel toggle, 2026-07-15)
 
@@ -516,7 +516,7 @@ Grouped by the file's own `// --- section ---` banners, in file order.
 |---|---|---|
 | `boot` | 9005–9667 | Everything that needs the map surface: fetch the data, mount the deck.gl |
 
-## Dependency graph (1235 edges)
+## Dependency graph (1234 edges)
 
 ⚠️ **A regex reference count, not a call graph** — a name in a comment or string counts, and a nested symbol is attributed to its enclosing range. Use it for *what is central* and *would this seam hold*, never as ground truth for a final module boundary.
 
@@ -559,7 +559,7 @@ Grouped by the file's own `// --- section ---` banners, in file order.
 | Development history: new supply per year | 114 | 31% |
 | Money's revenue panel: where a hood's levy comes from | 36 | 31% |
 | two tiers, answering two different questions | 30 | 27% |
-| the same doubt, at 100 m | 85 | 25% |
+| the same doubt, at 100 m | 84 | 25% |
 | control appliers + the view/legend dispatchers | 259 | 20% |
 | services lens views (SPEC_services.md display architecture) | 5 | 20% |
 | shareable URL: the hash names the view on screen | 33 | 15% |
