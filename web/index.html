@@ -4827,9 +4827,10 @@
     //     sections inside #optpanel, which paints the background for all of
     //     them; its box is the real obstacle, and theirs would leave the gaps
     //     between them uncovered.
-    //   - #title and #legend paint NO background and are here anyway. Chrome
-    //     that makes a label unreadable is the test, not opacity — text over
-    //     text is the case actually reported.
+    //   - #title paints NO background (nor #legend on phones; desktop boxes it
+    //     since T-129) and is here anyway. Chrome that makes a label
+    //     unreadable is the test, not opacity — text over text is the case
+    //     actually reported.
     const CHROME_IDS = ["banner", "title", "views", "toggle", "optpanel",
                         "a11y", "a11y-menu", "about", "about-menu", "share",
                         "legend", "compass", "viewbtns", "temporal", "peek",

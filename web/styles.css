@@ -55,6 +55,9 @@
   --banner-border: #6b5a2a;
   --north-border: #6a5a34;
   --pod-bg: rgba(12,12,20,0.7);
+  /* The bottom-right pods sit over the map's busiest corner, so at 0.7 the LRT
+     rings and cells read through them (T-129). Light's pods are already 0.92. */
+  --pod-bg-dense: rgba(12,12,20,0.92);
   --read-bg: rgba(12,12,20,0.92);
   --toast-bg: rgba(12,12,20,0.94);
   --sheet-bg: rgba(10,10,16,0.985);
@@ -202,6 +205,7 @@ html, body {
   background: var(--pod-bg); border: 1px solid var(--border);
   border-radius: 6px; overflow: hidden;
 }
+#share, #about, #a11y { background: var(--pod-bg-dense); }
 /* The foldable Options panel: a header button (#opt-fold) toggles #opt-body,
    which stacks the per-view detail/denominator sections (#layers) above the
    colour-scaling pod. Was a two-column row until 2026-07-26, when the
@@ -689,6 +693,17 @@ html, body {
 /* The key is backgrounds only, which browsers drop when printing by default,
    so it printed blank (FINDINGS_light_mode.md F8). Only affects print. */
 #legend .bar, #legend .sw { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+/* Desktop boxes the legend: bare, its labels and swatches vanished over grid
+   cells (T-129, Peter 2026-12-05). The negative margin keeps the text in line
+   with the buttons above. Phones stay bare: there the box ran over the
+   bottom-right pods at 360 px. */
+@media (min-width: 641px) {
+  #legend {
+    background: var(--pod-bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 8px 10px; margin-left: -11px;
+  }
+  #legend .sw { box-shadow: inset 0 0 0 1px var(--border-strong); }
+}
 #banner {
   top: 20px; left: 50%; transform: translateX(-50%);
   max-width: 44%; pointer-events: auto; text-align: center;
@@ -1210,6 +1225,7 @@ body.budget #budget-btn { background: var(--accent); color: var(--ink-on-accent)
     --banner-border: #d6b45c;
     --north-border: #d6b45c;
     --pod-bg: rgba(224,224,230,0.92);
+    --pod-bg-dense: rgba(224,224,230,0.92);
     --read-bg: rgba(226,226,232,0.97);
     --toast-bg: rgba(226,226,232,0.96);
     --sheet-bg: rgba(224,224,230,0.985);
@@ -1252,6 +1268,7 @@ body.budget #budget-btn { background: var(--accent); color: var(--ink-on-accent)
   --banner-border: #d6b45c;
   --north-border: #d6b45c;
   --pod-bg: rgba(224,224,230,0.92);
+  --pod-bg-dense: rgba(224,224,230,0.92);
   --read-bg: rgba(226,226,232,0.97);
   --toast-bg: rgba(226,226,232,0.96);
   --sheet-bg: rgba(224,224,230,0.985);
