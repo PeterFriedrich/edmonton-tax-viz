@@ -4250,22 +4250,24 @@
     const LRT_FUTURE_HALO = themed([0, 0, 0, 102], [255, 255, 255, 126]);
     // The City's own line colours (edmonton.ca/ets/lrt-station-locations,
     // read 2026-12-05); codes from src/load_transit.py LRT_LINE_CODES.
+    // Dark-theme Valley is #46A660, lifted to Capital's lightness: the City's
+    // #2B6A3B all but vanished on the dark map (Peter, S290, option C).
     const LRT_LINE_NAMES = { C: "Capital", M: "Metro", V: "Valley" };
     const LRT_LINE_COLORS = {
       C: themed([72, 149, 208, 230], [72, 149, 208, 230]),
       M: themed([219, 30, 50, 230], [219, 30, 50, 230]),
-      V: themed([43, 106, 59, 230], [43, 106, 59, 230]),
+      V: themed([70, 166, 96, 230], [43, 106, 59, 230]),
     };
     // 55% of the way to white: "a whole other colour, kept quite light" (Peter, S287).
     const LRT_FUTURE_COLORS = {
       C: themed([173, 207, 234, 200], [173, 207, 234, 200]),
       M: themed([239, 154, 163, 200], [239, 154, 163, 200]),
-      V: themed([160, 188, 167, 200], [160, 188, 167, 200]),
+      V: themed([178, 215, 193, 200], [160, 188, 167, 200]),
     };
     const LRT_TRACK_COLORS = {
       C: themed([72, 149, 208, 110], [72, 149, 208, 130]),
       M: themed([219, 30, 50, 110], [219, 30, 50, 130]),
-      V: themed([43, 106, 59, 110], [43, 106, 59, 130]),
+      V: themed([70, 166, 96, 110], [43, 106, 59, 130]),
     };
     // The ring colour for a station row [lon, lat, name, lines].
     const lrtStationColor = (d, future) =>
