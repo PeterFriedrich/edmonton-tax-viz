@@ -999,6 +999,9 @@ body.budget #budget-btn { background: var(--accent); color: var(--ink-on-accent)
    left-edge clip of the right-anchored control pods.
    =================================================================== */
 @media (max-width: 640px) {
+  /* Specialist-build camera readout (T-129): at the top centre it covers the
+     title on a phone, and the glitch reports it serves come from desktop. */
+  #cam-debug { display: none; }
   /* Budget panel, phone form: a BOTTOM SHEET, the same answer #temporal
      reached and for the same reason — its desktop home (the left column under
      the title) is where #controls lives at this seam, so keeping it there would
