@@ -137,3 +137,17 @@ def test_every_themed_colour_has_a_light_value():
     bad = [c for c in calls if not re.fullmatch(rf"\s*({arr})\s*,\s*({arr})\s*", c)
            or len(re.findall(r"\d+", c.split("]")[0])) != len(re.findall(r"\d+", c.split("]")[1]))]
     assert not bad, f"themed() calls without two same-length colour arrays: {bad}"
+
+
+def test_bottom_right_pods_and_desktop_legend_are_backed():
+    """T-129 (Peter, 2026-12-05): rings and cells read through the bottom-right
+    pods at 0.7 and the bare legend vanished over cells on desktop."""
+    for name, block in (("dark", ROOT_TOKENS), ("light", LIGHT)):
+        assert _rgba(block["--pod-bg-dense"])[3] >= 0.9, name
+    rule = re.search(r"\n#share, #about, #a11y \{([^}]*)\}", CSS)
+    assert rule and "var(--pod-bg-dense)" in rule.group(1)
+    desk = re.search(r"@media \(min-width: 641px\) \{\s*#legend \{([^}]*)\}", CSS)
+    assert desk and "background: var(--pod-bg)" in desk.group(1)
+    # Phones stay bare: no unconditional #legend rule may paint a background.
+    for body in re.findall(r"\n#legend \{([^}]*)\}", CSS):
+        assert "background" not in body

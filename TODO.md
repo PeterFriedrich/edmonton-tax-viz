@@ -392,7 +392,7 @@ item says whether it is worth settling first.
   here read wide; still Peter's real-phone check).
   **S292–S293: (4) FIXED, #952 merged 2026-12-05.** Every 100 m grid layer draws on the EPSG:3400
   lattice via `gridLattice(cellM)` (angle −1.2142° in radians + rotated offset), pinned by
-  `verify-grid-seams.js` (DECISIONS 2026-12-05). **Left in T-129: (1) only**, chrome backing, which
+  `verify-grid-seams.js` (DECISIONS 2026-12-05). **S294: (1) FIXED** (dark bottom-right pods 0.92, desktop legend boxed; DECISIONS 2026-12-05). ~~Left in T-129: (1) only~~, chrome backing, which
   re-opens S284's "not a bug" (Peter's call; check DECISIONS/COPY_DECISIONS before proposing), and
   Peter's own-GPU / real-phone eyeball.
   Peter: "we need to work on the weird rendering issues next time. probably take a good long
