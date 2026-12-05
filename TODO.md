@@ -397,12 +397,8 @@ item says whether it is worth settling first.
   colour" item below. It also fixes the red `verify-theme` on master ("every themed colour is drawn":
   `255,255,255,240; 0,0,0,170`): the rings were drawn, but at alpha × fade, which the check's exact
   match never sees, so it was also blind to a ring stuck on its dark colour. Colours are now declared
-  as drawn, and the height state ticks `future=1`. Open after merge: Peter's call on Valley's dark
-  green on the dark map, and the ring-vs-cell trial below.
-  **Next (Peter, S287, superseded S289 by line tints):** stations under construction get a whole other colour, kept quite light.
-  Today they differ from open ones only by being thinner and fainter (DECISIONS 2026-12-04, S284/S285
-  rows; amend those when it lands). Applies to the ring and to the cell outline if `marker=cell` wins.
-  Check both themes and both against the infill and height ramps, and the legend line if one exists by then.
+  as drawn, and the height state ticks `future=1`. S290: dark-theme Valley lifted to `#46A660`
+  (Peter, option C). Open after merge: the ring-vs-cell trial below.
   **Trial open (S285):** `&marker=cell` (full build only) outlines the station's own 100 m cell
   once a cell is ≥ 8 px, ring below that. Peter compares and picks; delete the loser
   (`state.lrtMarker`, `lrtCellOutline`, `lrtStationCells`, the `marker` hash key, the moveend

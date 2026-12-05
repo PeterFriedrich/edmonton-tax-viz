@@ -4314,6 +4314,8 @@
     let lrtTrackRows = null;
     function lrtTrackLayer() {
       if (!lrtLinesData) { ensureLrtLines(); return []; }
+      // A cached lrt_lines.json from before the line codes has no route list.
+      if (!Array.isArray(lrtLinesData.route)) return [];
       lrtTrackRows ??= lrtLinesData.lines.map((p, i) => [p, lrtLinesData.route[i]]);
       return [new deck.PathLayer({
         id: "lrt-track",
