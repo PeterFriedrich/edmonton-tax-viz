@@ -54,6 +54,25 @@ PROJECTED_CRS = "EPSG:3400"
 # Explicit exclude set (the ROUTE_MODE philosophy): surprises are logged.
 EXCLUDED_LRT_ROUTE_IDS = {"HER"}
 
+# The one-letter line codes the web map colours stations and track by, keyed by
+# the first word of a line's name, which every source shares: GTFS
+# route_short_name ("Capital"), the routes GeoJSON ("Capital Line") and the
+# future-station CSV ("Capital Line South", "Valley Line West"). A line not
+# listed here RAISES: a new line needs a colour chosen in web/index.html
+# (LRT_LINE_COLORS), so it must not reach the map unnamed.
+LRT_LINE_CODES = {"Capital": "C", "Metro": "M", "Valley": "V"}
+
+
+def lrt_line_code(name: str) -> str:
+    """The code for an LRT line name, by its first word; raises on an unknown line."""
+    word = str(name).split()[0] if str(name).strip() else ""
+    if word not in LRT_LINE_CODES:
+        raise ValueError(
+            f"LRT line {name!r} has no code in LRT_LINE_CODES {LRT_LINE_CODES} — "
+            "add one here and its colour in web/index.html LRT_LINE_COLORS"
+        )
+    return LRT_LINE_CODES[word]
+
 
 def _read_calendar(calendar_dates_csv: str | Path) -> tuple[pd.DataFrame, int]:
     """Active (service_id, date) pairs on weekdays + the weekday-date count.
@@ -372,8 +391,10 @@ def export_transit_lines_web(lrt_routes_geojson: str | Path, out_path: str | Pat
     multilines since 2026-10), drops the HER heritage streetcar if present (``EXCLUDED_LRT_ROUTE_IDS``
     — not ETS LRT service), and flattens each remaining route's
     MultiLineString into individual paths. Writes a tiny committed JSON —
-    ``{"lines": [[[lon, lat], ...], ...]}`` — the station-dots pattern, lazy-
-    loaded by the Services view. Returns the path (segment) count.
+    ``{"lines": [[[lon, lat], ...], ...], "route": ["C", ...]}`` — the
+    station-dots pattern, lazy-loaded by the Services view and the LRT bands.
+    ``route[i]`` is the line code (``lrt_line_code``) of ``lines[i]``. Returns
+    the path (segment) count.
     """
     with open(lrt_routes_geojson, encoding="utf-8") as f:
         fc = json.load(f)
@@ -382,6 +403,7 @@ def export_transit_lines_web(lrt_routes_geojson: str | Path, out_path: str | Pat
         raise ValueError(f"no features in {lrt_routes_geojson} — wrong/empty file")
 
     lines: list[list[list[float]]] = []
+    route: list[str] = []
     kept, dropped = [], []
     for feat in feats:
         props = feat.get("properties") or {}
@@ -398,11 +420,13 @@ def export_transit_lines_web(lrt_routes_geojson: str | Path, out_path: str | Pat
         if gtype not in ("MultiLineString", "LineString"):
             logger.warning("LRT route %s has unexpected geometry %s — skipped", name, gtype)
             continue
+        code = lrt_line_code(name)
         n_before = len(lines)
         for part in parts:
             path = [[round(float(x), 5), round(float(y), 5)] for x, y in part]
             if len(path) >= 2:
                 lines.append(path)
+                route.append(code)
         kept.append(f"{name} ({len(lines) - n_before} segs)")
 
     if not lines:
@@ -416,7 +440,7 @@ def export_transit_lines_web(lrt_routes_geojson: str | Path, out_path: str | Pat
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
-        json.dump({"lines": lines}, f, separators=(",", ":"), ensure_ascii=False)
+        json.dump({"lines": lines, "route": route}, f, separators=(",", ":"), ensure_ascii=False)
     logger.info("Wrote %d LRT track segments to %s", len(lines), out_path)
     return len(lines)
 
@@ -433,7 +457,8 @@ def derive_lrt_stations(
     stop_times_csv: str | Path,
 ) -> pd.DataFrame:
     """Passenger LRT stations from the GTFS feed, as ``station_id, station_name,
-    latitude, longitude``.
+    latitude, longitude, lines`` (``lines``: the codes of the lines that stop
+    there, sorted, e.g. ``"CM"``; see ``lrt_line_code``).
 
     Derivation: the light-rail routes (ROUTE_MODE 'lrt') -> their trips -> the
     stop_ids those trips serve -> each stop's ``parent_station``. That yields 33
@@ -463,10 +488,16 @@ def derive_lrt_stations(
             f"among {sorted(set(descr.dropna()))}"
         )
 
+    if "route_short_name" not in routes.columns:
+        raise ValueError(f"expected column 'route_short_name' not in {routes_csv}")
+    code_of_route = {r: lrt_line_code(n) for r, n in zip(routes["route_id"], routes["route_short_name"])
+                     if r in lrt_route_ids}
+
     trips = pd.read_csv(trips_csv, dtype=str, usecols=["trip_id", "route_id"])
-    lrt_trips = set(trips.loc[trips["route_id"].isin(lrt_route_ids), "trip_id"])
+    lrt_trips = trips.loc[trips["route_id"].isin(lrt_route_ids)]
     stop_times = pd.read_csv(stop_times_csv, dtype=str, usecols=["trip_id", "stop_id"])
-    served = set(stop_times.loc[stop_times["trip_id"].isin(lrt_trips), "stop_id"])
+    stop_route = stop_times.merge(lrt_trips, on="trip_id")[["stop_id", "route_id"]].drop_duplicates()
+    served = set(stop_route["stop_id"])
 
     stops = pd.read_csv(stops_csv, dtype=str)
     for needed in ("stop_id", "stop_name", "stop_lat", "stop_lon", "location_type",
@@ -485,6 +516,12 @@ def derive_lrt_stations(
             int(orphans.sum()), sorted(served_rows.loc[orphans, "stop_name"].dropna()),
         )
     parent_ids = set(served_rows["parent_station"].dropna())
+    # Which lines stop at each parent: "CM" for a station Capital and Metro share.
+    parent_of = served_rows.set_index("stop_id")["parent_station"]
+    lines_at = (stop_route.assign(parent=stop_route["stop_id"].map(parent_of),
+                                  code=stop_route["route_id"].map(code_of_route))
+                .dropna(subset=["parent"]).groupby("parent")["code"]
+                .agg(lambda c: "".join(sorted(set(c)))))
 
     has_entrance = set(
         stops.loc[stops["location_type"] == LOC_ENTRANCE, "parent_station"].dropna()
@@ -514,6 +551,7 @@ def derive_lrt_stations(
         "station_name": parents.loc[keep, "stop_name"],
         "latitude": lat,
         "longitude": lon,
+        "lines": parents.loc[keep, "stop_id"].map(lines_at),
     }).loc[~bad.to_numpy()].reset_index(drop=True)
     if out.empty:
         raise ValueError(f"no LRT stations with coordinates in {stops_csv}")
@@ -528,7 +566,7 @@ FUTURE_STATUSES = ("under construction", "built, not open")
 
 def load_future_lrt_stations(csv_path: str | Path, open_stations: pd.DataFrame) -> pd.DataFrame:
     """Hand-kept LRT stations that are not open yet (``data/future_lrt_stations.csv``),
-    as ``station_id, station_name, latitude, longitude`` — the shape of
+    as ``station_id, station_name, latitude, longitude, lines`` — the shape of
     ``derive_lrt_stations``, so the two concatenate into one amenity set.
 
     No open dataset lists them: the City's stations dataset and the GTFS feed
@@ -566,6 +604,7 @@ def load_future_lrt_stations(csv_path: str | Path, open_stations: pd.DataFrame) 
         "station_name": df["station_name"],
         "latitude": df["latitude"].astype(float),
         "longitude": df["longitude"].astype(float),
+        "lines": df["line"].map(lrt_line_code),
     })
 
 
@@ -573,7 +612,9 @@ def export_lrt_stations_web(
     open_stations: pd.DataFrame, future: pd.DataFrame | None, out_path: str | Path,
 ) -> tuple[int, int]:
     """Write the LRT station rings for the grid lenses' LRT bands:
-    ``{"open": [[lon, lat, name], ...], "future": [...]}``.
+    ``{"open": [[lon, lat, name, lines], ...], "future": [...]}``, where
+    ``lines`` is the station's line codes (``"C"``, ``"CM"``, ...): the map
+    colours a one-line station by its line and a shared one neutral.
 
     Takes the SAME frames the walk distances are measured from, so a ring marks
     exactly a station the band counts. ``transit_stations.json`` is not that
@@ -582,8 +623,11 @@ def export_lrt_stations_web(
     def rows(df):
         if df is None:
             return []
-        return [[round(float(x), 5), round(float(y), 5), str(n)]
-                for x, y, n in zip(df["longitude"], df["latitude"], df["station_name"])]
+        if df["lines"].isna().any() or (df["lines"] == "").any():
+            raise ValueError("LRT station(s) with no line: "
+                             f"{sorted(df.loc[df['lines'].isna() | (df['lines'] == ''), 'station_name'])}")
+        return [[round(float(x), 5), round(float(y), 5), str(n), str(c)]
+                for x, y, n, c in zip(df["longitude"], df["latitude"], df["station_name"], df["lines"])]
 
     out = {"open": rows(open_stations), "future": rows(future)}
     if not out["open"]:

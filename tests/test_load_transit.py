@@ -46,8 +46,8 @@ DEFAULT_STOPS = [
 ]
 
 DEFAULT_ROUTES = [
-    {"route_id": "rb", "route_type_descr": "Bus"},
-    {"route_id": "rl", "route_type_descr": "Tram, Streetcar, Light rail"},
+    {"route_id": "rb", "route_short_name": "1", "route_type_descr": "Bus"},
+    {"route_id": "rl", "route_short_name": "Capital", "route_type_descr": "Tram, Streetcar, Light rail"},
 ]
 
 # Service "wk" is active both weekday dates (weight 1); "sat" only Saturday
@@ -406,8 +406,16 @@ def test_future_stations_take_the_open_station_shape(tmp_path):
     p = _future_csv(tmp_path, [["Glenora", "Valley Line West", "under construction",
                                 53.54624, -113.55127, "track at 133 St", "https://x"]])
     out = load_future_lrt_stations(p, _OPEN)
-    assert list(out.columns) == ["station_id", "station_name", "latitude", "longitude"]
+    assert list(out.columns) == ["station_id", "station_name", "latitude", "longitude", "lines"]
     assert out.loc[0, "station_id"] == "future:Glenora"
+    assert out.loc[0, "lines"] == "V"  # "Valley Line West" codes by its first word
+
+
+def test_future_station_on_an_unknown_line_is_refused(tmp_path):
+    p = _future_csv(tmp_path, [["Somewhere", "Energy Line", "under construction",
+                                53.5, -113.5, "x", "https://x"]])
+    with pytest.raises(ValueError, match="LRT_LINE_CODES"):
+        load_future_lrt_stations(p, _OPEN)
 
 
 def test_future_station_status_outside_the_cut_is_refused(tmp_path):
@@ -476,30 +484,75 @@ def test_future_stations_tooltip_matches_the_file():
 
 
 def _lrt_frame(rows):
-    return pd.DataFrame(rows, columns=["station_name", "latitude", "longitude"])
+    return pd.DataFrame(rows, columns=["station_name", "latitude", "longitude", "lines"])
 
 
 def test_lrt_station_export_keeps_open_and_future_apart(tmp_path):
     out_path = tmp_path / "web" / "lrt_stations.json"
     n = export_lrt_stations_web(
-        _lrt_frame([["Central Station", 53.541041, -113.491721]]),
-        _lrt_frame([["Glenora", 53.5426, -113.5545], ["Lewis Farms", 53.52308, -113.66633]]),
+        _lrt_frame([["Central Station", 53.541041, -113.491721, "CM"]]),
+        _lrt_frame([["Glenora", 53.5426, -113.5545, "V"], ["Lewis Farms", 53.52308, -113.66633, "V"]]),
         out_path,
     )
     assert n == (1, 2)
     assert json.loads(out_path.read_text(encoding="utf-8")) == {
-        "open": [[-113.49172, 53.54104, "Central Station"]],
-        "future": [[-113.5545, 53.5426, "Glenora"], [-113.66633, 53.52308, "Lewis Farms"]],
+        "open": [[-113.49172, 53.54104, "Central Station", "CM"]],
+        "future": [[-113.5545, 53.5426, "Glenora", "V"], [-113.66633, 53.52308, "Lewis Farms", "V"]],
     }
 
 
 def test_lrt_station_export_without_a_future_set_writes_an_empty_list(tmp_path):
     out_path = tmp_path / "lrt_stations.json"
     assert export_lrt_stations_web(
-        _lrt_frame([["Central Station", 53.54, -113.49]]), None, out_path) == (1, 0)
+        _lrt_frame([["Central Station", 53.54, -113.49, "CM"]]), None, out_path) == (1, 0)
     assert json.loads(out_path.read_text(encoding="utf-8"))["future"] == []
 
 
 def test_lrt_station_export_refuses_no_open_stations(tmp_path):
     with pytest.raises(ValueError, match="no open LRT stations"):
         export_lrt_stations_web(_lrt_frame([]), None, tmp_path / "out.json")
+
+
+def test_lrt_station_export_refuses_a_station_with_no_line(tmp_path):
+    with pytest.raises(ValueError, match="no line"):
+        export_lrt_stations_web(_lrt_frame([["Central Station", 53.54, -113.49, None]]),
+                                None, tmp_path / "out.json")
+
+
+def test_lrt_stations_carry_the_lines_that_stop_there(tmp_path):
+    # P1 is served by a Capital trip (t2) and a Metro trip (t4): a shared station.
+    routes = DEFAULT_ROUTES + [{"route_id": "rm", "route_short_name": "Metro",
+                                "route_type_descr": "Tram, Streetcar, Light rail"}]
+    trips = DEFAULT_TRIPS + [{"trip_id": "t4", "route_id": "rm", "service_id": "wk"}]
+    st = _stations(tmp_path)
+    assert st.set_index("station_id").loc["P1", "lines"] == "C"
+    shared = _stations(tmp_path, routes=routes, trips=trips,
+                       stop_times=STATION_STOP_TIMES + [{"trip_id": "t4", "stop_id": "P1a"}])
+    assert shared.set_index("station_id").loc["P1", "lines"] == "CM"
+
+
+def test_lrt_route_with_an_unknown_line_name_is_refused(tmp_path):
+    routes = [{"route_id": "rl", "route_short_name": "Energy",
+               "route_type_descr": "Tram, Streetcar, Light rail"}]
+    with pytest.raises(ValueError, match="LRT_LINE_CODES"):
+        _stations(tmp_path, routes=routes)
+
+
+def test_lines_export_tags_each_segment_with_its_line(tmp_path):
+    feats = [
+        _route_feature("021R", "Capital Line", [[[-113.5, 53.5], [-113.4, 53.4]],
+                                                [[-113.4, 53.4], [-113.3, 53.3]]]),
+        _route_feature("022R", "Metro Line", [[[-113.5, 53.6], [-113.5, 53.5]]]),
+        _route_feature("HER", None, [[[-113.54, 53.53], [-113.53, 53.52]]]),
+    ]
+    out_path = tmp_path / "out.json"
+    export_transit_lines_web(_write_routes(tmp_path, feats), out_path)
+    data = json.loads(out_path.read_text(encoding="utf-8"))
+    assert data["route"] == ["C", "C", "M"]
+    assert len(data["route"]) == len(data["lines"])
+
+
+def test_lines_export_refuses_an_unknown_line(tmp_path):
+    feats = [_route_feature("024R", "Energy Line", [[[-113.5, 53.5], [-113.4, 53.4]]])]
+    with pytest.raises(ValueError, match="LRT_LINE_CODES"):
+        export_transit_lines_web(_write_routes(tmp_path, feats), tmp_path / "out.json")

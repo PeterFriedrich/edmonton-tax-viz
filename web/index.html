@@ -4228,7 +4228,7 @@
         .then(r => r.ok ? r.json() : null)
         .then(d => {
           lrtLinesData = d;
-          if (d && state.view === "services" && state.services.transit)
+          if (d && (state.view === "services" && state.services.transit || lrtRingsDrawn()))
             overlay.setProps({ layers: buildLayers() });
         })
         .catch(() => {});
@@ -4238,24 +4238,55 @@
     // height): the stations the band measures from, the same frames as
     // dist_lrt_m / dist_lrt_future_m (main.py). HOLLOW so the cell a station
     // sits in keeps its colour; a halo in the other theme colour keeps the ring
-    // readable on any palette. Future stations are thinner and fainter, and only
-    // drawn when the band counts them. Not pickable: the cells keep the hover.
-    const LRT_RING_COLOR = themed([255, 255, 255, 240], [20, 20, 20, 240]);
-    const LRT_RING_HALO = themed([0, 0, 0, 170], [255, 255, 255, 210]);
+    // readable on any palette. A station takes its line's colour; one that
+    // lines share takes the neutral ring (the transit-map interchange). Future
+    // stations are thinner, in a light tint of their line, and only drawn when
+    // the band counts them. A faint track in line colours runs under the rings.
+    // Not pickable: the cells keep the hover.
+    // ⚠️ Each value is the colour as DRAWN, alpha included. Fading it at draw
+    // time hid every ring from verify-theme, whose match is exact (S289).
+    const LRT_RING_COLOR = themed([255, 255, 255, 168], [20, 20, 20, 168]);
+    const LRT_RING_HALO = themed([0, 0, 0, 119], [255, 255, 255, 147]);
+    const LRT_FUTURE_HALO = themed([0, 0, 0, 102], [255, 255, 255, 126]);
+    // The City's own line colours (edmonton.ca/ets/lrt-station-locations,
+    // read 2026-12-05); codes from src/load_transit.py LRT_LINE_CODES.
+    // Dark-theme Valley is #46A660, lifted to Capital's lightness: the City's
+    // #2B6A3B all but vanished on the dark map (Peter, S290, option C).
+    const LRT_LINE_NAMES = { C: "Capital", M: "Metro", V: "Valley" };
+    const LRT_LINE_COLORS = {
+      C: themed([72, 149, 208, 230], [72, 149, 208, 230]),
+      M: themed([219, 30, 50, 230], [219, 30, 50, 230]),
+      V: themed([70, 166, 96, 230], [43, 106, 59, 230]),
+    };
+    // 55% of the way to white: "a whole other colour, kept quite light" (Peter, S287).
+    const LRT_FUTURE_COLORS = {
+      C: themed([173, 207, 234, 200], [173, 207, 234, 200]),
+      M: themed([239, 154, 163, 200], [239, 154, 163, 200]),
+      V: themed([178, 215, 193, 200], [160, 188, 167, 200]),
+    };
+    const LRT_TRACK_COLORS = {
+      C: themed([72, 149, 208, 110], [72, 149, 208, 130]),
+      M: themed([219, 30, 50, 110], [219, 30, 50, 130]),
+      V: themed([70, 166, 96, 110], [43, 106, 59, 130]),
+    };
+    // The ring colour for a station row [lon, lat, name, lines].
+    const lrtStationColor = (d, future) =>
+      tc(d[3] && d[3].length === 1 ? (future ? LRT_FUTURE_COLORS : LRT_LINE_COLORS)[d[3]] : LRT_RING_COLOR);
+    const lrtRingsDrawn = () => lrtRingsOn() && state.lrtRings;
     const LRT_STATIONS_URL = "./data/lrt_stations.json";
     const lrtRingsOn = () => amenityOn().some(k => k === "lrt" || k === "lrt800");
     function lrtStationRingLayers() {
-      if (!lrtRingsOn() || !state.lrtRings) return [];
+      if (!lrtRingsDrawn()) return [];
       if (!lrtStationsData) { ensureLrtStations(); return []; }
-      const ring = (id, data, width, fade) => [["halo", LRT_RING_HALO, width + 2],
-                                               ["ring", LRT_RING_COLOR, width]]
-        .map(([part, col, w]) => new deck.ScatterplotLayer({
+      const ring = (id, data, width, future) => [["halo", width + 2], ["ring", width]]
+        .map(([part, w]) => new deck.ScatterplotLayer({
           id: `lrt-${id}-${part}`,
           data,
           getPosition: d => [d[0], d[1]],
           filled: false,
           stroked: true,
-          getLineColor: (c => [c[0], c[1], c[2], Math.round(c[3] * fade)])(tc(col)),
+          getLineColor: part === "halo" ? tc(future ? LRT_FUTURE_HALO : LRT_RING_HALO)
+            : d => lrtStationColor(d, future),
           lineWidthUnits: "pixels",
           getLineWidth: w,
           // Sized on the ground so rings shrink as you zoom out (Peter, T-128: a
@@ -4270,11 +4301,44 @@
         }));
       lrtCellDrawn = state.lrtMarker === "cell" && lrtCellPx() >= LRT_CELL_MIN_PX;
       const mark = lrtCellDrawn ? lrtCellOutline : ring;
-      return [...(lrtFuture() ? mark("future", lrtStationsData.future, 1, 0.6) : []),
-              // Open at 0.7, not full strength: a full-white ring outshone the
-              // cells (Peter, T-128); the width still tells open from future.
-              ...mark("open", lrtStationsData.open, 1.25, 0.7)];
+      return [...lrtTrackLayer(),
+              ...(lrtFuture() ? mark("future", lrtStationsData.future, 1, true) : []),
+              // The neutral ring at 70% of full white: a full-white ring outshone
+              // the cells (Peter, T-128); the width still tells open from future.
+              ...mark("open", lrtStationsData.open, 1.25, false)];
     }
+    // The faint LRT track under the rings, each line in its colour. Capital and
+    // Metro share 24 of Metro's 31 km, digitised the same way round (247 of 252
+    // shared Metro segments, 2026-12-05), so opposite half-width offsets draw
+    // the shared track as two lines side by side instead of one over the other.
+    let lrtTrackRows = null;
+    function lrtTrackLayer() {
+      if (!lrtLinesData) { ensureLrtLines(); return []; }
+      // A cached lrt_lines.json from before the line codes has no route list.
+      if (!Array.isArray(lrtLinesData.route)) return [];
+      lrtTrackRows ??= lrtLinesData.lines.map((p, i) => [p, lrtLinesData.route[i]]);
+      return [new deck.PathLayer({
+        id: "lrt-track",
+        data: lrtTrackRows,
+        getPath: d => d[0],
+        getColor: d => tc(LRT_TRACK_COLORS[d[1]]),
+        widthUnits: "pixels",
+        getWidth: 2,
+        capRounded: true,
+        jointRounded: true,
+        extensions: [new deck.PathStyleExtension({ offset: true })],
+        getOffset: d => d[1] === "C" ? -0.5 : d[1] === "M" ? 0.5 : 0,
+        updateTriggers: { getColor: [state.theme] },
+        pickable: false,
+        parameters: { depthTest: false },
+      })];
+    }
+    // The legend row naming the ring colours, while the rings show.
+    const lrtLegendRow = () => !lrtRingsDrawn() ? "" :
+      `<div class="cat">` + [...Object.keys(LRT_LINE_NAMES).map(k => [LRT_LINE_COLORS[k], LRT_LINE_NAMES[k]]),
+                             [LRT_RING_COLOR, "Shared"]]
+        .map(([c, l]) => `<span class="sw" style="background:none;border:2px solid rgb(${tc(c).slice(0, 3).join(",")});border-radius:50%;box-sizing:border-box"></span><span>${l}</span>`)
+        .join("") + `</div>`;
     // TRIAL marker (T-128): outline the grid cell the station sits in. Drawn as
     // paths because GridCellLayer is fill-only (see the exempt-grid note). The
     // cell is found from the NEAREST drawn SW corner and floored onto the
@@ -4314,15 +4378,16 @@
       lrtCellCache.set(key, { grid: gridData, paths });
       return paths;
     }
-    function lrtCellOutline(id, stations, width, fade) {
+    function lrtCellOutline(id, stations, width, future) {
       const data = lrtStationCells(stations);
-      return [["halo", LRT_RING_HALO, width + 2], ["cell", LRT_RING_COLOR, width]]
-        .map(([part, col, w]) => new deck.PathLayer({
+      return [["halo", width + 2], ["cell", width]]
+        .map(([part, w]) => new deck.PathLayer({
           // Own ids: a shared "halo" id let deck keep the ring's halo layer.
           id: `lrt-cell-${id}-${part}`,
           data,
           getPath: d => d,
-          getColor: (c => [c[0], c[1], c[2], Math.round(c[3] * fade)])(tc(col)),
+          getColor: part === "halo" ? tc(future ? LRT_FUTURE_HALO : LRT_RING_HALO)
+            : (d, { index }) => lrtStationColor(stations[index], future),
           widthUnits: "pixels",
           getWidth: w,
           jointRounded: false,
@@ -7858,7 +7923,8 @@
         document.getElementById("legend-cats").innerHTML =
           { room: ROOM_CLASS_LABELS, floorarea: FAR_CLASS_LABELS, height: HEIGHT_CLASS_LABELS }[lens]
             .map((l, i) => sw(heightRampAt(i)) + `<span>${l}</span></div>`).join("") +
-          sw(tc(UNKNOWN_SCALE_COLOR)) + "<span>" + (lens === "room" ? "Not known" : "Limit not known") + "</span></div>";
+          sw(tc(UNKNOWN_SCALE_COLOR)) + "<span>" + (lens === "room" ? "Not known" : "Limit not known") + "</span></div>" +
+          lrtLegendRow();
         return;
       }
       if (cat) {
@@ -8009,6 +8075,9 @@
         document.getElementById("legend-max").textContent = "suitable, quiet →";
         label.textContent = "Set aside / non-residential — off-scale";
         sw.style.background = `rgb(${tc(SET_ASIDE_COLOR).join(",")})`;
+        const rows = lrtLegendRow();
+        document.getElementById("legend-cats").innerHTML = rows;
+        if (rows) document.getElementById("legend-cats").style.display = "block";
       } else if (state.view === "change") {
         // Diverging, like infill. The bounds are the per-arm p95 clamps, printed
         // as rates so the ramp's ends mean something concrete rather than
@@ -8203,6 +8272,7 @@
       syncAmenityControls(state.view);
       // Blurb before layers — the label sweep measures the title's live rect.
       setBlurb(currentBlurb());
+      refreshLegend();
       overlay.setProps({ layers: buildLayers() });
     }
 
@@ -9324,6 +9394,7 @@
         e => applyAmenity("future", e.target.checked));
       document.getElementById("amenity-rings-on").addEventListener("change", e => {
         state.lrtRings = e.target.checked;
+        refreshLegend();
         overlay.setProps({ layers: buildLayers() });
       });
       document.getElementById("amenity-school-on").addEventListener("change",
