@@ -377,8 +377,8 @@ item says whether it is worth settling first.
   `depthTest:false`, pinned by `verify-flat-depth.js`), plus a camera readout on the full build.
   S288: the other flat layers measured (zoning 3,473 px, roads 1,458, uses prisms 341) and fixed
   the same way, so every flat layer under any prism skips the depth test; the verify covers 11 views.
-  Open: Peter's eyeball on his own GPU after #940 merges (send the readout if anything still
-  flickers). **S291 render pass (#946 branch, Permitted height + LRT, 360/1280, both themes):**
+  **#940 merged 2026-12-04 21:49 UTC, deploy green; the flat-layer fix is closed.** Open: Peter's
+  eyeball on his own GPU (send the `#cam-debug` readout if anything still flickers). **S291 render pass (#946 branch, Permitted height + LRT, 360/1280, both themes):**
   (1) confirmed: rings and track show through the translucent bottom-right buttons, and the
   legend has no backing at all (light: the "Limit not known" swatch vanishes over same-colour
   cells) — Peter to re-decide S284's "not a bug"; (2) confirmed, and it follows from ground-sized
@@ -401,10 +401,14 @@ item says whether it is worth settling first.
   cell against the rotated lattice. Start by rendering the reported views at phone and desktop
   in both themes, then list every oddity before touching code.
 - [ ] **T-128. LRT station rings: #933 review leftovers (legend, verify, fetch retry)**
-  **Next (Peter, S287):** stations under construction get a whole other colour, kept quite light.
-  Today they differ from open ones only by being thinner and fainter (DECISIONS 2026-12-04, S284/S285
-  rows; amend those when it lands). Applies to the ring and to the cell outline if `marker=cell` wins.
-  Check both themes and both against the infill and height ramps, and the legend line if one exists by then.
+  **S289 (branch `feat/lrt-line-colours`):** Peter's redesign: rings in their line's colour (City
+  colours), a faint line-coloured track under them, shared stations neutral, future stations a light
+  tint of their line, and a legend row (DECISIONS 2026-12-05). This supersedes the S287 "whole other
+  colour" item below. It also fixes the red `verify-theme` on master ("every themed colour is drawn":
+  `255,255,255,240; 0,0,0,170`): the rings were drawn, but at alpha × fade, which the check's exact
+  match never sees, so it was also blind to a ring stuck on its dark colour. Colours are now declared
+  as drawn, and the height state ticks `future=1`. S290: dark-theme Valley lifted to `#46A660`
+  (Peter, option C). Open after merge: the ring-vs-cell trial below.
   **Trial open (S285):** `&marker=cell` (full build only) outlines the station's own 100 m cell
   once a cell is ≥ 8 px, ring below that. Peter compares and picks; delete the loser
   (`state.lrtMarker`, `lrtCellOutline`, `lrtStationCells`, the `marker` hash key, the moveend
