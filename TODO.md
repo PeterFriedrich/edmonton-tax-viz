@@ -413,15 +413,12 @@ item says whether it is worth settling first.
   `255,255,255,240; 0,0,0,170`): the rings were drawn, but at alpha × fade, which the check's exact
   match never sees, so it was also blind to a ring stuck on its dark colour. Colours are now declared
   as drawn, and the height state ticks `future=1`. S290: dark-theme Valley lifted to `#46A660`
-  (Peter, option C). **#946 merged 2026-12-05 19:07 UTC.** Open: the ring-vs-cell trial below.
-  **Trial open (S285):** `&marker=cell` (full build only) outlines the station's own 100 m cell
-  once a cell is ≥ 8 px, ring below that. Peter compares and picks; delete the loser
-  (`state.lrtMarker`, `lrtCellOutline`, `lrtStationCells`, the `marker` hash key, the moveend
-  hook). 23 of 49 stations sit on no grid cell, so their square outlines blank map.
+  (Peter, option C). **#946 merged 2026-12-05 19:07 UTC.**
+  **Trial closed S294: ring kept** (Peter, from renders); the `&marker=cell` code and hash key are
+  deleted (DECISIONS 2026-12-05).
   (Peter, S284 "tough on our resolution"; S285 settled the size and brightness.) The rings are
   now sized on the ground (100 m radius, 3 px floor, 13 px cap) so they shrink as you zoom out,
-  and the open ring draws at 70% strength; the cell-outline idea was dropped (DECISIONS
-  2026-12-04). S285 also thinned the lines (open 1.25 px, future 1 px) and added a "Show
+  and the open ring draws at 70% strength (DECISIONS 2026-12-04). S285 also thinned the lines (open 1.25 px, future 1 px) and added a "Show
   stations on the map" checkbox (`rings=0`); further tuning is Peter's call. Also open from the #933 review: no legend line or tooltip names the rings (a
   COPY_DECISIONS row), no verify script pins their gates, and a failed fetch never retries
   (same as the sibling fetches).
