@@ -100,8 +100,9 @@ git ls-files | grep -vE '\.(geojson|png|csv)$' | xargs wc -l | sort -n | tail -3
    newest handoff. Do NOT bulk-read or glob-grep across the whole directory ("when
    did we decide X" over `session-summary/*.md` pulls tens of thousands of tokens).
    Keep the **3 most recent** handoffs **of each role** at the top level (the
-   report session's names end `-report`, and `tests/test_loaded_path.py` lists it
-   in `ROLES`; one session = one role); older ones live in
+   report session's names end `-report`, listed in `ROLES` in
+   `scripts/handoff_gap.py`, which `tests/test_loaded_path.py` and the SessionStart
+   hook both read; one session = one role); older ones live in
    `session-summary/archive/` so a `session-summary/*.md` glob doesn't reach them.
    Move your own role's oldest out when its 4th accumulates. Counted across roles,
    S251 archived the report session's only handoff.
