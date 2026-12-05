@@ -390,6 +390,11 @@ item says whether it is worth settling first.
   cells ~2% (hides holes, overlaps 2 m). Also seen: the camera readout covered the title on
   phones (hidden ≤ 640 px, S291), and "Shared" runs under the MapLibre button at 360 (fonts
   here read wide; still Peter's real-phone check).
+  **S292–S293: (4) FIXED, #952 merged 2026-12-05.** Every 100 m grid layer draws on the EPSG:3400
+  lattice via `gridLattice(cellM)` (angle −1.2142° in radians + rotated offset), pinned by
+  `verify-grid-seams.js` (DECISIONS 2026-12-05). **Left in T-129: (1) only**, chrome backing, which
+  re-opens S284's "not a bug" (Peter's call; check DECISIONS/COPY_DECISIONS before proposing), and
+  Peter's own-GPU / real-phone eyeball.
   Peter: "we need to work on the weird rendering issues next time. probably take a good long
   look at it." He did not list them; ASK which ones he means before fixing. Seen in S285 renders
   (`render-compare`, 1280×800): (1) station rings/squares draw THROUGH the translucent Options
@@ -408,7 +413,7 @@ item says whether it is worth settling first.
   `255,255,255,240; 0,0,0,170`): the rings were drawn, but at alpha × fade, which the check's exact
   match never sees, so it was also blind to a ring stuck on its dark colour. Colours are now declared
   as drawn, and the height state ticks `future=1`. S290: dark-theme Valley lifted to `#46A660`
-  (Peter, option C). Open after merge: the ring-vs-cell trial below.
+  (Peter, option C). **#946 merged 2026-12-05 19:07 UTC.** Open: the ring-vs-cell trial below.
   **Trial open (S285):** `&marker=cell` (full build only) outlines the station's own 100 m cell
   once a cell is ≥ 8 px, ring below that. Peter compares and picks; delete the loser
   (`state.lrtMarker`, `lrtCellOutline`, `lrtStationCells`, the `marker` hash key, the moveend
