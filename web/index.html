@@ -4326,8 +4326,8 @@
         }));
       return [...lrtTrackLayer(),
               ...(lrtFuture() ? ring("future", lrtStationsData.future, 1, true) : []),
-              // The neutral ring at 70% of full white: a full-white ring outshone
-              // the cells (Peter, T-128); the width still tells open from future.
+              // Open rings in their line's colour; a shared station keeps the neutral
+              // ring at 70% white (T-128). The width still tells open from future.
               ...ring("open", lrtStationsData.open, 1.25, false)];
     }
     // The faint LRT track under the rings, each line in its colour. Capital and

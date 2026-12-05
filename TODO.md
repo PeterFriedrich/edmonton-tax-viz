@@ -418,8 +418,7 @@ item says whether it is worth settling first.
   deleted (DECISIONS 2026-12-05).
   (Peter, S284 "tough on our resolution"; S285 settled the size and brightness.) The rings are
   now sized on the ground (100 m radius, 3 px floor, 13 px cap) so they shrink as you zoom out,
-  and the open ring draws at 70% strength; the cell-outline idea was dropped (DECISIONS
-  2026-12-04). S285 also thinned the lines (open 1.25 px, future 1 px) and added a "Show
+  and the open ring draws at 70% strength (DECISIONS 2026-12-04). S285 also thinned the lines (open 1.25 px, future 1 px) and added a "Show
   stations on the map" checkbox (`rings=0`); further tuning is Peter's call. Also open from the #933 review: no legend line or tooltip names the rings (a
   COPY_DECISIONS row), no verify script pins their gates, and a failed fetch never retries
   (same as the sibling fetches).
