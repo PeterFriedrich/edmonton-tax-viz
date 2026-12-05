@@ -371,6 +371,25 @@ item says whether it is worth settling first.
   as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on desktop it
   overlaps the `#gridbusy` loading toast (bottom 22px, z 5) and wins. Render first, then decide.
 - [ ] **T-129. Rendering issues: take a good long look (Peter, S285, next session's first job)**
+  **S286–S287:** Peter named the Permitted height / floor area / Room to build lens, cells glitching at
+  high zoom and some rotations. Cause measured: the flat plane and grid z-fight (up to 3.8% of the
+  screen at z16.5 / 40° / 37°). Fix on `fix/flat-lens-zfight` (height + infill draw with
+  `depthTest:false`, pinned by `verify-flat-depth.js`), plus a camera readout on the full build.
+  S288: the other flat layers measured (zoning 3,473 px, roads 1,458, uses prisms 341) and fixed
+  the same way, so every flat layer under any prism skips the depth test; the verify covers 11 views.
+  Open: Peter's eyeball on his own GPU after #940 merges (send the readout if anything still
+  flickers). **S291 render pass (#946 branch, Permitted height + LRT, 360/1280, both themes):**
+  (1) confirmed: rings and track show through the translucent bottom-right buttons, and the
+  legend has no backing at all (light: the "Limit not known" swatch vanishes over same-colour
+  cells) — Peter to re-decide S284's "not a bug"; (2) confirmed, and it follows from ground-sized
+  rings (S285), so leave; (3) clean: all 40 deck constructions have literal ids, none shared
+  across classes, the two templated ids have distinct prefixes; (4) confirmed and the main one:
+  1 px holes at every cell corner from z15, 2–3 px at z16, ~2 m at z18 (MapLibre z18 = 0.178
+  m/px), plus stepped edges beside missing cells, in every 100 m grid view. Fix options: draw
+  each cell as a square rotated to the lattice (correct; plan first, perf check) or oversize
+  cells ~2% (hides holes, overlaps 2 m). Also seen: the camera readout covered the title on
+  phones (hidden ≤ 640 px, S291), and "Shared" runs under the MapLibre button at 360 (fonts
+  here read wide; still Peter's real-phone check).
   Peter: "we need to work on the weird rendering issues next time. probably take a good long
   look at it." He did not list them; ASK which ones he means before fixing. Seen in S285 renders
   (`render-compare`, 1280×800): (1) station rings/squares draw THROUGH the translucent Options
