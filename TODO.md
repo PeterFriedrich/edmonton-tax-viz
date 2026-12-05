@@ -377,8 +377,9 @@ item says whether it is worth settling first.
   `depthTest:false`, pinned by `verify-flat-depth.js`), plus a camera readout on the full build.
   S288: the other flat layers measured (zoning 3,473 px, roads 1,458, uses prisms 341) and fixed
   the same way, so every flat layer under any prism skips the depth test; the verify covers 11 views.
-  Open: Peter's eyeball on his own GPU after #940 merges (send the readout if anything still
-  flickers). Items (1)–(4) below are still unexamined.
+  **#940 merged 2026-12-04 21:49 UTC, deploy green; the flat-layer fix is closed.** Open: Peter's
+  eyeball on his own GPU (send the `#cam-debug` readout if anything still flickers), and items
+  (1)–(4) below, still unexamined.
   Peter: "we need to work on the weird rendering issues next time. probably take a good long
   look at it." He did not list them; ASK which ones he means before fixing. Seen in S285 renders
   (`render-compare`, 1280×800): (1) station rings/squares draw THROUGH the translucent Options
@@ -390,7 +391,15 @@ item says whether it is worth settling first.
   cell against the rotated lattice. Start by rendering the reported views at phone and desktop
   in both themes, then list every oddity before touching code.
 - [ ] **T-128. LRT station rings: #933 review leftovers (legend, verify, fetch retry)**
-  **Next (Peter, S287):** stations under construction get a whole other colour, kept quite light.
+  **S289 (branch `feat/lrt-line-colours`):** Peter's redesign: rings in their line's colour (City
+  colours), a faint line-coloured track under them, shared stations neutral, future stations a light
+  tint of their line, and a legend row (DECISIONS 2026-12-05). This supersedes the S287 "whole other
+  colour" item below. It also fixes the red `verify-theme` on master ("every themed colour is drawn":
+  `255,255,255,240; 0,0,0,170`): the rings were drawn, but at alpha × fade, which the check's exact
+  match never sees, so it was also blind to a ring stuck on its dark colour. Colours are now declared
+  as drawn, and the height state ticks `future=1`. Open after merge: Peter's call on Valley's dark
+  green on the dark map, and the ring-vs-cell trial below.
+  **Next (Peter, S287, superseded S289 by line tints):** stations under construction get a whole other colour, kept quite light.
   Today they differ from open ones only by being thinner and fainter (DECISIONS 2026-12-04, S284/S285
   rows; amend those when it lands). Applies to the ring and to the cell outline if `marker=cell` wins.
   Check both themes and both against the infill and height ramps, and the legend line if one exists by then.
