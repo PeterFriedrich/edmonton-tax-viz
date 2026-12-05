@@ -95,14 +95,16 @@ const LENSES = [
     await page.addStyleTag({ content: 'body > *:not(#map){visibility:hidden !important} .maplibregl-ctrl{display:none}' });
     await page.evaluate(c => map.jumpTo(c), CAMERA);
     await page.waitForTimeout(2500);
-    const shipped = await page.screenshot();
+    // A roads-ground frame takes 20-30 s under SwiftShader (z12/60°, measured
+    // 2026-12-05); the 30 s default timed out at random.
+    const shipped = await page.screenshot({ timeout: 120000 });
     await page.evaluate(() => {
       const ls = buildLayers(), k = ls.findIndex(l => l.props.extruded);
       overlay.setProps({ layers: ls.map((l, i) => !l.props.extruded && (k < 0 || i < k)
         ? l.clone({ parameters: { ...(l.props.parameters || {}), depthTest: false } }) : l) });
     });
     await page.waitForTimeout(2000);
-    const ordered = await page.screenshot();
+    const ordered = await page.screenshot({ timeout: 120000 });
     await page.evaluate(() => overlay.setProps({ layers: buildLayers() }));
 
     const diff = await page.evaluate(async ([a, b]) => {
