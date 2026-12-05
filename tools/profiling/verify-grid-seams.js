@@ -13,6 +13,8 @@
 //  2. Pixels: the Glass grid redrawn flat in one opaque colour, straight
 //     down, over corners where all four cells exist. Any pixel near the
 //     corner that is not that colour is a hole.
+//  3. Pixels: one of those cells drawn alone sits with its SW corner on its
+//     data point, which the hole check cannot see (a whole-grid shift).
 // The height and infill views exist on the full build only; on the public
 // build they are skipped and the run ends PARTIAL.
 const { chromium } = require('playwright');
@@ -123,40 +125,66 @@ async function open(browser, hash) {
   // so every later setProps is made to carry the probe layer instead.
   await page.evaluate(col => {
     const g = buildLayers().find(l => l.id === 'glass-grid');
-    const probe = [g.clone({
-      id: 'probe-grid', extruded: false, opacity: 1, material: false,
+    window.__probeOf = data => [g.clone({
+      id: 'probe-grid', data, extruded: false, opacity: 1, material: false,
       getFillColor: [...col, 255], parameters: { depthTest: false },
       updateTriggers: { getFillColor: 'probe' },
     })];
+    window.__probe = window.__probeOf(g.props.data);
     const set = overlay.setProps.bind(overlay);
-    overlay.setProps = p => set({ ...p, layers: probe });
+    overlay.setProps = p => set({ ...p, layers: window.__probe });
     overlay.setProps({});
   }, PROBE);
   const vp = page.viewportSize();
+  // Probe-coloured pixel counts in a ±half window on the screen centre, by
+  // quadrant (screen y runs down, so NE is right-top).
+  async function shoot(c, z, half, tag) {
+    await page.evaluate(([c, z]) => map.jumpTo({ center: c, zoom: z, pitch: 0, bearing: 0 }), [c, z]);
+    await page.waitForTimeout(2000);
+    const shot = await page.screenshot({ timeout: 120000, clip: {
+      x: vp.width / 2 - half, y: vp.height / 2 - half, width: 2 * half, height: 2 * half } });
+    if (process.env.SEAMS_DUMP) require('fs').writeFileSync(`${process.env.SEAMS_DUMP}/${tag}.png`, shot);
+    return page.evaluate(async ([src, col]) => {
+      const img = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+      const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, cv.width, cv.height).data;
+      const q = { ne: 0, nw: 0, se: 0, sw: 0, n: cv.width * cv.height / 4 };
+      for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
+        const i = 4 * (y * cv.width + x);
+        if (Math.max(Math.abs(d[i] - col[0]), Math.abs(d[i + 1] - col[1]), Math.abs(d[i + 2] - col[2])) <= 60)
+          q[(y < cv.height / 2 ? 'n' : 's') + (x < cv.width / 2 ? 'w' : 'e')]++;
+      }
+      return q;
+    }, ['data:image/png;base64,' + shot.toString('base64'), PROBE]);
+  }
+
   for (const z of ZOOMS) {
     const mpp = 40075016.686 * Math.cos(53.54 * Math.PI / 180) / (512 * 2 ** z);
     const half = Math.min(40, Math.floor(0.4 * 100 / mpp)); // stay inside the four cells
     let holes = 0; const per = [];
-    for (const c of corners) {
-      await page.evaluate(([c, z]) => map.jumpTo({ center: c, zoom: z, pitch: 0, bearing: 0 }), [c, z]);
-      await page.waitForTimeout(2000);
-      const shot = await page.screenshot({ timeout: 120000, clip: {
-        x: vp.width / 2 - half, y: vp.height / 2 - half, width: 2 * half, height: 2 * half } });
-      const n = await page.evaluate(async ([src, col]) => {
-        const img = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; });
-        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
-        const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
-        const d = g.getImageData(0, 0, cv.width, cv.height).data;
-        let k = 0;
-        for (let i = 0; i < d.length; i += 4)
-          if (Math.max(Math.abs(d[i] - col[0]), Math.abs(d[i + 1] - col[1]), Math.abs(d[i + 2] - col[2])) > 60) k++;
-        return k;
-      }, ['data:image/png;base64,' + shot.toString('base64'), PROBE]);
+    for (const [i, c] of corners.entries()) {
+      const q = await shoot(c, z, half, `z${z}-${i + 1}`);
+      const n = 4 * q.n - q.ne - q.nw - q.se - q.sw;
       holes += n; per.push(n);
-      if (process.env.SEAMS_DUMP) require('fs').writeFileSync(`${process.env.SEAMS_DUMP}/z${z}-${per.length}.png`, shot);
     }
     check(`Glass grid: no hole at ${corners.length} interior corners at z${z} (±${half} px)`,
       holes <= MAX_HOLE_PX, `${holes} px not cell-coloured [${per.join(', ')}]`);
+  }
+
+  // Anchoring: one cell drawn alone must have its SW corner ON its data point,
+  // filling the NE quadrant and nothing else. The hole check cannot see a
+  // shift that moves every cell alike (an unturned offset moves the whole
+  // grid ~1.5 m and closes no hole; measured 2026-12-05). At z20 1.5 m is
+  // ~34 px; the lattice's 1.2° tilt moves an edge < 1 px across 40 px.
+  const ANCHOR_Z = 20, AH = 40, IN = 0.95, OUT = 0.05;
+  for (const [i, c] of corners.entries()) {
+    await page.evaluate(c => { window.__probe = window.__probeOf([c]); overlay.setProps({}); }, c);
+    const q = await shoot(c, ANCHOR_Z, AH, `anchor-${i + 1}`);
+    const f = k => q[k] / q.n;
+    check(`Glass grid: a lone cell's SW corner sits on its point at z${ANCHOR_Z} (corner ${i + 1})`,
+      f('ne') >= IN && f('nw') <= OUT && f('se') <= OUT && f('sw') <= OUT,
+      ['ne', 'nw', 'se', 'sw'].map(k => `${k} ${(100 * f(k)).toFixed(1)}%`).join(' '));
   }
   check('pixel pass: no page errors', !errors.length, errors.join(' | '));
   await page.close();
