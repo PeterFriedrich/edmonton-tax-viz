@@ -394,6 +394,11 @@ item says whether it is worth settling first.
   lattice via `gridLattice(cellM)` (angle −1.2142° in radians + rotated offset), pinned by
   `verify-grid-seams.js` (DECISIONS 2026-12-05). **S294: (1) FIXED** (dark bottom-right pods 0.92, desktop legend boxed; DECISIONS 2026-12-05). S295: the swatch outline skipped
   the ring and LRT-line keys it was repainting. Left in T-129: Peter's own-GPU / real-phone eyeball.
+  S296 landscape render (844×390, 1024×600, height+LRT and infill+LRT+school): at 844×390 the
+  bottom-left stack overlaps the title blurb and the view bar whether or not the legend is boxed;
+  the box keeps the legend readable over the blurb text, so gating it off would make it worse. At
+  1024×600 height+LRT is clear (108 px gap); infill's long blurb runs under the legend (fonts here
+  read ~15–20% wide). Landscape layout as a whole is untested (MOBILE_USABILITY.md: "Landscape orientation — not tested"); not a box fix.
   Peter: "we need to work on the weird rendering issues next time. probably take a good long
   look at it." He did not list them; ASK which ones he means before fixing. Seen in S285 renders
   (`render-compare`, 1280×800): (1) station rings/squares draw THROUGH the translucent Options
@@ -418,8 +423,14 @@ item says whether it is worth settling first.
   (Peter, S284 "tough on our resolution"; S285 settled the size and brightness.) The rings are
   now sized on the ground (100 m radius, 3 px floor, 13 px cap) so they shrink as you zoom out,
   and the open ring draws at 70% strength (DECISIONS 2026-12-04). S285 also thinned the lines (open 1.25 px, future 1 px) and added a "Show
-  stations on the map" checkbox (`rings=0`); further tuning is Peter's call. Also open from the #933 review: no verify script pins the rings' gates, and a
-  failed fetch never retries (same as the sibling fetches). The legend part is half done (S295
+  stations on the map" checkbox (`rings=0`); further tuning is Peter's call. S296: `verify-lrt-rings.js` pins the gates (11 cases: height, floor area, room,
+  infill; lrt/lrt800; future; `rings=0`, its share link and ticking it back; legend keys; six
+  mutants each red it). Pre-existing, from its review: `ensureLrtStations` rebuilds on
+  `lrtRingsOn()` where `ensureLrtLines` uses `lrtRingsDrawn()` (a wasted rebuild under `rings=0`),
+  and the legend keys show even when the station fetch failed. Still open from the
+  #933 review: a failed fetch never retries. All ten sibling fetches share that design ("missing
+  file => no layer"), so a retry is one change across them, and must not refetch a 404 on every
+  rebuild; Peter's call whether it is worth it. The legend part is half done (S295
   check): `lrtLegendRow` names the line colours and Shared, but nothing keys the future-station
   tint or the track (Peter's wording call, a COPY_DECISIONS row).
 - [ ] **T-127. Decide whether a long re-snap to the main road network should count as walk**
