@@ -5,8 +5,12 @@
 // draw only with "Count stations under construction" (`future=1`).
 // Full build only (both lenses are `full`); the public build ends PARTIAL:
 //   node verify.js --serve <site> --page dev-build-full/index.html lrt-rings
-// Each "none" case first loads the station and line data, so an absent ring
-// means the gate said no, not that the fetch had not landed yet.
+// An "absent" result only counts once the preconditions hold: the hash has been
+// restored, the lens named is the one drawing, the band reads on or off as the
+// case says, and the station and line data have loaded. Otherwise no ring
+// could mean the restore or the fetch had not happened yet.
+// The legend check covers the gate only: lrtLegendRow() does not wait for the
+// station data, so it shows its keys even if the stations failed to load.
 const { chromium } = require('playwright');
 const [url] = process.argv.slice(2);
 
@@ -18,24 +22,32 @@ function check(name, ok, detail) {
 
 const OPEN = ['lrt-track', 'lrt-open-halo', 'lrt-open-ring'];
 const FUTURE = ['lrt-future-halo', 'lrt-future-ring'];
+const H = 'view=development&mode=';
+// lens: what draws (scaleLens(), or "infill"). band: lrtRingsOn(). box: state.lrtRings.
 const CASES = [
-  { name: 'height + lrt', hash: 'view=development&mode=height&amenity=lrt', want: OPEN, not: FUTURE },
-  { name: 'height + lrt800', hash: 'view=development&mode=height&amenity=lrt800', want: OPEN, not: FUTURE },
-  { name: 'height + lrt + future', hash: 'view=development&mode=height&amenity=lrt&future=1',
+  { name: 'height + lrt', hash: H + 'height&amenity=lrt', lens: 'height', band: true, want: OPEN },
+  { name: 'height + lrt800', hash: H + 'height&amenity=lrt800', lens: 'height', band: true, want: OPEN },
+  { name: 'height + lrt + future', hash: H + 'height&amenity=lrt&future=1', lens: 'height', band: true,
     want: [...OPEN, ...FUTURE], future: true },
-  { name: 'floor area + lrt', hash: 'view=development&mode=floorarea&amenity=lrt', want: OPEN },
-  { name: 'infill + lrt,school', hash: 'view=development&mode=infill&amenity=lrt,school', want: OPEN },
-  { name: 'height, no band', hash: 'view=development&mode=height', want: [] },
-  { name: 'infill + school only', hash: 'view=development&mode=infill&amenity=school', want: [] },
-  { name: 'height + lrt + rings=0', hash: 'view=development&mode=height&amenity=lrt&rings=0', want: [],
-    tick: true },
-  { name: 'height + lrt + future + rings=0',
-    hash: 'view=development&mode=height&amenity=lrt&future=1&rings=0', want: [] },
-  { name: 'infill + lrt + rings=0', hash: 'view=development&mode=infill&amenity=lrt&rings=0', want: [] },
+  { name: 'floor area + lrt', hash: H + 'floorarea&amenity=lrt', lens: 'floorarea', band: true, want: OPEN },
+  { name: 'room + lrt800', hash: H + 'room&amenity=lrt800', lens: 'room', band: true, want: OPEN },
+  { name: 'infill + lrt,school', hash: H + 'infill&amenity=lrt,school', lens: 'infill', band: true, want: OPEN },
+  { name: 'height, no band', hash: H + 'height', lens: 'height', band: false, want: [] },
+  { name: 'infill + school only', hash: H + 'infill&amenity=school', lens: 'infill', band: false, want: [] },
+  { name: 'height + lrt + rings=0', hash: H + 'height&amenity=lrt&rings=0', lens: 'height', band: true,
+    box: false, want: [], tick: true },
+  { name: 'height + lrt + future + rings=0', hash: H + 'height&amenity=lrt&future=1&rings=0', lens: 'height',
+    band: true, box: false, future: true, want: [] },
+  { name: 'infill + lrt + rings=0', hash: H + 'infill&amenity=lrt&rings=0', lens: 'infill', band: true,
+    box: false, want: [] },
 ];
 
 const lrtIds = () => buildLayers().map(l => l.id).filter(id => id.startsWith('lrt-'));
 const legendRings = () => document.querySelectorAll('#legend .sw.ring').length;
+const waitIds = (page, ids) => page.waitForFunction(ids => {
+  const have = new Set(buildLayers().map(l => l.id));
+  return ids.every(id => have.has(id));
+}, ids, { timeout: 30000 }).catch(() => {});
 
 (async () => {
   const browser = await chromium.launch({
@@ -53,27 +65,31 @@ const legendRings = () => document.querySelectorAll('#legend .sw.ring').length;
       return !el || el.hidden || getComputedStyle(el).display === 'none';
     }, null, { timeout: 60000 });
     if (!(await page.evaluate(() => FULL_BUILD))) { skipped = true; await page.close(); break; }
-    // The rings wait on the grid (amenityOfferable) and on their own fetches.
-    await page.waitForFunction(() => !!gridData, null, { timeout: 60000 }).catch(() => {});
-    const loaded = await page.evaluate(async () => {
+    // restoreFromHash() clears the hash in its finally, after every tick.
+    const restored = await page.waitForFunction(() => !!gridData && !restoring && location.hash === '',
+      null, { timeout: 60000 }).then(() => true, () => false);
+    check(`${c.name}: precondition — grid loaded and hash restored`, restored);
+    if (!restored) { await page.close(); continue; }
+    const st = await page.evaluate(async () => {
       ensureLrtStations(); ensureLrtLines();
       await lrtStationsFetch; await lrtLinesFetch;
-      return !!lrtStationsData && !!lrtLinesData;
+      return { data: !!lrtStationsData && !!lrtLinesData,
+               lens: state.view === 'infill' ? 'infill' : state.view === 'height' ? scaleLens() : state.view,
+               band: lrtRingsOn(), box: state.lrtRings, future: lrtFuture() };
     });
-    check(`${c.name}: precondition — station and line data loaded`, loaded);
-    if (c.future) check(`${c.name}: precondition — future modifier on`, await page.evaluate(() => lrtFuture()));
-    if (c.want.length) {
-      await page.waitForFunction(ids => {
-        const have = new Set(buildLayers().map(l => l.id));
-        return ids.every(id => have.has(id));
-      }, c.want, { timeout: 30000 }).catch(() => {});
-    }
+    check(`${c.name}: precondition — station and line data loaded`, st.data);
+    check(`${c.name}: precondition — lens is ${c.lens}`, st.lens === c.lens, `lens=${st.lens}`);
+    check(`${c.name}: precondition — LRT band ${c.band ? 'on' : 'off'}`, st.band === c.band);
+    check(`${c.name}: precondition — stations box ${c.box === false ? 'unticked' : 'ticked'}`,
+      st.box === (c.box !== false));
+    if (c.future) check(`${c.name}: precondition — future modifier on`, st.future);
+    if (c.want.length) await waitIds(page, c.want);
     // buildLayers() is what the gate returns; the overlay is what reached deck.
     const built = await page.evaluate(lrtIds);
     const drawn = await page.evaluate(() =>
       (overlay._props.layers || []).flat(Infinity).filter(Boolean).map(l => l.id).filter(id => id.startsWith('lrt-')));
     const missing = c.want.filter(id => !built.includes(id));
-    const extra = c.want.length ? (c.not || []).filter(id => built.includes(id)) : built;
+    const extra = built.filter(id => !c.want.includes(id));
     check(`${c.name}: ring layers ${c.want.length ? 'built' : 'absent'}`, !missing.length && !extra.length,
       `built=[${built}]${missing.length ? ' missing=' + missing : ''}${extra.length ? ' unexpected=' + extra : ''}`);
     check(`${c.name}: overlay carries the same lrt layers`, drawn.slice().sort().join() === built.slice().sort().join(),
@@ -82,18 +98,14 @@ const legendRings = () => document.querySelectorAll('#legend .sw.ring').length;
     check(`${c.name}: legend ring keys ${c.want.length ? 'shown' : 'absent'}`, c.want.length ? sw > 0 : sw === 0,
       `${sw} .sw.ring`);
     if (c.tick) {
-      // The UI path back: ticking the box redraws the rings and their keys.
-      const box = await page.evaluate(() => document.getElementById('amenity-rings-on').checked);
-      check(`${c.name}: the box reads unticked`, box === false);
+      // The share link carries the unticked box; ticking it back drops the key.
+      check(`${c.name}: share link carries rings=0`, (await page.evaluate(() => urlHash())).includes('rings=0'));
       await page.check('#amenity-rings-on');
-      await page.waitForFunction(ids => {
-        const have = new Set(buildLayers().map(l => l.id));
-        return ids.every(id => have.has(id));
-      }, OPEN, { timeout: 30000 }).catch(() => {});
+      await waitIds(page, OPEN);
       const after = await page.evaluate(lrtIds);
       check(`${c.name}: ticking the box draws the rings`, OPEN.every(id => after.includes(id)), `built=[${after}]`);
       check(`${c.name}: ticking the box shows the legend keys`, (await page.evaluate(legendRings)) > 0);
-      check(`${c.name}: hash drops rings=0`, !(await page.evaluate(() => location.hash)).includes('rings=0'));
+      check(`${c.name}: share link drops rings=0`, !(await page.evaluate(() => urlHash())).includes('rings=0'));
     }
     check(`${c.name}: no page errors`, !errors.length, errors.join(' | '));
     await page.close();
