@@ -4360,7 +4360,7 @@
     const lrtLegendRow = () => !lrtRingsDrawn() ? "" :
       `<div class="cat">` + [...Object.keys(LRT_LINE_NAMES).map(k => [LRT_LINE_COLORS[k], LRT_LINE_NAMES[k]]),
                              [LRT_RING_COLOR, "Shared"]]
-        .map(([c, l]) => `<span class="sw" style="background:none;border:2px solid rgb(${tc(c).slice(0, 3).join(",")});border-radius:50%;box-sizing:border-box"></span><span>${l}</span>`)
+        .map(([c, l]) => `<span class="sw ring" style="background:none;border:2px solid rgb(${tc(c).slice(0, 3).join(",")});border-radius:50%;box-sizing:border-box"></span><span>${l}</span>`)
         .join("") + `</div>`;
     function ensureLrtStations() {
       lrtStationsFetch ??= fetch(LRT_STATIONS_URL)
@@ -7995,7 +7995,7 @@
         if (state.services.fire)
           dotRows.push(`<div class="cat"><span class="sw" style="background:rgb(${tc(FIRE_STATION_COLOR).slice(0, 3).join(",")});border-radius:50%"></span><span>Fire station</span></div>`);
         if (state.services.transit) {
-          dotRows.push(`<div class="cat"><span class="sw" style="background:rgb(${tc(TRANSIT_LINE_COLOR).slice(0, 3).join(",")});height:3px;align-self:center"></span><span>LRT line</span></div>`);
+          dotRows.push(`<div class="cat"><span class="sw line" style="background:rgb(${tc(TRANSIT_LINE_COLOR).slice(0, 3).join(",")});height:3px;align-self:center"></span><span>LRT line</span></div>`);
           dotRows.push(`<div class="cat"><span class="sw" style="background:rgb(${tc(TRANSIT_STATION_COLOR).slice(0, 3).join(",")});border-radius:50%"></span><span>LRT station / transit centre</span></div>`);
         }
         // Always written (an empty write clears a stale row after uncheck);

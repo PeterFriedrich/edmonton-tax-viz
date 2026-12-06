@@ -392,9 +392,8 @@ item says whether it is worth settling first.
   here read wide; still Peter's real-phone check).
   **S292–S293: (4) FIXED, #952 merged 2026-12-05.** Every 100 m grid layer draws on the EPSG:3400
   lattice via `gridLattice(cellM)` (angle −1.2142° in radians + rotated offset), pinned by
-  `verify-grid-seams.js` (DECISIONS 2026-12-05). **S294: (1) FIXED** (dark bottom-right pods 0.92, desktop legend boxed; DECISIONS 2026-12-05). ~~Left in T-129: (1) only~~, chrome backing, which
-  re-opens S284's "not a bug" (Peter's call; check DECISIONS/COPY_DECISIONS before proposing), and
-  Peter's own-GPU / real-phone eyeball.
+  `verify-grid-seams.js` (DECISIONS 2026-12-05). **S294: (1) FIXED** (dark bottom-right pods 0.92, desktop legend boxed; DECISIONS 2026-12-05). S295: the swatch outline skipped
+  the ring and LRT-line keys it was repainting. Left in T-129: Peter's own-GPU / real-phone eyeball.
   Peter: "we need to work on the weird rendering issues next time. probably take a good long
   look at it." He did not list them; ASK which ones he means before fixing. Seen in S285 renders
   (`render-compare`, 1280×800): (1) station rings/squares draw THROUGH the translucent Options
