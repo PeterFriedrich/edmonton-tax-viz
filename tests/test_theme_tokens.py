@@ -153,6 +153,17 @@ def test_bottom_right_pods_and_desktop_legend_are_backed():
     assert outline and ":not(.ring)" in outline.group(1) and ":not(.line)" in outline.group(1)
     assert 'class="sw ring" style="background:none' in HTML
     assert 'class="sw line" style="background:rgb(${tc(TRANSIT_LINE_COLOR)' in HTML
-    # Phones stay bare: no unconditional #legend rule may paint a background.
-    for body in re.findall(r"\n#legend \{([^}]*)\}", CSS):
-        assert "background" not in body
+    # Phones stay bare: outside the desktop block, no rule whose subject is the
+    # legend itself may paint a background, at any nesting or selector spelling.
+    start = desk.start()
+    depth, end = 0, CSS.index("{", start)
+    for i in range(end, len(CSS)):
+        depth += {"{": 1, "}": -1}.get(CSS[i], 0)
+        if depth == 0:
+            end = i + 1
+            break
+    rest = re.sub(r"/\*.*?\*/", "", CSS[:start] + CSS[end:], flags=re.S)
+    for sels, body in re.findall(r"([^{}]+)\{([^{}]*)\}", rest):
+        subjects = [re.split(r"[\s>+~]+", sel.strip())[-1] for sel in sels.split(",")]
+        if any(re.search(r"#legend(?![\w-])", subj) for subj in subjects):
+            assert "background" not in body, sels.strip()

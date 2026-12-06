@@ -418,9 +418,10 @@ item says whether it is worth settling first.
   (Peter, S284 "tough on our resolution"; S285 settled the size and brightness.) The rings are
   now sized on the ground (100 m radius, 3 px floor, 13 px cap) so they shrink as you zoom out,
   and the open ring draws at 70% strength (DECISIONS 2026-12-04). S285 also thinned the lines (open 1.25 px, future 1 px) and added a "Show
-  stations on the map" checkbox (`rings=0`); further tuning is Peter's call. Also open from the #933 review: no legend line or tooltip names the rings (a
-  COPY_DECISIONS row), no verify script pins their gates, and a failed fetch never retries
-  (same as the sibling fetches).
+  stations on the map" checkbox (`rings=0`); further tuning is Peter's call. Also open from the #933 review: no verify script pins the rings' gates, and a
+  failed fetch never retries (same as the sibling fetches). The legend part is half done (S295
+  check): `lrtLegendRow` names the line colours and Shared, but nothing keys the future-station
+  tint or the track (Peter's wording call, a COPY_DECISIONS row).
 - [ ] **T-127. Decide whether a long re-snap to the main road network should count as walk**
   (Peter, S283: "we could think about the cost some other time"). Since T-126 a property by an
   unjoined road fragment re-snaps to the main network and the straight-line hop counts as walk:
