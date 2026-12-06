@@ -702,7 +702,9 @@ html, body {
     background: var(--pod-bg); border: 1px solid var(--border); border-radius: 6px;
     padding: 8px 10px; margin-left: -11px;
   }
-  #legend .sw { box-shadow: inset 0 0 0 1px var(--border-strong); }
+  /* Not the ring or line keys: an inset outline draws a grey ring inside the
+     ring and leaves the 3 px line 1 px of colour. */
+  #legend .sw:not(.ring):not(.line) { box-shadow: inset 0 0 0 1px var(--border-strong); }
 }
 #banner {
   top: 20px; left: 50%; transform: translateX(-50%);

@@ -148,6 +148,11 @@ def test_bottom_right_pods_and_desktop_legend_are_backed():
     assert rule and "var(--pod-bg-dense)" in rule.group(1)
     desk = re.search(r"@media \(min-width: 641px\) \{\s*#legend \{([^}]*)\}", CSS)
     assert desk and "background: var(--pod-bg)" in desk.group(1)
+    # The swatch outline skips the ring and line keys, which it would repaint.
+    outline = re.search(r"\n  (#legend \.sw[^{]*)\{ box-shadow", CSS)
+    assert outline and ":not(.ring)" in outline.group(1) and ":not(.line)" in outline.group(1)
+    assert 'class="sw ring" style="background:none' in HTML
+    assert 'class="sw line" style="background:rgb(${tc(TRANSIT_LINE_COLOR)' in HTML
     # Phones stay bare: no unconditional #legend rule may paint a background.
     for body in re.findall(r"\n#legend \{([^}]*)\}", CSS):
         assert "background" not in body
