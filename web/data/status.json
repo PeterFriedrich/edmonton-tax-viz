@@ -2,8 +2,8 @@
   "data_year": 2026,
   "rate_year": 2026,
   "zoning_year": 2024,
-  "generated": "2026-12-02",
-  "last_checked": "2026-12-03",
+  "generated": "2026-12-07",
+  "last_checked": "2026-12-07",
   "banner": null,
   "municipal_rates": {
     "unit": "per $1,000 assessed",
@@ -64,17 +64,17 @@
       "farmland": 539513
     },
     "by_zone": {
-      "never": 99609961,
-      "notyet": 26361528,
+      "never": 99626277,
+      "notyet": 26185713,
       "inst": 135368797,
-      "res": 1333702931,
-      "com": 245547905,
-      "ind": 510648164,
-      "mix": 111013307,
-      "dc": 325834117,
+      "res": 1333278441,
+      "com": 245605217,
+      "ind": 510393274,
+      "mix": 110981832,
+      "dc": 326647159,
       "other": 0,
       "unzoned": 9239
     }
   },
-  "_geojson_sha256": "8f60b7d185ebd179a71c32023294835074bd16707b0549fc360675d9653665df"
+  "_geojson_sha256": "1b285d7710bb770647a87dcf012b8b7a487fc26b8dd8cc9462df15d0d7b99a43"
 }
