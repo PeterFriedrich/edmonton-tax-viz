@@ -4297,6 +4297,9 @@
     // The ring colour for a station row [lon, lat, name, lines].
     const lrtStationColor = (d, future) =>
       tc(d[3] && d[3].length === 1 ? (future ? LRT_FUTURE_COLORS : LRT_LINE_COLORS)[d[3]] : LRT_RING_COLOR);
+    // Ground metres per pixel at z13 on Edmonton's latitude (53.5° N), on the
+    // 512 px tiles that MapLibre's zoom and deck's "meters" both count in.
+    const LRT_Z13_M_PER_PX = 5.7;
     const lrtRingsDrawn = () => lrtRingsOn() && state.lrtRings;
     const LRT_STATIONS_URL = "./data/lrt_stations.json";
     const lrtRingsOn = () => amenityOn().some(k => k === "lrt" || k === "lrt800");
@@ -4312,13 +4315,18 @@
           stroked: true,
           getLineColor: part === "halo" ? tc(future ? LRT_FUTURE_HALO : LRT_RING_HALO)
             : d => lrtStationColor(d, future),
-          lineWidthUnits: "pixels",
-          getLineWidth: w,
+          // Strokes thin with zoom too, down to a faint outline at the home zoom:
+          // zoomed out the rings are context, not the focus (Peter, T-128). Full
+          // width from z13 up; the halo fades out entirely below it.
+          lineWidthUnits: "meters",
+          getLineWidth: w * LRT_Z13_M_PER_PX,
+          lineWidthMinPixels: part === "halo" ? 0 : 0.5,
+          lineWidthMaxPixels: w,
           // Sized on the ground so rings shrink as you zoom out (Peter, T-128: a
-          // fixed 7 px ring hid too many cells at the home zoom). 100 m is ~4 px
-          // at z12, ~9 px at z13; the 3 px floor keeps a station a dot, not gone.
+          // fixed 7 px ring hid too many cells at the home zoom). 100 m is ~2.5 px
+          // at the home zoom, ~9 px at z12; the 2 px floor keeps a station a speck, not gone.
           getRadius: 100,
-          radiusMinPixels: 3,
+          radiusMinPixels: 2,
           radiusMaxPixels: 13,
           updateTriggers: { getLineColor: [state.theme] },
           pickable: false,
@@ -4345,8 +4353,11 @@
         data: lrtTrackRows,
         getPath: d => d[0],
         getColor: d => tc(LRT_TRACK_COLORS[d[1]]),
-        widthUnits: "pixels",
-        getWidth: 2,
+        // 2 px from z13 up, thinning to a hairline as you zoom out (the rings' note).
+        widthUnits: "meters",
+        getWidth: 2 * LRT_Z13_M_PER_PX,
+        widthMinPixels: 0.75,
+        widthMaxPixels: 2,
         capRounded: true,
         jointRounded: true,
         extensions: [new deck.PathStyleExtension({ offset: true })],
