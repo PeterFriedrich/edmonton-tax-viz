@@ -425,9 +425,8 @@ item says whether it is worth settling first.
   and the open ring draws at 70% strength (DECISIONS 2026-12-04). S285 also thinned the lines (open 1.25 px, future 1 px) and added a "Show
   stations on the map" checkbox (`rings=0`); further tuning is Peter's call. S296: `verify-lrt-rings.js` pins the gates (11 cases: height, floor area, room,
   infill; lrt/lrt800; future; `rings=0`, its share link and ticking it back; legend keys; six
-  mutants each red it). Pre-existing, from its review: `ensureLrtStations` rebuilds on
-  `lrtRingsOn()` where `ensureLrtLines` uses `lrtRingsDrawn()` (a wasted rebuild under `rings=0`),
-  and the legend keys show even when the station fetch failed. Still open from the
+  mutants each red it). Its two review nits are fixed (S298): `ensureLrtStations` rebuilds on
+  `lrtRingsDrawn()`, and the legend keys wait for the station data (a stations-404 case pins it). Still open from the
   #933 review: a failed fetch never retries. All ten sibling fetches share that design ("missing
   file => no layer"), so a retry is one change across them, and must not refetch a 404 on every
   rebuild; Peter's call whether it is worth it. The legend part is half done (S295

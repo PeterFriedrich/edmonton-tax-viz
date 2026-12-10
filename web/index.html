@@ -4367,8 +4367,9 @@
         parameters: { depthTest: false },
       })];
     }
-    // The legend row naming the ring colours, while the rings show.
-    const lrtLegendRow = () => !lrtRingsDrawn() ? "" :
+    // The legend row naming the ring colours, while the rings show: no keys
+    // for rings that a failed station fetch never drew.
+    const lrtLegendRow = () => !lrtRingsDrawn() || !lrtStationsData ? "" :
       `<div class="cat">` + [...Object.keys(LRT_LINE_NAMES).map(k => [LRT_LINE_COLORS[k], LRT_LINE_NAMES[k]]),
                              [LRT_RING_COLOR, "Shared"]]
         .map(([c, l]) => `<span class="sw ring" style="background:none;border:2px solid rgb(${tc(c).slice(0, 3).join(",")});border-radius:50%;box-sizing:border-box"></span><span>${l}</span>`)
@@ -4378,7 +4379,8 @@
         .then(r => r.ok ? r.json() : null)
         .then(d => {
           lrtStationsData = d;
-          if (d && lrtRingsOn()) overlay.setProps({ layers: buildLayers() });
+          // The legend keys wait for the data too (lrtLegendRow).
+          if (d && lrtRingsDrawn()) { overlay.setProps({ layers: buildLayers() }); refreshLegend(); }
         })
         .catch(() => {});
     }

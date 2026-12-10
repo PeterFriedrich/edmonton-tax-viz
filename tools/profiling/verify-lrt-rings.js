@@ -9,8 +9,8 @@
 // restored, the lens named is the one drawing, the band reads on or off as the
 // case says, and the station and line data have loaded. Otherwise no ring
 // could mean the restore or the fetch had not happened yet.
-// The legend check covers the gate only: lrtLegendRow() does not wait for the
-// station data, so it shows its keys even if the stations failed to load.
+// The legend keys wait for the station data: the "stations 404" case serves a
+// failed fetch and expects no rings and no keys, with the line data loaded.
 const { chromium } = require('playwright');
 const [url] = process.argv.slice(2);
 
@@ -40,6 +40,8 @@ const CASES = [
     band: true, box: false, future: true, want: [] },
   { name: 'infill + lrt + rings=0', hash: H + 'infill&amenity=lrt&rings=0', lens: 'infill', band: true,
     box: false, want: [] },
+  { name: 'height + lrt, stations 404', hash: H + 'height&amenity=lrt', lens: 'height', band: true,
+    want: [], stations404: true },
 ];
 
 const lrtIds = () => buildLayers().map(l => l.id).filter(id => id.startsWith('lrt-'));
@@ -59,6 +61,7 @@ const waitIds = (page, ids) => page.waitForFunction(ids => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    if (c.stations404) await page.route('**/lrt_stations.json', r => r.fulfill({ status: 404, body: '' }));
     await page.goto(`${url}#${c.hash}`, { waitUntil: 'networkidle', timeout: 60000 });
     await page.waitForFunction(() => {
       const el = document.getElementById('loading');
@@ -73,11 +76,13 @@ const waitIds = (page, ids) => page.waitForFunction(ids => {
     const st = await page.evaluate(async () => {
       ensureLrtStations(); ensureLrtLines();
       await lrtStationsFetch; await lrtLinesFetch;
-      return { data: !!lrtStationsData && !!lrtLinesData,
+      return { stations: !!lrtStationsData, lines: !!lrtLinesData,
                lens: state.view === 'infill' ? 'infill' : state.view === 'height' ? scaleLens() : state.view,
                band: lrtRingsOn(), box: state.lrtRings, future: lrtFuture() };
     });
-    check(`${c.name}: precondition — station and line data loaded`, st.data);
+    check(`${c.name}: precondition — station data ${c.stations404 ? 'failed' : 'loaded'}`,
+      st.stations === !c.stations404);
+    check(`${c.name}: precondition — line data loaded`, st.lines);
     check(`${c.name}: precondition — lens is ${c.lens}`, st.lens === c.lens, `lens=${st.lens}`);
     check(`${c.name}: precondition — LRT band ${c.band ? 'on' : 'off'}`, st.band === c.band);
     check(`${c.name}: precondition — stations box ${c.box === false ? 'unticked' : 'ticked'}`,
