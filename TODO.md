@@ -433,6 +433,11 @@ item says whether it is worth settling first.
   rebuild; Peter's call whether it is worth it. The legend part is half done (S295
   check): `lrtLegendRow` names the line colours and Shared, but nothing keys the future-station
   tint or the track (Peter's wording call, a COPY_DECISIONS row).
+  **S297 (#963, merged 2026-12-08):** zoomed out, rings and track fade to a faint outline (Peter:
+  "too thick on zoom out ... I just need a faint outline"). Ring strokes and the track are sized in
+  metres, capped at their old pixel widths, so z13+ is unchanged; below z13 the track floors at
+  0.75 px, the ring stroke at 0.5 px, the halo at 0; ring radius floor 3 → 2 px. Colours untouched.
+  The Services-view transit lines (`lrtLinesLayer`, 2 px) were NOT changed; Peter's call.
 - [ ] **T-127. Decide whether a long re-snap to the main road network should count as walk**
   (Peter, S283: "we could think about the cost some other time"). Since T-126 a property by an
   unjoined road fragment re-snaps to the main network and the straight-line hop counts as walk:
