@@ -718,10 +718,13 @@ html, body {
    centre on a wide screen and the first version of this sat on top of it
    (measured 2026-09-05 at 1280px). Bottom centre is clear of #botleft on the
    left and the MapLibre attribution on the right at every width checked.
+   42 px, not 22: the build badge (bottom 10, ~23 tall, z 9999) is bottom-centre
+   too and covered the toast's lower edge at every width (T-125). Up to 900 px
+   showGridBusy moves it above #botleft instead.
    z-index sits above the panels and below #loading: this is progress for a
    control, not a cover for the app. */
 #gridbusy {
-  bottom: 22px; left: 50%; transform: translateX(-50%);
+  bottom: 42px; left: 50%; transform: translateX(-50%);
   display: flex; align-items: center; gap: 9px;
   background: var(--toast-bg); border: 1px solid var(--border); border-radius: 6px;
   padding: 9px 14px; font-size: 12px; line-height: 1.35; color: var(--ink-toast);

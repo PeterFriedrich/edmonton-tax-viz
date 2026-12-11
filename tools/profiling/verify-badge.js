@@ -12,6 +12,11 @@
 //      so an open sheet or menu covers the badge, not the reverse.
 //   3. Desktop: the long label, bottom-centre, clear of the legend and the
 //      attribution (the 2026-08-28 claim this file used to state in a comment).
+//   4. Tablets (641-900 px, T-125): the SHORT label, still bottom-centre, clear
+//      of the boxed legend. The long one clipped its last line there.
+//   5. The grid-loading toast (#gridbusy, forced on) clears the badge and every
+//      #botleft box on tablets and desktop. Bottom-centre, it sat under the badge
+//      at every width, and on a tablet over the legend's last line (T-125).
 const { chromium } = require('playwright');
 const [url] = process.argv.slice(2);
 
@@ -19,6 +24,7 @@ const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swif
               '--ignore-gpu-blocklist', '--enable-webgl'];
 const PHONES = [[360, 780], [390, 844]];
 const DESKTOP = [1280, 800];
+const TABLETS = [[641, 900], [700, 900], [844, 390]];
 
 (async () => {
   let fail = 0, ran = 0;
@@ -60,6 +66,25 @@ const DESKTOP = [1280, 800];
   const overlap = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
   // A missing or hidden badge must print a FAIL, not crash on a null box.
   const hits = m => m && m.badge ? Object.entries(m.others).filter(([, o]) => overlap(m.badge, o)).map(([k]) => k) : ['(no badge)'];
+
+  // Shows the toast the way a grid fetch does, then lists what it overlaps.
+  const toastHits = page => page.evaluate(() => {
+    showGridBusy(100);
+    const vis = el => {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      return cs.display === 'none' || cs.visibility === 'hidden' || !r.width || !r.height ? null : r;
+    };
+    const t = vis(document.getElementById('gridbusy'));
+    if (!t) return ['(toast not shown)'];
+    const over = r => r && t.left < r.right && r.left < t.right && t.top < r.bottom && r.top < t.bottom;
+    const out = [];
+    if (over(vis(document.getElementById('wip-badge')))) out.push('wip-badge');
+    document.querySelectorAll('#botleft *').forEach((el, i) => {
+      if (!el.children.length && over(vis(el))) out.push(`botleft>${el.id || el.tagName}#${i}`);
+    });
+    hideGridBusy();
+    return out;
+  });
 
   const browser = await chromium.launch({ args: ARGS });
   const open = async (w, h, view) => {
@@ -123,6 +148,22 @@ const DESKTOP = [1280, 800];
             JSON.stringify(m.badge));
       check(`${tag}: badge clears the legend, buttons, pods and attribution`, !hits(m).length,
             hits(m).join(', '));
+      check(`${tag}: grid toast clears the badge and the bottom-left stack`, !(await toastHits(page)).length,
+            (await toastHits(page)).join(', '));
+      await ctx.close();
+    }
+
+    for (const [w, h] of TABLETS) for (const view of VIEWS) {
+      const { ctx, page } = await open(w, h, view);
+      const m = await page.evaluate(measure);
+      const tag = `${w}x${h} ${view}`;
+      check(`${tag}: badge shows the short label only`, m && m.badge && m.short && !m.long, m && m.text);
+      check(`${tag}: badge is bottom-centre`, m && m.badge && Math.abs((m.badge.l + m.badge.r) / 2 - m.w / 2) <= 2 && m.h - m.badge.b <= 12,
+            JSON.stringify(m && m.badge));
+      check(`${tag}: badge clears the legend, buttons, pods and attribution`, !hits(m).length,
+            hits(m).join(', '));
+      check(`${tag}: grid toast clears the badge and the bottom-left stack`, !(await toastHits(page)).length,
+            (await toastHits(page)).join(', '));
       await ctx.close();
     }
   } finally {

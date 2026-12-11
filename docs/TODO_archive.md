@@ -8,6 +8,11 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-125. Badge, pre-existing, found by the T-24 review (S281):** **Fixed S299** (rendered 641–1440 px both builds: (a) and (b) real, and the toast also covered the legend on tablets; badge short + phone size + bottom 2 px up to 900, toast above `#botleft` up to 900 and at 42 px on desktop; `verify-badge.js`; DECISIONS 2026-12-11). (a) between 641 and ~900 px
+  (tablets, 844x390 landscape) the long label sits bottom-centre at z 9999 and may cover the legend,
+  as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on desktop it
+  overlaps the `#gridbusy` loading toast (bottom 22px, z 5) and wins. Render first, then decide.
+
 - [x] **T-126. Two LRT stations snap onto dead road-graph fragments, so `dist_lrt_m` never reaches
   them** (pre-existing, found by the T-123 step 4 review, S282). ✅ **Fixed S283** (Peter: option 1,
   stations AND properties): `_snap` uses the largest component only and `_warn_resnapped` logs each

@@ -1795,9 +1795,11 @@
       // them, so sit just above #botleft, read live: the legend's height moves
       // with the view (a category legend is taller than the ramp), so any
       // constant here would be right for one lens and wrong for the next.
-      // Desktop keeps the CSS bottom: measured clear at 1440 and 1280.
+      // Desktop keeps the CSS bottom: measured clear at 1440 and 1280. Up to
+      // 900 px, not 640: on a tablet the boxed legend reaches the centre and the
+      // toast covered its last line (T-125, measured at 641-900).
       el.style.bottom = "";
-      if (window.matchMedia("(max-width: 640px)").matches) {
+      if (window.matchMedia("(max-width: 900px)").matches) {
         const top = document.getElementById("botleft").getBoundingClientRect().top;
         if (top > 0) el.style.bottom = `${Math.round(window.innerHeight - top + 10)}px`;
       }
