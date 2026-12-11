@@ -366,10 +366,6 @@ item says whether it is worth settling first.
 - ✅ **F2 fixed S234 (Peter: drop the row below the title):** `syncControlsTop` measures whether
   `#views` reaches the title, mill rates or search/? buttons, and drops `#controls` under them
   if so (no fixed band). `syncTemporalPos` clears any control row in its column.
-- [ ] **T-125. Badge, pre-existing, found by the T-24 review (S281):** (a) between 641 and ~900 px
-  (tablets, 844x390 landscape) the long label sits bottom-centre at z 9999 and may cover the legend,
-  as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on desktop it
-  overlaps the `#gridbusy` loading toast (bottom 22px, z 5) and wins. Render first, then decide.
 - [ ] **T-129. Rendering issues: take a good long look (Peter, S285, next session's first job)**
   **S286–S287:** Peter named the Permitted height / floor area / Room to build lens, cells glitching at
   high zoom and some rotations. Cause measured: the flat plane and grid z-fight (up to 3.8% of the
@@ -3790,6 +3786,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-125. Badge, pre-existing, found by the T-24 review (S281):** — 2026-12-11 · `docs/TODO_archive.md`
 
 - [x] **T-126. Two LRT stations snap onto dead road-graph fragments, so `dist_lrt_m` never reaches them** · `docs/TODO_archive.md`
 
