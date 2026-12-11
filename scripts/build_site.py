@@ -73,9 +73,11 @@ BADGE_CSS = (
     "color:#f3e2b0;background:rgba(40,30,12,0.92);border:1px solid #6b5a2a;"
     "border-radius:5px;padding:4px 10px}"
     "#wip-badge .wip-short{display:none}"
-    # Tablets keep bottom-centre but take the short label: the long one clipped
-    # the boxed legend's last line at 641-900 px (T-125).
+    # Tablets keep bottom-centre but take the short label, the phone size and
+    # 2 px off the bottom: the long one clipped the boxed legend's last line at
+    # 641-900 px, and the short one alone still met it at 641-700 (T-125).
     "@media (max-width:900px){"
+    "#wip-badge{bottom:2px;font-size:10px;padding:3px 8px}"
     "#wip-badge .wip-long{display:none}#wip-badge .wip-short{display:inline}}"
     "@media (max-width:640px){"
     "#wip-badge{left:auto;right:22px;bottom:130px;transform:none;z-index:0;white-space:nowrap;"

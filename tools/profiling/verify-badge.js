@@ -24,7 +24,7 @@ const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swif
               '--ignore-gpu-blocklist', '--enable-webgl'];
 const PHONES = [[360, 780], [390, 844]];
 const DESKTOP = [1280, 800];
-const TABLETS = [[700, 900], [844, 390]];
+const TABLETS = [[641, 900], [700, 900], [844, 390]];
 
 (async () => {
   let fail = 0, ran = 0;
