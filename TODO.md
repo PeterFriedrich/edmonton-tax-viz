@@ -394,6 +394,7 @@ item says whether it is worth settling first.
   lattice via `gridLattice(cellM)` (angle −1.2142° in radians + rotated offset), pinned by
   `verify-grid-seams.js` (DECISIONS 2026-12-05). **S294: (1) FIXED** (dark bottom-right pods 0.92, desktop legend boxed; DECISIONS 2026-12-05). S295: the swatch outline skipped
   the ring and LRT-line keys it was repainting. Left in T-129: Peter's own-GPU / real-phone eyeball.
+  **S299 (2026-12-11):** Peter looked (the #963 fade and this list): "I like it for now."
   S296 landscape render (844×390, 1024×600, height+LRT and infill+LRT+school): at 844×390 the
   bottom-left stack overlaps the title blurb and the view bar whether or not the legend is boxed;
   the box keeps the legend readable over the blurb text, so gating it off would make it worse. At
@@ -437,6 +438,7 @@ item says whether it is worth settling first.
   metres, capped at their old pixel widths, so z13+ is unchanged; below z13 the track floors at
   0.75 px, the ring stroke at 0.5 px, the halo at 0; ring radius floor 3 → 2 px. Colours untouched.
   The Services-view transit lines (`lrtLinesLayer`, 2 px) were NOT changed; Peter's call.
+  S299: Peter on the fade, "I like it for now" (2026-12-11).
 - [ ] **T-127. Decide whether a long re-snap to the main road network should count as walk**
   (Peter, S283: "we could think about the cost some other time"). Since T-126 a property by an
   unjoined road fragment re-snaps to the main network and the straight-line hop counts as walk:
