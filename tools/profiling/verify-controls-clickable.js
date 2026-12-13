@@ -61,6 +61,8 @@ const hitTest = () => {
         label: (el.id ? '#' + el.id : '') +
                (el.dataset && Object.keys(el.dataset)[0]
                  ? `[${Object.keys(el.dataset)[0]}=${el.dataset[Object.keys(el.dataset)[0]]}]` : '') +
+               (el.closest('[data-service]') && el.tagName === 'INPUT'
+                 ? `${el.closest('[data-service]').dataset.service}/${el.type}` : '') +
                ' “' + (el.textContent || '').trim().slice(0, 24) + '”',
         pointerEvents: pe,
         blockedBy: top ? (top.tagName + (top.id ? '#' + top.id : '')) : null,
