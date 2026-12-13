@@ -366,6 +366,15 @@ item says whether it is worth settling first.
 - ✅ **F2 fixed S234 (Peter: drop the row below the title):** `syncControlsTop` measures whether
   `#views` reaches the title, mill rates or search/? buttons, and drops `#controls` under them
   if so (no fixed band). `syncTemporalPos` clears any control row in its column.
+- [ ] **T-130. 2D makes the 100 m / 50 m grid cells darker (Peter, 2026-12-13; not reproduced)**
+  Peter saw it by eye: pressing 2D on the 100 m and 50 m grid views darkens every cell, plainly
+  darker than the neighbourhood view's colours. He has not checked other views. Unverified lead, not
+  measured: the grid layers carry a lit `material` (ambient 0.55, diffuse 0.6), and 2D squashes heights
+  through `flattenDuringEase` / `zMatrix(FLAT_Z)`, so the top faces' lighting may change with the
+  camera pitch or the squashed model matrix. Start by rendering one grid view at 3D and at 2D, both
+  themes, sampling a cell's pixel colour against the legend swatch and against the neighbourhood view's
+  colour for the same metric value. Then check whether flat (unlit) is the intended 2D look. Not urgent;
+  Peter has no usage budget for it right now.
 - [ ] **T-129. Rendering issues: take a good long look (Peter, S285, next session's first job)**
   **S286–S287:** Peter named the Permitted height / floor area / Room to build lens, cells glitching at
   high zoom and some rotations. Cause measured: the flat plane and grid z-fight (up to 3.8% of the
