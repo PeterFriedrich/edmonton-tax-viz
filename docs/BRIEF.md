@@ -470,6 +470,9 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **Owner runs:** `send City emails #1, #3, #6 and #9 to opendata@edmonton.ca, one per issue, from /home/opc/research/edmonton-tax-viz/human_verification/city_send_pack_2026-11-24.md` (#4 after re-reading its Ministerial Order and Calgary sources) — the upstream defects in …
 - **Owner runs:** `fill /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv by eye from the signed 2026 mill-rate bylaw` (each rate as printed, with its page; see that folder's README.md), then tell this session — the C3 human check, which blocks release; …
 
+**Portfolio case study (OPEN 2026-12-14)**
+- **T-131. Revise the portfolio case study once the written report is ready (Peter, 2026-12-14: "def presentable. it'll just have to be updated once the report is ready").** The case study lives only in the portfolio repo, at `docs/case-studies/edmonton-tax-viz.md` (format: …
+
 **Refresh RED: Socrata retired the SODA1 bulk export (OPEN 2026-12-03 S278, plan locked)**
 
 **Release assurance: the automatic side (OPEN 2026-11-26, Peter)**

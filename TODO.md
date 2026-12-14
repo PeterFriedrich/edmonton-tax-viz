@@ -379,6 +379,22 @@ item says whether it is worth settling first.
   themes, sampling a cell's pixel colour against the legend swatch and against the neighbourhood view's
   colour for the same metric value. Then check whether flat (unlit) is the intended 2D look. Not urgent;
   Peter has no usage budget for it right now.
+  **Reproduced and narrowed (S301–S302, public build, z13, dark theme, one run each; probes not in repo).**
+  Peter (S302): the dimming is a visible STEP when 2D lands, not a smooth fade. The code's own comment at
+  `FLAT_Z` says the squash should keep roofs "lit as before", so 2D was meant to look unchanged; this is a
+  defect, not a lighting design choice. Measured, with rendered luminance ÷ the `getFillColor` luminance
+  (median over about 100 picked `metric-extrusion` roof pixels):
+  - Neighbourhood view: unsquashed roofs read 1.05–1.08 at every pitch from 45° down to 0° (pitch alone
+    doesn't dim). Squashed through `zMatrix(z)` they read 0.891 at every z from 0.69 down to `1e-4`. In the
+    real ease the squash starts at pitch 13°, so the dim happens there, not at landing. Unexplained:
+    z=0.9 at pitch 1.01 didn't dim (1.049).
+  - Grid view (glass-plane wins `pickObject`, so this is mean luminance of the centre patch): 103 at z=1,
+    94 at z=0.01, then a STEP to 81.5 at landing (z 0.077 → `FLAT_Z`). Without `glass-plane` the same
+    span is 94 → 84 → 81, so most of the landing step is the glass plane no longer showing through the
+    `opacity: 0.6` `GridCellLayer`s.
+  - Fix directions, untested: squash the prism layers some other way than the modelMatrix (perhaps
+    `elevationScale`); look at the depth interaction between `glass-plane` and the cells at `FLAT_Z`. A
+    guard should assert 2D roof ≈ unsquashed roof (about 1.05) and fail on today's 0.891.
 - [ ] **T-129. Rendering issues: take a good long look (Peter, S285, next session's first job)**
   **S286–S287:** Peter named the Permitted height / floor area / Room to build lens, cells glitching at
   high zoom and some rotations. Cause measured: the flat plane and grid z-fight (up to 3.8% of the
