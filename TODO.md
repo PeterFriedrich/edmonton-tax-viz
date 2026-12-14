@@ -370,19 +370,6 @@ item says whether it is worth settling first.
 - ✅ **F2 fixed S234 (Peter: drop the row below the title):** `syncControlsTop` measures whether
   `#views` reaches the title, mill rates or search/? buttons, and drops `#controls` under them
   if so (no fixed band). `syncTemporalPos` clears any control row in its column.
-- [ ] **T-130. 2D makes the 100 m / 50 m grid cells darker (Peter, 2026-12-13) — FIX ON `fix/t130-flat-unlit`**
-  **S303 cause:** not a squash defect. A lit horizontal roof draws at 0.891× its fill under deck's
-  default lights (ambient 0.55 + diffuse 0.6 × the two default directional lights; computed 0.8908,
-  measured 0.891), in 3D AND 2D. S302's "1.05 in 3D" sampled the lit south walls (~1.6×); 2D removes
-  the walls, so only the darker roofs remain. Squashing via `elevationScale` dims identically, and
-  the extrusion alone dims, so no other layer is involved. The grid steps harder (dark 127 → 82 centre
-  luminance, pitch 30 → 2D) because its cells are small and 60% see-through, so walls are a large share.
-  **Fix (Peter, S303, option 1 of 3):** 2D draws unlit; `squashLayer` fades the material with the z-squash
-  (ambient → 1, diffuse and specular → 0), so flat roofs draw the legend colour and there is no step.
-  Grid centre luminance in 2D after: dark 81.5 → 111.3, light 97.2 → 120.2 (3D unchanged: 127/104 dark,
-  107/114 light at pitch 30/1). Pinned in `verify-center2d.js` ("flattened roofs draw their legend
-  colour", "lighting fades with the height"; a mutant without the fade reds exactly those two).
-  Open: Peter's eyeball after merge.
 - [ ] **T-129. Rendering issues: take a good long look (Peter, S285, next session's first job)**
   **S286–S287:** Peter named the Permitted height / floor area / Room to build lens, cells glitching at
   high zoom and some rotations. Cause measured: the flat plane and grid z-fight (up to 3.8% of the
@@ -3803,6 +3790,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-130. 2D makes the 100 m / 50 m grid cells darker (Peter, 2026-12-13) — FIXED (PR #978; Peter confirmed 100 m + 50 m, 2026-12-14)** — 2026-12-13 · `docs/TODO_archive.md`
 
 - [x] **T-125. Badge, pre-existing, found by the T-24 review (S281):** — 2026-12-11 · `docs/TODO_archive.md`
 

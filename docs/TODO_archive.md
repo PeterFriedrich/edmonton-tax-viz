@@ -8,6 +8,20 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-130. 2D makes the 100 m / 50 m grid cells darker (Peter, 2026-12-13) — FIXED (PR #978; Peter confirmed 100 m + 50 m, 2026-12-14)**
+  **S303 cause:** not a squash defect. A lit horizontal roof draws at 0.891× its fill under deck's
+  default lights (ambient 0.55 + diffuse 0.6 × the two default directional lights; computed 0.8908,
+  measured 0.891), in 3D AND 2D. S302's "1.05 in 3D" sampled the lit south walls (~1.6×); 2D removes
+  the walls, so only the darker roofs remain. Squashing via `elevationScale` dims identically, and
+  the extrusion alone dims, so no other layer is involved. The grid steps harder (dark 127 → 82 centre
+  luminance, pitch 30 → 2D) because its cells are small and 60% see-through, so walls are a large share.
+  **Fix (Peter, S303, option 1 of 3):** 2D draws unlit; `squashLayer` fades the material with the z-squash
+  (ambient → 1, diffuse and specular → 0), so flat roofs draw the legend colour and there is no step.
+  Grid centre luminance in 2D after: dark 81.5 → 111.3, light 97.2 → 120.2 (3D unchanged: 127/104 dark,
+  107/114 light at pitch 30/1). Pinned in `verify-center2d.js` ("flattened roofs draw their legend
+  colour", "lighting fades with the height"; a mutant without the fade reds exactly those two).
+  Open: Peter's eyeball after merge.
+
 - [x] **T-125. Badge, pre-existing, found by the T-24 review (S281):** **Fixed S299** (rendered 641–1440 px both builds: (a) and (b) real, and the toast also covered the legend on tablets; badge short + phone size + bottom 2 px up to 900, toast above `#botleft` up to 900 and at 42 px on desktop; `verify-badge.js`; DECISIONS 2026-12-11). (a) between 641 and ~900 px
   (tablets, 844x390 landscape) the long label sits bottom-centre at z 9999 and may cover the legend,
   as F3 did on phones (unrendered; `verify-badge.js` checks desktop only at 1280); (b) on desktop it
