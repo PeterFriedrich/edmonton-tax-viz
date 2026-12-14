@@ -370,31 +370,19 @@ item says whether it is worth settling first.
 - ✅ **F2 fixed S234 (Peter: drop the row below the title):** `syncControlsTop` measures whether
   `#views` reaches the title, mill rates or search/? buttons, and drops `#controls` under them
   if so (no fixed band). `syncTemporalPos` clears any control row in its column.
-- [ ] **T-130. 2D makes the 100 m / 50 m grid cells darker (Peter, 2026-12-13; not reproduced)**
-  Peter saw it by eye: pressing 2D on the 100 m and 50 m grid views darkens every cell, plainly
-  darker than the neighbourhood view's colours. He has not checked other views. Unverified lead, not
-  measured: the grid layers carry a lit `material` (ambient 0.55, diffuse 0.6), and 2D squashes heights
-  through `flattenDuringEase` / `zMatrix(FLAT_Z)`, so the top faces' lighting may change with the
-  camera pitch or the squashed model matrix. Start by rendering one grid view at 3D and at 2D, both
-  themes, sampling a cell's pixel colour against the legend swatch and against the neighbourhood view's
-  colour for the same metric value. Then check whether flat (unlit) is the intended 2D look. Not urgent;
-  Peter has no usage budget for it right now.
-  **Reproduced and narrowed (S301–S302, public build, z13, dark theme, one run each; probes not in repo).**
-  Peter (S302): the dimming is a visible STEP when 2D lands, not a smooth fade. The code's own comment at
-  `FLAT_Z` says the squash should keep roofs "lit as before", so 2D was meant to look unchanged; this is a
-  defect, not a lighting design choice. Measured, with rendered luminance ÷ the `getFillColor` luminance
-  (median over about 100 picked `metric-extrusion` roof pixels):
-  - Neighbourhood view: unsquashed roofs read 1.05–1.08 at every pitch from 45° down to 0° (pitch alone
-    doesn't dim). Squashed through `zMatrix(z)` they read 0.891 at every z from 0.69 down to `1e-4`. In the
-    real ease the squash starts at pitch 13°, so the dim happens there, not at landing. Unexplained:
-    z=0.9 at pitch 1.01 didn't dim (1.049).
-  - Grid view (glass-plane wins `pickObject`, so this is mean luminance of the centre patch): 103 at z=1,
-    94 at z=0.01, then a STEP to 81.5 at landing (z 0.077 → `FLAT_Z`). Without `glass-plane` the same
-    span is 94 → 84 → 81, so most of the landing step is the glass plane no longer showing through the
-    `opacity: 0.6` `GridCellLayer`s.
-  - Fix directions, untested: squash the prism layers some other way than the modelMatrix (perhaps
-    `elevationScale`); look at the depth interaction between `glass-plane` and the cells at `FLAT_Z`. A
-    guard should assert 2D roof ≈ unsquashed roof (about 1.05) and fail on today's 0.891.
+- [ ] **T-130. 2D makes the 100 m / 50 m grid cells darker (Peter, 2026-12-13) — FIX ON `fix/t130-flat-unlit`**
+  **S303 cause:** not a squash defect. A lit horizontal roof draws at 0.891× its fill under deck's
+  default lights (ambient 0.55 + diffuse 0.6 × the two default directional lights; computed 0.8908,
+  measured 0.891), in 3D AND 2D. S302's "1.05 in 3D" sampled the lit south walls (~1.6×); 2D removes
+  the walls, so only the darker roofs remain. Squashing via `elevationScale` dims identically, and
+  the extrusion alone dims, so no other layer is involved. The grid steps harder (dark 127 → 82 centre
+  luminance, pitch 30 → 2D) because its cells are small and 60% see-through, so walls are a large share.
+  **Fix (Peter, S303, option 1 of 3):** 2D draws unlit; `squashLayer` fades the material with the z-squash
+  (ambient → 1, diffuse and specular → 0), so flat roofs draw the legend colour and there is no step.
+  Grid centre luminance in 2D after: dark 81.5 → 111.3, light 97.2 → 120.2 (3D unchanged: 127/104 dark,
+  107/114 light at pitch 30/1). Pinned in `verify-center2d.js` ("flattened roofs draw their legend
+  colour", "lighting fades with the height"; a mutant without the fade reds exactly those two).
+  Open: Peter's eyeball after merge.
 - [ ] **T-129. Rendering issues: take a good long look (Peter, S285, next session's first job)**
   **S286–S287:** Peter named the Permitted height / floor area / Room to build lens, cells glitching at
   high zoom and some rotations. Cause measured: the flat plane and grid z-fight (up to 3.8% of the

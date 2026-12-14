@@ -105,10 +105,12 @@ const [url] = process.argv.slice(2);
   const sq = await squashed();
   check('every layer is flattened in 2D', sq.n > 0 && sq.flat === sq.n, JSON.stringify(sq));
 
-  // ⚠️ Squashed, not zeroed: a zero z-scale also zeroes the roofs' lighting
-  // normals, and every fill went ~38% darker than its legend colour. Compare
-  // one low hood's pixel flattened vs the same camera unflattened — at pitch 0
-  // a low roof sits almost on its footprint, so the two must agree.
+  // Flat, a roof draws its legend colour (T-130). Lit, a horizontal roof reads
+  // 0.89x its fill under deck's default lights, and in 3D the lit walls carried
+  // the brightness, so the plan view read darker than the tilted one. Compare
+  // one low hood's flattened pixel with its getFillColor: the unlit flat roof
+  // must match, and the lit one (unflattened, same camera) must not, or the
+  // check could not tell the two apart.
   const pixel = async (x, y) => {
     const b64 = (await page.screenshot({ clip: { x, y, width: 1, height: 1 }, timeout: 60000 })).toString('base64');
     return page.evaluate(async s => {
@@ -138,9 +140,14 @@ const [url] = process.argv.slice(2);
   await page.waitForTimeout(1500);
   const tallPx = await pixel(probe.x, probe.y);
   await page.evaluate(() => { camFlat = true; overlay.setProps({ layers: buildLayers() }); });
-  const dPx = Math.max(...flatPx.map((v, i) => Math.abs(v - tallPx[i])));
-  check('flattened roofs keep their lit colour', dPx <= 6,
-    `${probe.name} @${probe.x},${probe.y} flat ${flatPx} vs unflattened ${tallPx}`);
+  const fill = await page.evaluate(name => {
+    const l = buildLayers().find(x => x.id === 'metric-extrusion');
+    const f = state.data.features.find(x => x.properties.neighbourhood_name === name);
+    return l.props.getFillColor(f, { index: 0, data: [f], target: [] }).slice(0, 3);
+  }, probe.name);
+  const dist = px => Math.max(...px.map((v, i) => Math.abs(v - fill[i])));
+  check('flattened roofs draw their legend colour', dist(flatPx) <= 6 && dist(tallPx) > 6,
+    `${probe.name} @${probe.x},${probe.y} fill ${fill}, flat ${flatPx}, unflattened ${tallPx}`);
 
   // Center 2D lowers the heights over the LAST QUARTER OF THE TILT (pitch
   // start/4 -> 0), not at the end (2026-09-23). Every sampled frame must sit
@@ -154,9 +161,11 @@ const [url] = process.argv.slice(2);
     flattenDuringEase();
     const z = () => { const l = overlay._deck.props.layers.find(Boolean);
       return l.props.modelMatrix ? l.props.modelMatrix[10] : 1; };
+    const amb = () => { const l = overlay._deck.props.layers.find(x => x && x.id === 'metric-extrusion');
+      return l.props.material.ambient; };
     const tick = () => {
       const t = (performance.now() - t0) / MS;
-      out.push([t, z(), map.getPitch(), from]);
+      out.push([t, z(), map.getPitch(), from, amb()]);
       if (t < 1.2) requestAnimationFrame(tick); else res(out);
     };
     requestAnimationFrame(tick);
@@ -171,6 +180,10 @@ const [url] = process.argv.slice(2);
     off.length ? `off-curve: pitch ${off[0][2].toFixed(1)} z ${off[0][1].toFixed(3)}` : `${samples.length} frames`);
   check('heights pass through partial frames', partial.length > 0,
     partial.length ? `${partial.length} frames, e.g. pitch ${partial[0][2].toFixed(1)} z ${partial[0][1].toFixed(2)}` : 'none');
+  // The lighting fades with the height, so there is no step at landing.
+  const unlit = samples.filter(([, z, , , a]) => Math.abs(a - (1 - 0.45 * z)) > 0.01);
+  check('lighting fades with the height', unlit.length === 0 && last[4] > 0.99,
+    unlit.length ? `z ${unlit[0][1].toFixed(3)} ambient ${unlit[0][4]}` : `landed ambient ${last[4].toFixed(4)}`);
   check('ends flat', last[1] < 0.01 && await page.evaluate(() => camFlat), `z=${last[1]}`);
 
   // A drag that stops the ease part-way restores full height.
