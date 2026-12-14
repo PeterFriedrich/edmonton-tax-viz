@@ -115,6 +115,10 @@ Services carries no sparkline — measured, it does.)_
 - [ ] **Owner runs:** `send City emails #1, #3, #6 and #9 to opendata@edmonton.ca, one per issue, from /home/opc/research/edmonton-tax-viz/human_verification/city_send_pack_2026-11-24.md` (#4 after re-reading its Ministerial Order and Calgary sources) — the upstream defects in `docs/DATA_ISSUES.md` count as reported only once sent, and nine issues have had zero contact · confirm: `grep -nE '^\| (1|3|6|9) \|' docs/DATA_ISSUES.md` shows a sent date in each row's status cell · release prep, no hard deadline · since 2026-11-24
 - [ ] **Owner runs:** `fill /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv by eye from the signed 2026 mill-rate bylaw` (each rate as printed, with its page; see that folder's README.md), then tell this session — the C3 human check, which blocks release; this session hashes the sheet and compares it with `data/mill_rates.json` · confirm: `awk -F, 'NR>1 && $3=="" && $5==""' /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv | wc -l` prints 0 · release-blocking · since 2026-11-25
 
+### Portfolio case study (OPEN 2026-12-14)
+
+- [ ] **T-131. Revise the portfolio case study once the written report is ready (Peter, 2026-12-14: "def presentable. it'll just have to be updated once the report is ready").** The case study lives only in the portfolio repo, at `docs/case-studies/edmonton-tax-viz.md` (format: `~/PeterFriedrich.github.io/docs/SIBLINGS.md`). This repo holds no copy. Read portfolio's copy read-only with `git -C ~/PeterFriedrich.github.io show origin/main:docs/case-studies/edmonton-tax-viz.md` (or the `claude/case-study-tax-viz` branch while PR #25 is open). Revise Results from the report, citing `docs/REPORT_CLAIMS.md` rows. Bump `Last reviewed`, then SendMessage `portfolio` the full file or a diff, headed "revision of PeterFriedrich.github.io@<sha>". Status was sent as presentable on 2026-12-14, on top of ee63329.
+
 ### Refresh RED: Socrata retired the SODA1 bulk export (OPEN 2026-12-03 S278, plan locked)
 
 ### Release assurance: the automatic side (OPEN 2026-11-26, Peter)
