@@ -5073,11 +5073,22 @@
     // builders; tilting past the threshold rebuilds them at full height.
     // ⚠️ NOT zero: deck.gl lights with normals passed through this matrix, so
     // a zero z-scale zeroes every roof's normal and the fills go dark, off
-    // the legend. 1e-4 keeps roofs lit as before and leaves the tallest
-    // prism well under a metre.
+    // the legend. 1e-4 leaves the tallest prism well under a metre.
+    // The lighting fades out with the height (T-130): a lit roof draws at
+    // 0.89× its fill under deck's default lights, and in 3D the lit walls
+    // carried the brightness, so a flat lit map read darker than 3D (~35% on
+    // the see-through grid cells). Flat, ambient 1 / diffuse 0 draws the
+    // legend colour exactly.
     let camFlat = false;
     const FLAT_Z = 1e-4;
     const zMatrix = z => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];
+    const squashLayer = (l, z) => {
+      // Only our own material objects; deck's default is `true`, on layers it never lights.
+      const m = l.props.material && l.props.material.specularColor && l.props.material;
+      return l.clone({ modelMatrix: zMatrix(z), ...(m && { material: { ...m,
+        ambient: 1 - (1 - m.ambient) * z, diffuse: m.diffuse * z,
+        specularColor: m.specularColor.map(c => c * z) } }) });
+    };
     // Mid-ease z-scale while Center 2D lowers the heights; null otherwise.
     // Read by buildLayers so a rebuild during the ease keeps the current height.
     let squashZ = null;
@@ -5095,7 +5106,7 @@
       const layers = withSelectedHood(
         [...referenceUnderLayers(), ...buildViewLayers(), ...referenceOverLayers()]);
       const z = squashZ ?? (camFlat ? FLAT_Z : 1);
-      return z === 1 ? layers : layers.map(l => l.clone({ modelMatrix: zMatrix(z) }));
+      return z === 1 ? layers : layers.map(l => squashLayer(l, z));
     }
 
     // Center 2D lowers the heights over the LAST QUARTER OF THE TILT instead
@@ -5117,7 +5128,7 @@
         const z = p >= from ? 1 : Math.max(FLAT_Z, p / from);
         if (z === (squashZ ?? 1)) return;
         squashZ = z;
-        overlay.setProps({ layers: base.map(l => l.clone({ modelMatrix: zMatrix(z) })) });
+        overlay.setProps({ layers: base.map(l => squashLayer(l, z)) });
       };
       const done = () => { map.off("pitch", onPitch); map.off("moveend", end); };
       // An ease stopped short (a drag) ends here too: restore full height.
