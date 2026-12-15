@@ -311,3 +311,35 @@ unexplained).
    which decide both.
 7. **Same model family as the builder**, and F3's "harmless" is my reading of
    my own kind of work. The mutations are reproducible from §4.
+
+## 8. Testing-research pilot (S300–S303, 2026-12-12 → 12-14)
+
+Two external research rounds (round 1 rules R1–R8, round 2 items A–E) were
+mapped against this suite in S301. Replies and the local check of round 2 are in
+the private `research` repo (`edmonton-tax-viz/testing_followup_*_2026-12-13.md`);
+the mapping was terminal-only until this section.
+
+| Rule | State here | Disposition |
+|---|---|---|
+| R4 tests don't import private helpers / assert calls | 0 tests import `_helpers` directly, 0 `assert_called*` | already done |
+| R5 mock only at the boundary | patches hit `requests`, `gpd.read_file`, `time` | already done |
+| R7 | house practice, unaudited | already done |
+| R6 property-based tests | no Hypothesis; conservation lives only in the weekly notebooks | gap, not picked |
+| R8 input schema | output guarded by `check_served_columns.py`, no input schema | deferred |
+| R2 separate-context test writing | — | not worth it now |
+| R3 mutation testing (mutmut) | falsifiers are by hand | optional, deferred |
+| A data-derived year | `check_roll_year_against_fir.py` exists; `check_year_alignment.py` treats stale metadata as INCONCLUSIVE on purpose; no "consecutive years not identical" check | gap, not picked |
+| B clamps report touch counts | they don't (e.g. `src/load_water.py` `clip(lower=1)`) | pick 4 |
+| C falsifiers for publish gates | by hand, none in CI | pick 5 |
+| E | issues done; no weekly contact sheet | gap, not picked |
+
+Peter's order: 1 locator clicks, 2 2D colour-vs-legend, 3 T-29, 4 B, 5 C.
+
+- **Pick 1 narrowed.** Round 2's "switch to Playwright locator clicks"
+  contradicts the 2026-07-24 decision (JS `.click()` on purpose; clickability
+  belongs to one hit-test guard). Built instead: two coverage gaps in
+  `tools/profiling/verify-controls-clickable.js` (walk every control and
+  hit-test what it reveals; a 390×844 pass), PR #972. 45 checks (was 32).
+- **Pick 2 done as T-130** (PR #978): 2D draws unlit, so flat roofs draw the
+  legend colour; guarded in `tools/profiling/verify-center2d.js`.
+- Picks 3–5 open: T-29, B, C.
