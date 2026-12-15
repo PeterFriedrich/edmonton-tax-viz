@@ -8,6 +8,24 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-29. 3. Count tests whose expected value was copied from the code's own output — MEASURED, 0 in pytest (S304).** The
+  claim to test: arXiv 2610.11835 found 8-17% of generated regression tests assert the faulty
+  behaviour. Measure before changing anything; if the count is material, the remedy is expected
+  values from an independent source (hand calculation, a City figure, a known parcel).
+  **Measured S304 (2026-12-15) — not material, no remedy.** AST scan of `tests/` for asserts with a
+  specific numeric literal (a decimal part, or an int ≥ 100 not a multiple of 100): 213 asserts in 155
+  of 1,303 tests. Every one is derivable from the test's own fixture (e.g. 18556.5 is the rounding of a
+  fixture input; 47.2 km² is the fixture rectangles' area; 129.7% is the WEST MEADOWLARK before/after
+  typed in), a published source (bylaw FARs, City water/storm rates, FIR filed totals, CIEDE2000
+  reference pairs), or a deliberate pin of a committed input or constant. **0 copied from output.**
+  The copied-from-output class exists only OUTSIDE pytest, on purpose, and is already inventoried in
+  `docs/FINDINGS_verify_selection.md` ("Left pinned, on purpose"): `data/expected_value_anchors.json`
+  bands (centred on CI readings by design; drift guards, not correctness claims), `verify-temporal`'s
+  frozen DOWNTOWN 2012 = 5.09% / peak 5.55%, `verify-transit`'s 343 lines, named exemplars. They catch
+  change, not a wrong first value. `notebooks/verified/` `check()` calls carry no specific literals.
+  Not covered by the scan: small ints (< 100), strings, values passed through helper variables.
+  Scanner was a scratch script, not kept.
+
 - [x] **T-130. 2D makes the 100 m / 50 m grid cells darker (Peter, 2026-12-13) — FIXED (PR #978; Peter confirmed 100 m + 50 m, 2026-12-14)**
   **S303 cause:** not a squash defect. A lit horizontal roof draws at 0.891× its fill under deck's
   default lights (ambient 0.55 + diffuse 0.6 × the two default directional lights; computed 0.8908,

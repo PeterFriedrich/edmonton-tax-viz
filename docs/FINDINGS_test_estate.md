@@ -342,4 +342,8 @@ Peter's order: 1 locator clicks, 2 2D colour-vs-legend, 3 T-29, 4 B, 5 C.
   hit-test what it reveals; a 390×844 pass), PR #972. 45 checks (was 32).
 - **Pick 2 done as T-130** (PR #978): 2D draws unlit, so flat roofs draw the
   legend colour; guarded in `tools/profiling/verify-center2d.js`.
-- Picks 3–5 open: T-29, B, C.
+- **Pick 3 (T-29) measured, not material** (S304): 213 specific-literal asserts in
+  155 tests, 0 copied from the code's own output; the deliberate output pins live in
+  the verify scripts and value anchors (`docs/FINDINGS_verify_selection.md`). Details
+  in `docs/TODO_archive.md` T-29.
+- Picks 4–5 open: B, C.

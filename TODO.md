@@ -673,10 +673,6 @@ items 2 and 3 to its CLAUDE.md skeleton as Code Style lines (its TODO G and H, t
   - [ ] Left over, low priority: `check_decisions_log.py`, `check_suite_share.py` and
     `recheck_evidence_notebooks.py` were added after the 2026-09-07 audit and have not had the
     same end-to-end run. Each has failing-path tests.
-- [ ] **T-29. 3. Count tests whose expected value was copied from the code's own output.** The
-  claim to test: arXiv 2610.11835 found 8-17% of generated regression tests assert the faulty
-  behaviour. Measure before changing anything; if the count is material, the remedy is expected
-  values from an independent source (hand calculation, a City figure, a known parcel).
 
 ### Dev-velocity audit follow-ons (OPEN 2026-10-10 S225, `docs/FINDINGS_dev_velocity.md` §10)
 - [ ] **T-30. Commit the transcript instrument** as `tools/transcript_effort.py` with a classifier test
@@ -3790,6 +3786,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-29. 3. Count tests whose expected value was copied from the code's own output — MEASURED, 0 in pytest (S304).** — 2026-12-15 · `docs/TODO_archive.md`
 
 - [x] **T-130. 2D makes the 100 m / 50 m grid cells darker (Peter, 2026-12-13) — FIXED (PR #978; Peter confirmed 100 m + 50 m, 2026-12-14)** — 2026-12-13 · `docs/TODO_archive.md`
 
