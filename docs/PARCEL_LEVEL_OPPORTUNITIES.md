@@ -148,6 +148,6 @@ map. Read the licence before counting on P1–P8 for anything published; an
 academic-use pull may allow analysis only. Unchecked as of this date.
 
 ### Data request
-Parcel polygons (ADP/AltaLIS) are a data request. Data requests move to the
-`data-issues` project with the A1–A9 asks (handed over 2026-12-16; not yet filed
-there). Point this line at its record once it exists.
+Parcel polygons (ADP/AltaLIS) are a data request. Data requests are planned
+to move to the `data-issues` project with the A1–A9 asks; its scope and record
+format are not settled (2026-12-16). Point this line at its record once it exists.
