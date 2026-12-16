@@ -106,3 +106,48 @@ model finer than the billing formula itself. Same AltaLIS blocker as P1–P5;
 partial credit is available sooner from building-footprint open data over
 assessment lot areas (footprint ÷ lot as a lower-bound imperviousness), without
 parcel polygons.
+
+---
+
+## Addendum 2026-12-16 — gaps found against an outside list
+
+A Claude web reply listed what parcel data would unlock (saved at
+`research/edmonton-tax-viz/parcel_unlocks_web_reply_2026-12-16.md`). Most of it
+is already P1–P6 above; its "spread within a unit" idea is P2. These are the
+parts the list above lacked, each checked against the repo.
+
+### P7. Frontage and lot depth as the cost unit for linear infrastructure
+Road and pipe cost scales with frontage, not lot area. `lot_size` gives area
+only, so frontage needs polygons. ⚠️ Read `FINDINGS_road_per_dwelling.md` first:
+road metres per dwelling here is ~79% density (r = −0.888 on logs), and the
+Halifax settlement-pattern comparison does not transfer (§4). Frontage would
+assign the residual road-supply variation to lots; it is not a new headline map.
+
+### P8. Parcel-level permit activity map
+Already named in `SPEC_development.md` (permits are point-located) but missing
+from this list. Same polygon blocker.
+
+### Not gated on polygons (don't park these here)
+Re-aggregating to another unit mostly works today. Wards are an attribute
+regroup (`DECISIONS.md` 2026-08-07). LRT catchments, walksheds and growth areas
+are point-in-polygon on roll points, as the 100 m grid already is. Polygons add
+only the split of a lot that straddles a boundary.
+
+### What parcel data would not fix
+- **Land vs improvement split.** The roll carries one assessed value
+  (`SPEC_development.md`).
+- **Income vs density confound.** Needs a census join (`SPEC_breakeven.md` §9).
+- **Missing City cost data.** Snow by priority class, renewal after 2023 by
+  neighbourhood and the rest of `SPEC_cost_gaps.md` §4 (A1–A9) are data gaps,
+  not resolution gaps.
+
+### Licence terms gate publishing, not just acquisition
+The blocker above covers cost and route (~$300 for a few neighbourhoods, or an
+academic partnership). Neither says whether derived output can go on a public
+map. Read the licence before counting on P1–P8 for anything published; an
+academic-use pull may allow analysis only. Unchecked as of this date.
+
+### Data request
+Parcel polygons (ADP/AltaLIS) are a data request. Data requests move to the
+`data-issues` project with the A1–A9 asks (handed over 2026-12-16; not yet filed
+there). Point this line at its record once it exists.
