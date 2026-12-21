@@ -2,8 +2,8 @@
   "data_year": 2026,
   "rate_year": 2026,
   "zoning_year": 2024,
-  "generated": "2026-12-15",
-  "last_checked": "2026-12-15",
+  "generated": "2026-12-21",
+  "last_checked": "2026-12-21",
   "banner": null,
   "municipal_rates": {
     "unit": "per $1,000 assessed",
@@ -57,24 +57,24 @@
     ]
   },
   "citywide_levy": {
-    "total": 2788095949,
+    "total": 2787573927,
     "by_class": {
-      "residential": 1454852825,
-      "nonresidential": 1332703611,
+      "residential": 1454594978,
+      "nonresidential": 1332439436,
       "farmland": 539513
     },
     "by_zone": {
       "never": 99635327,
       "notyet": 26277924,
-      "inst": 135104853,
-      "res": 1332375869,
+      "inst": 135049018,
+      "res": 1332165328,
       "com": 245866234,
-      "ind": 510752619,
-      "mix": 111502245,
+      "ind": 510521740,
+      "mix": 111477477,
       "dc": 326571641,
       "other": 0,
       "unzoned": 9239
     }
   },
-  "_geojson_sha256": "9b42936cbefe3b9126e3ef3fe0849bb90e604a3732bc828ec35c656213ab2450"
+  "_geojson_sha256": "b0215a7b1dfcf47e9093c7b9097d7f45ecc01b665375a4b81a58b3e65f6d790e"
 }
