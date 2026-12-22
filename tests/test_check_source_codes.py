@@ -112,6 +112,37 @@ def test_an_id_cannot_break_the_output_the_table_or_the_dedup():
     assert csc.code_id("fire event group", "A|B\n`C`") == "fire event group: A/B 'C'"
 
 
+def test_a_format_change_files_one_short_issue_with_a_stable_id(tmp_path, monkeypatch):
+    # GitHub refuses a body over 65,536 characters, and the filing step hides that.
+    _write_raw(tmp_path / "raw")
+    fire = tmp_path / "raw" / "fire_response.csv"
+    pd.DataFrame({"dispatch_datetime": "2024-05-01T10:00:00.000", "event_type_group": "MD",
+                  "event_description": [f"free text {i} " + "x" * 200 for i in range(600)]}
+                 ).to_csv(fire, index=False)
+    _, out, body = _run(tmp_path, monkeypatch)
+    assert out["names"] == "fire event group: many codes at once"
+    assert "| `fire event group: many codes at once` | 600 |" in body
+
+
+def test_the_largest_possible_body_fits_a_github_issue():
+    added = {csc.code_id(n, f"{i:03d}" + "x" * 500): (n, 10**6)
+             for n in csc.CODE_LISTS for i in range(csc.MANY)}
+    assert csc.collapse(added) == added  # at the limit, nothing collapses yet
+    body = csc.render(added, {n: "e" * 5000 for n in csc.CODE_LISTS})
+    assert len(body) < 65_536
+
+
+@pytest.mark.parametrize("name, deciding", [
+    ("permit work type", ["NEW_WORK_TYPES"]),
+    ("permit building type", ["RESIDENTIAL_BUILDING_TYPES", "INDUSTRIAL_BUILDING_TYPES"]),
+    ("fire event group", ["NOISE_GROUPS"]),
+])
+def test_the_issue_names_the_set_that_decides_the_count(name, deciding):
+    # KNOWN_* alone silences the guard without counting the rows.
+    for s in deciding:
+        assert f"`{s}`" in csc.CODE_LISTS[name].where
+
+
 def test_committed_baseline_names_real_lists_with_reasons():
     entries = json.loads(csc.DEFAULT_BASELINE.read_text())[csc.BASELINE_KEY]
     assert entries

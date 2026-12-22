@@ -442,11 +442,15 @@ keep them.
 
 **Work the issue:**
 
-1. **Is it a real new code, or a respelling or format change?** If every code in
-   a list is flagged at once, the column's format changed: fix the reader, not
-   the list.
-2. Look the code up at its source and add it to the list the table names. If
-   that moves a published number, show old and new in the PR. A new runoff zone
+1. **Is it a real new code, or a format change?** `many codes at once` (over 20
+   new codes in one list; examples are in the refresh log) means the column's
+   format changed: fix the reader, not the list.
+2. Look the code up at its source and add it to the list the table names.
+   ⚠️ **For permits and fire, `KNOWN_*` only marks a code as seen; it doesn't
+   change what is counted.** A respelled dwelling type belongs in
+   `RESIDENTIAL_BUILDING_TYPES`, or its units stay out of the housing counts and
+   nothing warns again. Use `KNOWN_*` only when the current treatment is right. If
+   the change moves a published number, show old and new in the PR. A new runoff zone
    needs its coefficient from the bylaw table.
 3. If leaving it unmapped is the right answer, add it to the baseline with its
    reason. `CSC` and `RSL` are there: old-bylaw zones on one roll row each.

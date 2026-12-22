@@ -379,6 +379,7 @@ Sources checked 2026-08-08: [City of Edmonton — Grants in Lieu of Taxes](https
     row carries the zone: per POINT, only 4,509 of 287,163 lack any zone, and
     the `fixa-tstc` fallback resolves 4,508 of those (1 unresolved citywide).
   - **Three legacy old-bylaw codes linger** (1 point each): `US`, `CSC`, `RSL`
+    (`US` had left the live roll by 2026-12-22; the other two remain)
     — Bylaw 12800 vocabulary that never appears in `fixa-tstc`. Excluded +
     reported by `load_stormwater` (`ZONE_RUNOFF` covers current codes only).
   - **`Neighbourhood` contains two non-boundary names:** the known `OLIVER`

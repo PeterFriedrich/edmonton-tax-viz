@@ -46,6 +46,13 @@ DEFAULT_BASELINE = ROOT / "data" / "expected_unmatched.json"
 BASELINE_KEY = "source_codes_unmapped"
 NOT_CHECKED = "could not check"
 BLANK = "<blank>"
+# Past this many new codes in one list, the column changed format: report the list
+# once. GitHub refuses an issue body over 65,536 characters, and that refusal
+# would be silent (the filing step is continue-on-error).
+MANY = 20
+MANY_CODES = "many codes at once"
+MAX_CODE_CHARS = 120
+MAX_ERROR_CHARS = 500
 
 
 def _text(values: pd.Series) -> pd.Series:
@@ -139,12 +146,13 @@ CODE_LISTS: dict[str, CodeList] = {
     "runoff zone": CodeList(
         _runoff_zones, "left out of the stormwater model", "`ZONE_RUNOFF`, `src/load_stormwater.py`"),
     "permit work type": CodeList(
-        _work_types, "not counted as new construction", "`KNOWN_WORK_TYPES`, `src/load_permits.py`"),
+        _work_types, "not counted as new construction", "`NEW_WORK_TYPES` if it is new construction, else `KNOWN_WORK_TYPES`, `src/load_permits.py`"),
     "permit building type": CodeList(
         _building_types, "counted as neither residential nor industrial",
+        "`RESIDENTIAL_BUILDING_TYPES` or `INDUSTRIAL_BUILDING_TYPES` if it is one, else "
         "`KNOWN_BUILDING_TYPES`, `src/load_permits.py`"),
     "fire event group": CodeList(
-        _fire_groups, "counted as a real dispatch", "`KNOWN_GROUPS`, `src/load_fire.py`"),
+        _fire_groups, "counted as a real dispatch", "`NOISE_GROUPS` if it is not a dispatch, else `KNOWN_GROUPS`, `src/load_fire.py`"),
     "transit route type": CodeList(
         _route_types, "counted in the total as 'other'", "`ROUTE_MODE`, `src/load_transit.py`"),
     "bike class": CodeList(
@@ -159,7 +167,7 @@ CODE_LISTS: dict[str, CodeList] = {
 def code_id(list_name: str, code: str) -> str:
     """``list: code``, safe for a markdown cell, a "|"-joined output and one line."""
     clean = " ".join(str(code).split()).replace("|", "/").replace("`", "'")
-    return f"{list_name}: {clean}"
+    return f"{list_name}: {clean[:MAX_CODE_CHARS]}"
 
 
 def unmapped(codes: pd.Series, known: set[str]) -> dict[str, int]:
@@ -187,6 +195,18 @@ def scan(raw: Path) -> tuple[dict[str, tuple[str, int]], dict[str, str]]:
     return found, errors
 
 
+def collapse(added: dict[str, tuple[str, int]]) -> dict[str, tuple[str, int]]:
+    """A list with more than ``MANY`` new codes becomes one entry with a fixed id."""
+    out: dict[str, tuple[str, int]] = {}
+    for name in CODE_LISTS:
+        hits = {cid: v for cid, v in added.items() if v[0] == name}
+        if len(hits) > MANY:
+            logger.warning("%s: %d new codes at once, e.g. %s", name, len(hits), sorted(hits)[:5])
+            hits = {code_id(name, MANY_CODES): (name, sum(rows for _, rows in hits.values()))}
+        out.update(hits)
+    return out
+
+
 def render(added: dict[str, tuple[str, int]], errors: dict[str, str]) -> str:
     """Markdown issue body. Every flagged id appears in backticks: CI dedups on that."""
     lines = []
@@ -202,7 +222,7 @@ def render(added: dict[str, tuple[str, int]], errors: dict[str, str]) -> str:
         lines.append("")
     if errors:
         lines += ["These could **not be checked**, so a new code in them would go unseen:", ""]
-        lines += [f"- `{code_id(name, NOT_CHECKED)}`: {' '.join(err.split())}" for name, err in errors.items()]
+        lines += [f"- `{code_id(name, NOT_CHECKED)}`: {' '.join(err.split())[:MAX_ERROR_CHARS]}" for name, err in errors.items()]
         lines.append("")
     lines += [
         "**Nothing is blocked by this check.** Triage: `docs/RUNBOOK.md` §0j. Close this "
@@ -242,7 +262,7 @@ def main(argv: list[str] | None = None) -> int:
         logger.warning("Code(s) no longer in the source (remove from %s in %s): %s",
                        BASELINE_KEY, args.baseline.name, ", ".join(sorted(gone)))
 
-    added = {cid: v for cid, v in found.items() if cid not in expected}
+    added = collapse({cid: v for cid, v in found.items() if cid not in expected})
     if not added and not errors:
         logger.info("Data-code guard OK: %d unmapped code(s), all in the baseline.", len(found))
         _write_github_output(flagged=0)
