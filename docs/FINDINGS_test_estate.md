@@ -330,7 +330,7 @@ the mapping was terminal-only until this section.
 | R3 mutation testing (mutmut) | falsifiers are by hand | optional, deferred |
 | A data-derived year | `check_roll_year_against_fir.py` exists; `check_year_alignment.py` treats stale metadata as INCONCLUSIVE on purpose; no "consecutive years not identical" check | gap, not picked |
 | B clamps report touch counts | the one value clamp does (S307) | pick 4, done |
-| C falsifiers for publish gates | by hand, none in CI | pick 5 |
+| C falsifiers for publish gates | Python guards had them; wiring and the notebook runner do since S308; the browser gates don't yet | pick 5, half done |
 | E | issues done; no weekly contact sheet | gap, not picked |
 
 Peter's order: 1 locator clicks, 2 2D colour-vs-legend, 3 T-29, 4 B, 5 C.
@@ -351,4 +351,18 @@ Peter's order: 1 locator clicks, 2 2D colour-vs-legend, 3 T-29, 4 B, 5 C.
   2026-09-03 raw, all with 41 m² or less recorded. It now logs its count. The
   larger gap was codes the loaders don't map, reported only in the refresh log:
   `scripts/check_source_codes.py` files an issue for a new one (`docs/RUNBOOK.md` §0j).
-- Pick 5 open: C.
+- **Pick 5 (C), half done** (S308, 2026-12-22). "None in CI" was wrong: forcing
+  each of 12 Python guards (`download_data.py` included) to exit 0 already turned
+  its own tests red. What stayed green with the gate disabled: dropping
+  `check_suite_share`, `check_colour_clamps` or `check_permit_names` from the
+  refresh, `|| true` or `continue-on-error` on a gate, dropping `verify-blurbs.js`
+  from the deploy, the notebook runner returning 0 on a failure, and a notebook
+  ignoring its failed checks. Now pinned by `tests/test_ci_workflows.py`
+  (`_assert_gates`) and `tests/test_run_verified_notebooks.py`.
+  - `verify-blurbs.js`'s landing check could not fail from 2026-10-09 (`273afe3`):
+    the page rewrites the blurb at boot, so it compared the code with itself. It
+    now reads the served HTML. The two texts matched when this was found.
+  - Still open: `verify-smoke.js` and `verify-blurbs.js` can be made to always
+    exit 0 with the suite green. Peter approved running both against broken pages
+    as another `url-state` shard.
+  - Left out: breaking each notebook check on its own, which needs the raw data.
