@@ -607,9 +607,12 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **T-62. Four DECISIONS rows have no pointer cell.**
 - **T-63. One backticked `§2.2` citation will go red** once the template's P1 fix is ported. Fix it in the same PR.
 
-**Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/2026-12-18-s305.md` §2)**
+**Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/archive/2026-12-18-s305.md` §2)**
 - **T-132. Size ASSUMPTIONS B11 by tax class.** `Total Gross Area` is null on 21.0% and zero on 40.1% of Non Residential accounts, against 0% and 2.5% of Residential (2026-09-03 raw roll); B11 quotes only the 6.2% citywide figure. Placeholders of 10 m² or less (WEM = 2) also pass …
 - **T-133. Exempt-looking accounts outside `EXEMPT_CANDIDATE_ZONES`** (`src/load_zoning.py`: AJ/UF/UI/PU/PS). The A1/A2 band can't see `11226083` (7319 29 Ave NW, Kameyosek, DC2, $83.2M, 20% of the hood's value) or `11495566` (10410 111 Ave NW, Spruce Avenue, zoning null, $115.8M, …
+
+**Testing pilot pick 5, second half (OPEN 2026-12-22 S308, Peter's yes; `docs/FINDINGS_test_estate.md` §8)**
+- **T-134. Falsifiers for the two browser gates, in CI.** `verify-smoke.js` and `verify-blurbs.js` can be made to always exit 0 with the suite green. Add a `url-state` shard that runs both against deliberately broken pages and requires the named check to go red. Broken inputs that …
 
 **Cost-side data gaps (OPEN 2026-11-16, S248, `docs/SPEC_cost_gaps.md`)**
 - **T-64. Read the two road-cost council documents** (fetched 2026-11-24 by `civic-docs-index`; text in its private repo at `/home/opc/civic-docs-index/data/raw/private/text/`, never copy it into this public repo): `164273.txt` (*Completed NRP Projects 2009–2022*, complete). …

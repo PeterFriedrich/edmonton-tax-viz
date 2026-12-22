@@ -1244,7 +1244,7 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
 - [ ] **T-62. Four DECISIONS rows have no pointer cell.**
 - [ ] **T-63. One backticked `§2.2` citation will go red** once the template's P1 fix is ported. Fix it in the same PR.
 
-### Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/2026-12-18-s305.md` §2)
+### Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/archive/2026-12-18-s305.md` §2)
 
 - [ ] **T-132. Size ASSUMPTIONS B11 by tax class.** `Total Gross Area` is null
   on 21.0% and zero on 40.1% of Non Residential accounts, against 0% and 2.5%
@@ -1261,6 +1261,15 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
   Open data has no owner field, so whether either is exempt is unchecked. Next:
   identify the two, look for others like them, then record the blind spot on
   A1/A2.
+
+### Testing pilot pick 5, second half (OPEN 2026-12-22 S308, Peter's yes; `docs/FINDINGS_test_estate.md` §8)
+
+- [ ] **T-134. Falsifiers for the two browser gates, in CI.** `verify-smoke.js`
+  and `verify-blurbs.js` can be made to always exit 0 with the suite green. Add
+  a `url-state` shard that runs both against deliberately broken pages and
+  requires the named check to go red. Broken inputs that already work, and the
+  wiring to change: `session-summary/2026-12-22-s308.md` §3 and §4. The first
+  half (gate wiring, the notebook runner) is PR #997.
 
 ### Cost-side data gaps (OPEN 2026-11-16, S248, `docs/SPEC_cost_gaps.md`)
 
