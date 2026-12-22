@@ -1244,6 +1244,24 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
 - [ ] **T-62. Four DECISIONS rows have no pointer cell.**
 - [ ] **T-63. One backticked `§2.2` citation will go red** once the template's P1 fix is ported. Fix it in the same PR.
 
+### Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/2026-12-18-s305.md` §2)
+
+- [ ] **T-132. Size ASSUMPTIONS B11 by tax class.** `Total Gross Area` is null
+  on 21.0% and zero on 40.1% of Non Residential accounts, against 0% and 2.5%
+  of Residential (2026-09-03 raw roll); B11 quotes only the 6.2% citywide
+  figure. Placeholders of 10 m² or less (WEM = 2) also pass the `> 0` filter in
+  `src/export_value_grid.py` `_cell_lot_metrics`: 0.2% of non-residential
+  accounts, 2.4% of their value. Next: re-measure, size the effect on served
+  `built_far` cells, update the B11 row. Not a confirmed City defect, so no
+  `DATA_ISSUES.md` row without evidence.
+- [ ] **T-133. Exempt-looking accounts outside `EXEMPT_CANDIDATE_ZONES`**
+  (`src/load_zoning.py`: AJ/UF/UI/PU/PS). The A1/A2 band can't see `11226083`
+  (7319 29 Ave NW, Kameyosek, DC2, $83.2M, 20% of the hood's value) or
+  `11495566` (10410 111 Ave NW, Spruce Avenue, zoning null, $115.8M, 10%).
+  Open data has no owner field, so whether either is exempt is unchecked. Next:
+  identify the two, look for others like them, then record the blind spot on
+  A1/A2.
+
 ### Cost-side data gaps (OPEN 2026-11-16, S248, `docs/SPEC_cost_gaps.md`)
 
 - [ ] **T-64. Read the two road-cost council documents** (fetched 2026-11-24 by `civic-docs-index`; text in its private repo at `/home/opc/civic-docs-index/data/raw/private/text/`, never copy it into this public repo): `164273.txt` (*Completed NRP Projects 2009–2022*, complete). `286947` is only the cover report for OCA03356; the audit itself is DocumentId **286336**, fetched 2026-11-27 (19 pages, same folder; `git -C /home/opc/civic-docs-index/data/raw/private pull -q` first). Both are now in hand. `civic-docs-index` search also finds them: `cd /home/opc/civic-docs-index && .venv/bin/python -m src.search --id 286336`. They are the last unread sources for the reconstruction sub-asset split, the one fact between the NRP cross-check and a usable lifecycle rate (§3.1).
