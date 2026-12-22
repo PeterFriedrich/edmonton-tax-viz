@@ -200,3 +200,14 @@ def test_hood_normalized_and_corrected(tmp_path):
 def test_no_connections_raises(tmp_path):
     with pytest.raises(ValueError, match="no residential connections"):
         _run(tmp_path, [_assessment_row(cls="COMMERCIAL")])
+
+
+def test_unit_floor_reports_how_many_buildings_it_touches(tmp_path, caplog):
+    # 1 m² is a placeholder the roll carries; it rounds to 0 units and is floored to 1.
+    with caplog.at_level("INFO"):
+        _run(tmp_path,
+             [_assessment_row(account=1, cls="OTHER RESIDENTIAL"),
+              _assessment_row(account=2, cls="OTHER RESIDENTIAL", lat=53.6)],
+             [{"Account Number": 1, "Total Gross Area": 1.0},
+              {"Account Number": 2, "Total Gross Area": 900.0}])
+    assert "1 of 2 multi-res buildings round to 0 units (floor area up to 1 m²)" in caplog.text

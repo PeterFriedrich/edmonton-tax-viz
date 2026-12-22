@@ -22,5 +22,10 @@
     "THE HAMPTONS, GRANVILLE": "Straddles 2+ hoods; unmatched by decision.",
     "THE UPLANDS, RIVER'S EDGE": "Straddles 2+ hoods; unmatched by decision."
   },
-  "_description_permits": "Asserted by scripts/check_permit_names.py, which files an issue (never fails the build) when a NEW permit name has no boundary. Activity path, not money: warn-not-fail by decision. A name that leaves this set only warns. Every entry is a comma list whose parts resolve to 2+ different hoods, left unmatched by decision (src/load_permits.py, PERMIT_NAME_CORRECTIONS comment); 14 names / 537 units since 2009 on 2026-11-10. A geocode-placed or otherwise special entry says so in its own reason."
+  "_description_permits": "Asserted by scripts/check_permit_names.py, which files an issue (never fails the build) when a NEW permit name has no boundary. Activity path, not money: warn-not-fail by decision. A name that leaves this set only warns. Every entry is a comma list whose parts resolve to 2+ different hoods, left unmatched by decision (src/load_permits.py, PERMIT_NAME_CORRECTIONS comment); 14 names / 537 units since 2009 on 2026-11-10. A geocode-placed or otherwise special entry says so in its own reason.",
+  "source_codes_unmapped": {
+    "runoff zone: CSC": "Old-bylaw (12800) code left on 1 roll row, lot_size 2.3 m²; left out of the stormwater model by decision (data/DATA.md §2, 'Three legacy old-bylaw codes').",
+    "runoff zone: RSL": "Old-bylaw (12800) code left on 1 roll row, lot_size 0.4 m²; same as CSC."
+  },
+  "_description_source_codes": "Asserted by scripts/check_source_codes.py, which files an issue (never fails the build) when a source uses a code its loader's list doesn't have. Keys are 'list: code'. A code that leaves the source only warns. Only add a code here if leaving it unmapped is the decision; otherwise extend the loader's list."
 }
