@@ -463,6 +463,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-12-11** — **Up to 900 px (was 640) the badge takes its short label at bottom-centre, at the phone size and 2 px off the bottom, and the grid-loading toast sits above `#botleft`; on desktop the toast sits at …
 - **2026-12-14** — **The plan view (Center 2D) draws unlit: the extruded layers' lighting fades out with the height squash (ambient → 1, diffuse and specular → 0), so a flat roof draws its exact legend colour** (Peter, … … Rejected: brightening roofs everywhere (changes the 3D look and its walls).
 - **2026-12-15** — **Testing-research pilot dispositions: of the two rounds' rules, Peter's picks run in order 1 locator clicks, 2 2D colour vs legend, 3 T-29, 4 clamp touch counts (B), 5 falsifiers for publish gates …
+- **2026-12-22** — **A code a source starts using that its loader's list doesn't have files a GitHub issue each week; it never fails the build** (Peter, S307, testing pilot pick 4).
 
 ## Open work
 
@@ -606,6 +607,10 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **T-62. Four DECISIONS rows have no pointer cell.**
 - **T-63. One backticked `§2.2` citation will go red** once the template's P1 fix is ported. Fix it in the same PR.
 
+**Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/2026-12-18-s305.md` §2)**
+- **T-132. Size ASSUMPTIONS B11 by tax class.** `Total Gross Area` is null on 21.0% and zero on 40.1% of Non Residential accounts, against 0% and 2.5% of Residential (2026-09-03 raw roll); B11 quotes only the 6.2% citywide figure. Placeholders of 10 m² or less (WEM = 2) also pass …
+- **T-133. Exempt-looking accounts outside `EXEMPT_CANDIDATE_ZONES`** (`src/load_zoning.py`: AJ/UF/UI/PU/PS). The A1/A2 band can't see `11226083` (7319 29 Ave NW, Kameyosek, DC2, $83.2M, 20% of the hood's value) or `11495566` (10410 111 Ave NW, Spruce Avenue, zoning null, $115.8M, …
+
 **Cost-side data gaps (OPEN 2026-11-16, S248, `docs/SPEC_cost_gaps.md`)**
 - **T-64. Read the two road-cost council documents** (fetched 2026-11-24 by `civic-docs-index`; text in its private repo at `/home/opc/civic-docs-index/data/raw/private/text/`, never copy it into this public repo): `164273.txt` (*Completed NRP Projects 2009–2022*, complete). …
 - **T-65. Peter's call: which of §5's prompts to run** in the claude.ai Project (P1–P5 draft report passages; P6–P10 search for missing facts). File each reply before mining it.
@@ -683,32 +688,32 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 
 ## Where things live
 
-- `TODO.md` — living backlog and **the source of truth for progress**
+- `TODO.md` — living backlog and the source of truth for progress
 - `docs/SPEC_phase1.md` — what we're building and why
-- `docs/DECISIONS.md` — append-only index of locked decisions: one row per decision, a self-contained summary plus a pointer to the doc holding the full reasoning (rows may paraphrase it; the pointer is the authority
-- `docs/RUNBOOK.md` — live-site operations: the monthly vintage digest (§0), January year-roll checklist, weekly-workflow failure triage
+- `docs/DECISIONS.md` — append-only index of locked decisions: one self-contained row plus a pointer to the doc with the reasoning (the pointer is the authority)
+- `docs/RUNBOOK.md` — live-site operations: the automated-report issues (§0–§0j), the January year-roll, weekly-workflow failures
 - `docs/SPEC_services.md` — services lens (cost side; roads first): metric, filters, locked decisions, build order
-- `docs/SPEC_temporal.md` — temporal lens (assessment over time, per neighbourhood)
+- `docs/SPEC_temporal.md` — temporal lens (assessment over time, per neighbourhood; public)
 - `docs/ARCHITECTURE.md` — module interfaces, data flow, testing approach
-- `docs/STACK.md` — one-page inventory of what the project is built out of: pinned versions, the two requirements files and why they differ, the frameworkless front end, the five CI workflows, and §9's list of what this project deliberately does NOT use
-- `data/DATA.md` — data source details, column names, known quirks
-- `docs/TOKEN_EFFICIENCY.md` — context/token hygiene (what NOT to read raw, session-summary archiving, how to navigate the big front-end file) and disk use (scratch intermediates, `df -h /` before a big build)
-- `docs/CODEMAP.md` — **generated** symbol index for `web/index.html` (thousands of lines; `wc -l` for today's count): every top-level symbol with its line range + purpose, plus every element id
-- `docs/COPY_DECISIONS.md` — open decisions about **reader-facing wording**: rows grouped so a noun is decided ONCE and applied to every surface that carries it (the failure mode is fixing one panel and leaving three others saying something else)
-- `docs/ANALYSIS_BACKLOG.md` — analytical questions/investigations to run later (auto + by-hand)
-- `docs/PARCEL_LEVEL_OPPORTUNITIES.md` — future work gated on parcel-level data (finer than the neighbourhood unit); the set-aside machinery exists because we aggregate to neighbourhood
-- `docs/MOBILE_USABILITY.md` — mobile/phone usability work: the desktop↔mobile separation seam (`@media` block; render is shared, chrome is isolatable), confirmed vs unconfirmed problems, quick-pass plan
-- `docs/CONTROLS_MATRIX.md` — current-state snapshot of every view × control combination (what shows when, what gates what, the three control tiers) + flagged "weird combos" that are unpack/regroup candidates
-- `docs/DATA_INTEGRITY.md` — standalone audit brief for checking the numbers are *right* (silent-correctness, not crashes)
-- `docs/ASSUMPTIONS.md` — one-line index of every premise a published number rests on that no guard proves: status (VERIFIED / SUPPORTED / UNVERIFIED / ACCEPTED), size or "03" (sized weekly by `notebooks/verified/03_assumptions.py`), pointer to the evidence
-- `docs/AUDIT_LEDGER.md` — coverage map of executed audit runs: what's been audited, when, verdicts, what never has
-- `docs/DATA_ISSUES.md` — register of defects in data we DON'T control (Edmonton Open Data, FIR, GTFS): evidence, what it breaks here, and **whether the publisher has been told**
-- `docs/EVIDENCE_NOTEBOOKS.md` — inventory of the **standalone evidence notebooks** backing `DATA_ISSUES.md`: what each claims, which datasets it stands on (**both directions**
-- `docs/REMOTE_VM.md` — **read FIRST in a Claude Code web/remote VM session** (repo at `/home/user/...`, no conda, empty `data/raw/`): network-policy constraints + fix, environment setup, headless-verify workarounds
-- `docs/CLAUDE_WEB.md` — **read before a Claude web research chat**: the generated brief (`scripts/make_brief.py` → `docs/BRIEF.md`, regenerated by `/handoff`), claude.ai Project sync, the reply format
-- `docs/REPORT_CLAIMS.md` — claims register for the written report (a Google Doc in Peter's Drive, never copied here): one row per confirmed, caveated, contested or withdrawn point, each with its proof pointer
-- `docs/CHANGE_PIPELINE.md` — the path a change takes, in order: before the PR, the PR, merging, after the merge (publish, watch, roll back), and when to stop and ask; ends with this project's fit table against the template
-- `session-summary/` — session handoff notes
+- `docs/STACK.md` — pinned versions, the two requirements files, the frameworkless front end, the CI workflows, and §9: what this project deliberately does NOT use
+- `data/DATA.md` — data sources, column names, known quirks
+- `docs/TOKEN_EFFICIENCY.md` — what not to read raw, navigating the big front-end file, disk use (`df -h /` before a big build)
+- `docs/CODEMAP.md` — generated symbol and element-id index for `web/index.html` (a hook regenerates it after every `Edit`/`Write`; run `python tools/codemap.py` yourself after changing that file any other way, such as `sed`)
+- `docs/COPY_DECISIONS.md` — reader-facing wording, decided once per noun and applied to every surface that carries it
+- `docs/ANALYSIS_BACKLOG.md` — analytical questions to run later
+- `docs/PARCEL_LEVEL_OPPORTUNITIES.md` — future work gated on parcel-level data
+- `docs/MOBILE_USABILITY.md` — the desktop↔mobile seam and confirmed vs unconfirmed phone problems
+- `docs/CONTROLS_MATRIX.md` — every view × control combination and the flagged odd ones
+- `docs/DATA_INTEGRITY.md` — brief for a full pass on whether the numbers are *right*
+- `docs/ASSUMPTIONS.md` — every unproven premise a published number rests on, with status and size
+- `docs/AUDIT_LEDGER.md` — executed audits and what has never been audited
+- `docs/DATA_ISSUES.md` — defects in data we don't control, and **whether the publisher has been told**
+- `docs/EVIDENCE_NOTEBOOKS.md` — the standalone notebooks behind `DATA_ISSUES.md`, the datasets each stands on, and why their helper block is duplicated
+- `docs/REMOTE_VM.md` — **read FIRST in a Claude Code web/remote VM session** (repo at `/home/user/...`, empty `data/raw/`)
+- `docs/CLAUDE_WEB.md` — **read before a Claude web research chat**: the generated brief (`scripts/make_brief.py` → `docs/BRIEF.md`, regenerated by `/handoff`), Project sync, the reply format, report rounds
+- `docs/REPORT_CLAIMS.md` — claims register for the written report (a Google Doc, never copied here)
+- `docs/CHANGE_PIPELINE.md` — the path a change takes, before the PR through roll-back, and when to stop and ask
+- `session-summary/` — handoffs
 
 ## Reply format
 
