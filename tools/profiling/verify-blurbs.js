@@ -64,10 +64,16 @@ const PUBLIC_VIEWS = ['money', 'development', 'services', 'ratio'];
   };
 
   // ---- B1. the landing page ------------------------------------------------
-  // Nothing rewrites the blurb on load, so the static HTML copy IS the landing
-  // blurb and must match the code's.
-  check('landing: the static HTML blurb equals currentBlurb()', await inSync(),
-    await page.evaluate(() => __shown().slice(0, 80)));
+  // Readers see the static HTML copy until the map boots, so it must match the
+  // code's. Read it from the served file, not the page: boot rewrites #title-p
+  // from currentBlurb() (syncThemeChrome), so the live text always agrees.
+  const landing = await page.evaluate(async () => {
+    const html = await fetch(location.href).then(r => r.text());
+    const el = new DOMParser().parseFromString(html, 'text/html').getElementById('title-p');
+    const text = el.textContent.replace(/\s+/g, ' ').trim();
+    return { text, same: text === __plain(currentBlurb()) };
+  });
+  check('landing: the static HTML blurb equals currentBlurb()', landing.same, landing.text.slice(0, 80));
 
   // ---- the public surface this script enumerates ---------------------------
   // Hard-coded below, so assert it still matches the page: a new public view

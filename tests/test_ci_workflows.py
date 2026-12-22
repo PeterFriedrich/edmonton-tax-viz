@@ -71,30 +71,83 @@ def _runs(name):
     return "\n".join(_run_steps(_load(name)))
 
 
+HOLD = "steps.yearcheck.outputs.result != 'hold' && steps.rollyear.outputs.result != 'hold'"
+EXIT_MAPPED = ("check_year_alignment.py", "check_roll_year_against_fir.py")
+
+
+def _assert_gates(workflow, job, commands, before=None):
+    """Each command is a whole line of a step whose failure fails the job.
+
+    Whole line, not substring: `cmd || true`, `cmd | tee log` and `# cmd` all
+    contain the command and none of them gates anything. `before` names the step
+    the gate has to precede to stop what that step publishes.
+    """
+    j = _load(workflow)["jobs"][job]
+    assert not j.get("continue-on-error"), f"{workflow} {job} can't fail"
+    steps = j["steps"]
+    end = len(steps) if before is None else next(
+        i for i, s in enumerate(steps) if before in s.get("name", ""))
+    for cmd in commands:
+        step = next((s for s in steps[:end]
+                     if cmd in [ln.strip() for ln in s.get("run", "").splitlines()]), None)
+        assert step, f"{workflow}: no step before {before or 'the end'} runs exactly `{cmd}`"
+        assert not step.get("continue-on-error"), f"{workflow}: `{cmd}` can fail without failing the run"
+        assert step.get("if") in (None, HOLD), f"{workflow}: `{cmd}` is skipped when {step['if']!r} is false"
+        if any(g in cmd for g in EXIT_MAPPED):
+            # These two map exit codes themselves; anything unmapped must still fail.
+            assert "*) exit $code ;;" in step["run"], f"{workflow}: `{cmd}` drops an unmapped exit code"
+        else:
+            assert "set +e" not in step["run"], f"{workflow}: `{cmd}` runs with failures ignored"
+
+
 def test_the_merge_gate_runs_both_offline_guards():
     """A rate change is a code edit: refresh.yml would only catch it days later,
     on a site already serving the stale caption."""
-    runs = _runs("tests.yml")
-    assert "python -m pytest tests/" in runs
-    assert "scripts/check_doc_citations.py" in runs
-    assert "scripts/check_cost_copy.py" in runs
+    _assert_gates("tests.yml", "test", [
+        "python -m pytest tests/ -q",
+        "python scripts/check_doc_citations.py",
+        "python scripts/check_colour_clamps.py --legend-only",
+        "python scripts/check_decisions_log.py",
+        "python scripts/check_cost_copy.py",
+    ])
 
 
 def test_the_weekly_refresh_runs_every_data_guard():
     """Each of these gates a different failure the refresh can publish silently;
-    the list is the one refresh.yml's own step names describe."""
-    runs = _runs("refresh.yml")
-    for guard in (
-        "scripts/check_unmatched_names.py",      # a broken join drops dollars
-        "scripts/check_year_alignment.py",       # roll/rate vintage
-        "scripts/check_roll_year_against_fir.py",
-        "scripts/check_value_anchors.py",        # cardinality regime
-        "scripts/check_served_columns.py",       # a dropped column
-        "scripts/check_revenue_deltas.py",       # one hood moving hard
-        "scripts/check_temporal_years.py",       # a year failing its control
-        "tools/run_verified_notebooks.py",
-    ):
-        assert guard in runs, f"{guard} is no longer wired into refresh.yml"
+    the list is the one refresh.yml's own step names describe. The warn-only
+    ones are here too: they exit 0 on a finding, but unwired they file nothing."""
+    _assert_gates("refresh.yml", "build", [
+        "python -m pytest tests/ -q",
+        "python scripts/download_data.py --report deprecation.md",     # a truncated download
+        "python scripts/check_unmatched_names.py",                     # a broken join drops dollars
+        "python scripts/check_permit_names.py --report permit-names.md",
+        "python scripts/check_source_codes.py --report source-codes.md",
+        "python scripts/check_future_lrt.py --report future-lrt.md",
+        "python scripts/check_year_alignment.py",                      # roll/rate vintage
+        "python scripts/check_roll_year_against_fir.py",
+        "python main.py --skip-png",
+        "python scripts/check_value_anchors.py",                       # cardinality regime
+        "python scripts/check_suite_share.py",                         # the Infill blurb's figure
+        "python scripts/check_served_columns.py",                      # a dropped column
+        "python scripts/check_colour_clamps.py --report clamp-drift.md",
+        "python scripts/check_revenue_deltas.py --report revenue-delta.md",  # one hood moving hard
+        "python scripts/check_temporal_years.py --write-archive",      # a year failing its control
+        "python tools/run_verified_notebooks.py --out-dir web/verified",
+    ], before="Commit regenerated data")
+
+
+@pytest.mark.parametrize("workflow,py", [("refresh.yml", "python"), ("deploy.yml", "python3")])
+def test_the_publish_runs_every_render_gate(workflow, py):
+    sys.path.insert(0, "scripts")
+    import build_site
+
+    root = "http://localhost:8931/index.html"
+    commands = [f"{py} scripts/build_site.py --src web --out _site",
+                f"node tools/profiling/verify-smoke.js {root}",
+                f"node tools/profiling/verify-smoke.js http://localhost:8931/{build_site.FULL_DIR}/index.html"]
+    if workflow == "deploy.yml":  # the blurb rules fail on a code change, not a data one
+        commands.append(f"node tools/profiling/verify-blurbs.js {root}")
+    _assert_gates(workflow, "build", commands, before="Upload Pages artifact")
 
 
 def test_the_monthly_digest_runs_the_report_that_carries_the_checks():
