@@ -221,8 +221,8 @@ which hold by habit) is in §"This project's fit" below.
    same deploy as the public root; it is a second audience, not a preview.
 4. **Watch and roll back.**
    - Watch: automated GitHub issues (vintage digest, big revenue delta,
-     colour-clamp drift, evidence recheck; titles in `CLAUDE.md`
-     §"Session Management"), GitHub's failed-run email for the scheduled
+     colour-clamp drift, evidence recheck; titles in
+     `docs/RUNBOOK.md` §0–§0i), GitHub's failed-run email for the scheduled
      refresh, and `web/data/status.json` (vintage, generated date, banner).
      Read open issues at session start: `gh issue list --state open`. Triage:
      `docs/RUNBOOK.md`.
