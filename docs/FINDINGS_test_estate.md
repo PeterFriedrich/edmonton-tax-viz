@@ -329,7 +329,7 @@ the mapping was terminal-only until this section.
 | R2 separate-context test writing | — | not worth it now |
 | R3 mutation testing (mutmut) | falsifiers are by hand | optional, deferred |
 | A data-derived year | `check_roll_year_against_fir.py` exists; `check_year_alignment.py` treats stale metadata as INCONCLUSIVE on purpose; no "consecutive years not identical" check | gap, not picked |
-| B clamps report touch counts | they don't (e.g. `src/load_water.py` `clip(lower=1)`) | pick 4 |
+| B clamps report touch counts | the one value clamp does (S307) | pick 4, done |
 | C falsifiers for publish gates | by hand, none in CI | pick 5 |
 | E | issues done; no weekly contact sheet | gap, not picked |
 
@@ -346,4 +346,9 @@ Peter's order: 1 locator clicks, 2 2D colour-vs-legend, 3 T-29, 4 B, 5 C.
   155 tests, 0 copied from the code's own output; the deliberate output pins live in
   the verify scripts and value anchors (`docs/FINDINGS_verify_selection.md`). Details
   in `docs/TODO_archive.md` T-29.
-- Picks 4–5 open: B, C.
+- **Pick 4 (B) measured, then widened** (S307). `src/` has one value clamp, the
+  `clip(lower=1)` in `load_water.py`: 6 of 3,339 multi-res buildings on the
+  2026-09-03 raw, all with 41 m² or less recorded. It now logs its count. The
+  larger gap was codes the loaders don't map, reported only in the refresh log:
+  `scripts/check_source_codes.py` files an issue for a new one (`docs/RUNBOOK.md` §0j).
+- Pick 5 open: C.

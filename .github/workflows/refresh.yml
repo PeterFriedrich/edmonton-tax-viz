@@ -160,6 +160,40 @@ jobs:
           fi
           gh issue create --title "${TITLE:0:250}" --body-file permit-names.md --label permit-names
 
+      # Data-code guard: a source started using a code its loader's list doesn't
+      # have (runoff zone, permit type, fire group, route type, bike class, school
+      # type). The loader copes by its own rule but says so only in this log.
+      # Always exits 0, like the permit-name guard (RUNBOOK §0j).
+      - name: Check data codes (guard before regenerating)
+        id: sourcecodes
+        run: python scripts/check_source_codes.py --report source-codes.md
+
+      # Deduped per code against open issue BODIES, where each code sits in
+      # backticks: a title is cut at 250 characters, and without the backticks
+      # one code can match inside a longer one.
+      - name: Report an unmapped data code as an issue (notification email)
+        if: steps.sourcecodes.outputs.flagged != '0' && steps.sourcecodes.outputs.flagged != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.sourcecodes.outputs.title }}
+          NAMES: ${{ steps.sourcecodes.outputs.names }}
+        run: |
+          gh label create source-codes \
+            --description "A source uses a code the loaders don't map" \
+            --color FBCA04 || true
+          open_bodies=$(gh issue list --label source-codes --state open --json body --jq '.[].body')
+          unreported=0
+          IFS='|' read -ra names <<< "$NAMES"
+          for n in "${names[@]}"; do
+            grep -qF -- "\`$n\`" <<< "$open_bodies" || unreported=1
+          done
+          if [ "$unreported" = "0" ]; then
+            echo "Every flagged code is already in an open source-codes issue — not filing."
+            exit 0
+          fi
+          gh issue create --title "${TITLE:0:250}" --body-file source-codes.md --label source-codes
+
       # Future-LRT guard: a hand-kept under-construction station
       # (data/future_lrt_stations.csv) that now sits on an open GTFS station has
       # opened. The pipeline already drops it, so the site stays right; this

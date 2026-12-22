@@ -215,7 +215,15 @@ def build_connections(
                 "understate accordingly)", int(no_area.sum()), len(mr),
             )
         mr = mr.loc[~no_area].copy()
-        mr["units"] = (mr["gross_m2"] / M2_GROSS_PER_UNIT).round().clip(lower=1).astype(int)
+        units = (mr["gross_m2"] / M2_GROSS_PER_UNIT).round()
+        floored = units < 1
+        if floored.any():
+            logger.info(
+                "%d of %d multi-res buildings round to 0 units (floor area up to "
+                "%.0f m²) — counted as 1", int(floored.sum()), len(mr),
+                mr.loc[floored, "gross_m2"].max(),
+            )
+        mr["units"] = units.clip(lower=1).astype(int)
         conns = pd.concat(
             [conns, mr[["units", "neighbourhood_name"]]], ignore_index=True,
         )

@@ -41,7 +41,7 @@ click. It names the failing state, e.g. `money/…/2d`. Reproduce locally with
 - What's being served right now: `web/data/status.json` (`data_year`,
   `generated`, `banner`, GeoJSON SHA-256)
 
-⚠️ **Closing any issue from §0–§0g whose cause is an upstream change adds or
+⚠️ **Closing any issue from §0–§0j whose cause is an upstream change adds or
 updates a row in `docs/DATA_ISSUES.md` "Event log".** The issue thread is not
 the record. Sessions don't read closed issues.
 
@@ -426,6 +426,42 @@ a red refresh (TODO T-124).
 If `SODA2 resource` is the family, most sources are affected (every `/resource/`
 URL and every `count(*)` check). That is a planned migration, not a hotfix:
 open a TODO item with the sunset date.
+
+## 0j. `⚠️ New unmapped data code` issue (a source uses a code we don't map)
+
+**What it is:** the weekly refresh ran `scripts/check_source_codes.py`, which
+compares eight raw columns with the lists their loaders import: runoff zones,
+permit work types and building types, fire event groups, transit route types,
+bike classes, and both school boards' types. A code is in the data and in
+neither the list nor the `source_codes_unmapped` baseline
+(`data/expected_unmatched.json`). Label `source-codes`.
+
+⚠️ **NOTHING IS BLOCKED.** The guard always exits 0. The issue's table says what
+the loader does with those rows meanwhile: some lists leave them out, others
+keep them.
+
+**Work the issue:**
+
+1. **Is it a real new code, or a format change?** `many codes at once` (over 20
+   new codes in one list; examples are in the refresh log) means the column's
+   format changed: fix the reader, not the list.
+2. Look the code up at its source and add it to the list the table names.
+   ⚠️ **For permits and fire, `KNOWN_*` only marks a code as seen; it doesn't
+   change what is counted.** A respelled dwelling type belongs in
+   `RESIDENTIAL_BUILDING_TYPES`, or its units stay out of the housing counts and
+   nothing warns again. Use `KNOWN_*` only when the current treatment is right. If
+   the change moves a published number, show old and new in the PR. A new runoff zone
+   needs its coefficient from the bylaw table.
+3. If leaving it unmapped is the right answer, add it to the baseline with its
+   reason. `CSC` and `RSL` are there: old-bylaw zones on one roll row each.
+4. Close the issue when the PR lands. While it's open, the refresh files again
+   only for a code no open `source-codes` issue lists.
+
+A code that LEAVES the source only logs a warning; remove it from the baseline.
+
+**`could not check`** in the title means that list went UNCHECKED; the body has
+the exception, and the other lists were still checked. Zoning categories and
+road classes aren't here: the monthly digest reads those (§0).
 
 ## 0g. `Verify sweep` issue (the whole verify suite, both builds)
 

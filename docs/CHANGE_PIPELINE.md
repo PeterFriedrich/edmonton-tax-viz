@@ -222,7 +222,7 @@ which hold by habit) is in §"This project's fit" below.
 4. **Watch and roll back.**
    - Watch: automated GitHub issues (vintage digest, big revenue delta,
      colour-clamp drift, evidence recheck; titles in
-     `docs/RUNBOOK.md` §0–§0i), GitHub's failed-run email for the scheduled
+     `docs/RUNBOOK.md` §0–§0j), GitHub's failed-run email for the scheduled
      refresh, and `web/data/status.json` (vintage, generated date, banner).
      Read open issues at session start: `gh issue list --state open`. Triage:
      `docs/RUNBOOK.md`.
