@@ -179,8 +179,12 @@ const PUBLIC_VIEWS = ['money', 'development', 'services', 'ratio'];
         why.push('window years missing');
       if (s.lens === 'development') {
         if (!plain.includes(DEV_WINDOW_LABEL[state.devWindow])) why.push('window years missing');
-        if (state.devMetric === 'permits' ? !/New residential permits per acre/.test(plain) || /dwelling units/.test(plain)
-                                          : !/New homes per acre/.test(plain)) why.push('metric misnamed');
+        // The grid draws a count per cell, the neighbourhoods a rate per acre (B12).
+        const per = state.devGrid ? `per ${CELL.cellDev} cell` : 'per acre';
+        const bold = (paras[0].match(/\*\*([^*]+)\*\*/) || [])[1];
+        const want = (state.devMetric === 'permits' ? 'New residential permits ' : 'New homes ') + per;
+        if (bold !== want) why.push(`bold "${bold}", want "${want}"`);
+        if (state.devMetric === 'permits' && /dwelling units/.test(plain)) why.push('permits text names units');
       }
       if (s.lens === 'services' &&
           Object.values(s.services).filter(Boolean).length > 1 !== /Other checked layers draw neutral/.test(plain))
