@@ -228,9 +228,11 @@ row("Money", f"{int(off.sum())} properties' class percentages don't sum to 100",
 # ## Development
 #
 # **The grid shows only permits with a location.** The neighbourhood view counts
-# every permit. The grid can place only the geocoded ones. The gap is mostly
-# recent permits not yet geocoded, plus older apartment permits that never were,
-# so the grid under-places dense growth (`docs/FINDINGS_blurb_claims.md` F4).
+# every permit. The grid can place only those with map coordinates in the City's
+# data. Recent and older permits are both missing, and the gap is not clearing
+# (`data/DATA.md`, "Geocoding lags"). The missing permits tend to be large
+# multi-unit ones, so the grid under-places dense growth
+# (`docs/FINDINGS_blurb_claims.md` F4).
 
 # %%
 cols = dev["columns"]
@@ -261,8 +263,8 @@ check(off_long > 0, "some homes since the long window's start are off the grid",
 old_share = figure("D1", f"share of off-grid homes since {main.PERMIT_YEARS_LONG[0]} from {older} permits",
                    f"{off_old / max(off_long, 1):.0%}")
 md(f"Of the **{off_long:,}** off-grid homes since {main.PERMIT_YEARS_LONG[0]}, **{off_old:,}** "
-   f"(**{old_share}**) come from {older} permits. Those are not waiting on a "
-   f"geocode; they are a permanent gap.")
+   f"(**{old_share}**) come from {older} permits, so the gap is not "
+   f"only a delay on recent ones.")
 
 # %% [markdown]
 # ## Change over time
