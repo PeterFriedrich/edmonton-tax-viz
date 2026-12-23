@@ -29,6 +29,9 @@ which hold by habit) is in §"This project's fit" below.
      exists. Offer it; don't make it unasked.
 2. **Reproduce before you fix.** An open `TODO.md` item can be stale: re-measure
    its stated cause first.
+   - **A bug fix ships with a test that reproduces the bug:** red before the
+     fix, green after. If a test isn't practical, say why on the `Tested:`
+     line.
    - **Search `docs/DECISIONS.md` before changing a behaviour or a number**,
      for the file, function or term you're about to change (and
      `docs/COPY_DECISIONS.md` for reader-facing wording). Say what it found in
