@@ -1232,14 +1232,17 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
 
 ### Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/archive/2026-12-18-s305.md` §2)
 
-- [ ] **T-132. Size ASSUMPTIONS B11 by tax class.** `Total Gross Area` is null
-  on 21.0% and zero on 40.1% of Non Residential accounts, against 0% and 2.5%
-  of Residential (2026-09-03 raw roll); B11 quotes only the 6.2% citywide
-  figure. Placeholders of 10 m² or less (WEM = 2) also pass the `> 0` filter in
-  `src/export_value_grid.py` `_cell_lot_metrics`: 0.2% of non-residential
-  accounts, 2.4% of their value. Next: re-measure, size the effect on served
-  `built_far` cells, update the B11 row. Not a confirmed City defect, so no
-  `DATA_ISSUES.md` row without evidence.
+- [ ] **T-136. Neighbourhood `far` counts buildings with no recorded floor area
+  as unbuilt** (ASSUMPTIONS B12, found by T-132). 29 of the 355 neighbourhoods
+  Infill scores have over half their lot land in that state, all of them
+  non-residential, so none can show as an opportunity; but they stay in the
+  z-score. The tooltip prints White Industrial (76%) and Poundmaker Industrial
+  (41%) as "0.00 FAR", which `DECISIONS.md` 2026-09-20 read as near-unbuilt.
+  Tried on the 2026-12-23 roll: leaving that land out moves 19 of 224
+  residential verdicts (5-year homes), all small shifts across the ±0.4 line
+  (largest 0.054). Options: (a) leave it and keep B12; (b) null `far` where the
+  gap passes a share of the land; (c) leave the land out of the denominator.
+  Peter's call; (b) or (c) changes a served number.
 - [ ] **T-133. Exempt-looking accounts outside `EXEMPT_CANDIDATE_ZONES`**
   (`src/load_zoning.py`: AJ/UF/UI/PU/PS). The A1/A2 band can't see `11226083`
   (7319 29 Ave NW, Kameyosek, DC2, $83.2M, 20% of the hood's value) or
@@ -3790,6 +3793,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-132. Closed 2026-12-23: ASSUMPTIONS B11 sized by tax class.** — CLOSED 2026-12-23 · `docs/TODO_archive.md`
 
 - [x] **T-14. SETTLE BEFORE RELEASE (copy, Peter): three sentences credit the City with the operating rate and its unit.** · `docs/TODO_archive.md`
 - [x] **T-15. SETTLE BEFORE RELEASE (copy, Peter): the Development grid blurb's "aren't on the grid yet (the newest permits lag geocoding)".** · `docs/TODO_archive.md`
