@@ -1009,7 +1009,7 @@
         blurb: "**Assessed value per acre**: the total assessed value of each " +
                "neighbourhood's property, divided by its land area. What the " +
                "property is worth, not what it pays.",
-        legendLabel: "Value per acre",
+        legendLabel: "Assessed value per acre",
         legendMin: "$0",
         legendMax: "$4M+",
         colorClamp: 4_000_000,
@@ -1063,8 +1063,8 @@
         fmt: v => money0(v) + " / road metre",
         component: p => fmtRoadM(p.road_m_per_acre),
         // P1 only; ratioBlurb() adds the reading line and the azure note.
-        blurb: "**City tax per road metre**: what each neighbourhood pays the " +
-               "City, divided by its metres of collector and local road.",
+        blurb: "**City tax per road metre**: tax at published rates, exempt " +
+               "property included, per metre of collector and local road.",
         unit: "metre",
         thin: "too little road to measure",
       },
@@ -1199,7 +1199,7 @@
         pub: true,
         blurb: "**Road metres per acre**: how much city-maintained collector and " +
                "local road each neighbourhood has per acre of land.\n\nBrighter " +
-               "means more road to maintain; colour is linear. Arterials show " +
+               "means more road per acre to maintain; colour is linear. Arterials show " +
                "neutral grey: every kind of development shares them, so they are " +
                "left out. Grey neighbourhoods = set-aside land.",
       },
@@ -1286,8 +1286,8 @@
                "maintenance (from the City's 2017 roads-maintenance budget) plus " +
                "$3,350 of snow and ice.\n\nBrighter costs more; colour is linear. Grey = " +
                "set-aside land.",
-        blurbNote: "Operating only, so a floor: rebuilding is the lifecycle layer, with " +
-                   "one lane charged per street.",
+        blurbNote: "Operating only, so a floor: one lane charged per street; rebuilding " +
+                   "is in the lifecycle layer.",
       },
       // ⚠️ The SAME METRES as roadscost above on the OTHER basis — ~5.4x as shipped,
       // ~3.0x on one unit (the operating rate is per LANE-km; roads_operating_rate §7).
@@ -1498,8 +1498,8 @@
       return state.denom === "lot"
         ? `**${label.replace("per acre", "per lot acre")} in ${glassCellLabel()} grid ` +
           "cells**, over the parcel acres each cell's properties own."
-        : `**${label} in ${glassCellLabel()} grid cells**: property points binned ` +
-          "to squares.";
+        : `**${label} in ${glassCellLabel()} grid cells**: each property's ` +
+          (isRevenue(state.metric) ? "tax" : "value") + " is counted in the square it sits in.";
     };
     // The azure cells need a sentence for the same reason the Lab's outlined
     // hoods do — a reader who sees a colour that is not on the ramp will
@@ -1515,7 +1515,7 @@
       // was dropped to make room (Peter, 2026-11-20).
       return "\n\n" + n.toLocaleString() + " azure cell" + (n === 1 ? " is one" : "s are ones") +
         ` with a quarter or more of ${n === 1 ? "its" : "their"} ${exemptCutWord(state.metric)}` +
-        "revenue on institutionally-zoned land, which the roll may not levy: only " +
+        "revenue on institutionally-zoned land, which may be tax-exempt: only " +
         "the solid part is certain.";
     };
     // Ratio's azure needs the same sentence as Glass's, for the same reason
@@ -1527,8 +1527,8 @@
       const n = state.data.features.filter(f => instBandedRatio(f.properties)).length;
       if (!n) return "";
       return `\n\n${n} neighbourhood${n === 1 ? " shows" : "s show"} two azure ` +
-        "prisms: a quarter or more of their tax is on institutional land the " +
-        "roll may not levy, so only the lower prism is certain.";
+        "prisms: a quarter or more of their tax is on institutional land " +
+        "that may be exempt, so only the lower prism is certain.";
     };
     // Ratio blurb (COPY_DECISIONS BR1, B8 shape): the denominator's P1, a
     // reading line that follows the camera (B3), and the azure note as P3.
@@ -1546,7 +1546,7 @@
         : lrtFuture() ? " m of open or future LRT" : " m of an LRT station"))
       .join(" and ");
     const glassBlurb = () => glassLead() + "\n\n" + withColourClause(
-      (camFlat ? "Brighter cells" : "Taller, brighter spikes") + " are higher; colour is " +
+      (camFlat ? "Brighter cells" : "Taller, brighter spikes") + " mean more per acre; colour is " +
       "square-root scaled to show the low end. Grey = set-aside land.") + glassInstBlurb();
     // Infill's amenity overlay carries no colour of its own to defend — the
     // hood-level score underneath is UNCHANGED — so the sentence has to say the
@@ -1654,14 +1654,15 @@
             : "");
       }
       const permits = state.devMetric === "permits";
+      const per = devGridActive() ? `per ${CELL.cellDev} cell` : "per acre";
       const lead = permits
-        ? `**New residential permits per acre**, ${DEV_WINDOW_LABEL[state.devWindow]}: ` +
+        ? `**New residential permits ${per}**, ${DEV_WINDOW_LABEL[state.devWindow]}: ` +
           "one permit per building, so a house and an apartment block each count once."
-        : `**New homes per acre**, ${DEV_WINDOW_LABEL[state.devWindow]}: dwelling ` +
+        : `**New homes ${per}**, ${DEV_WINDOW_LABEL[state.devWindow]}: dwelling ` +
           "units in issued building permits — houses, semis, row houses and apartments.";
-      const head = lead + " Where the city is growing, not what it pays.\n\n";
+      const head = lead + " This shows growth, not tax.\n\n";
       if (!devGridActive())
-        return head + "Brighter neighbourhoods added more. Colour is square-root " +
+        return head + "Brighter neighbourhoods added more per acre. Colour is square-root " +
           "scaled, so a few fast-growing areas don't wash out the rest.\n\n" +
           "Undeveloped greenfield land is coloured here, not greyed: it is where " +
           "much new building lands.";
@@ -1721,7 +1722,7 @@
     function withColourClause(blurb) {
       if (state.colorAdjust) return blurb; // sqrt on — original prose stands
       return blurb.replace(/colour is square-root[^.]*\./,
-        "colour is linear — true magnitude, clamped at the top.");
+        "colour is linear, up to a cap.");
     }
 
     // Glass view's spike layer: pipeline-binned 100 m cells (export_value_grid

@@ -345,9 +345,9 @@ these count.
 
 | part | text |
 |---|---|
-| P1, units | `**New homes per acre**, {w}: dwelling units in issued building permits — houses, semis, row houses and apartments. Where the city is growing, not what it pays.` |
-| P1, permits | `**New residential permits per acre**, {w}: one permit per building, so a house and an apartment block each count once. Where the city is growing, not what it pays.` |
-| P2, neighbourhood | `Brighter neighbourhoods added more. Colour is square-root scaled, so a few fast-growing areas don't wash out the rest.` (S201 F5; was "dense-infill") |
+| P1, units | `**New homes per acre** (grid: per 100 m cell), {w}: dwelling units in issued building permits — houses, semis, row houses and apartments. This shows growth, not tax.` (2026-12-23, B12, B18; was "per acre" on the grid too, and "Where the city is growing, not what it pays.") |
+| P1, permits | `**New residential permits per acre** (grid: per 100 m cell), {w}: one permit per building, so a house and an apartment block each count once. This shows growth, not tax.` (2026-12-23, B12, B18) |
+| P2, neighbourhood | `Brighter neighbourhoods added more per acre. Colour is square-root scaled, so a few fast-growing areas don't wash out the rest.` (S201 F5; was "dense-infill") (2026-12-23, B19: "per acre" added) |
 | P2, grid | `Each 100 m cell counts new homes permitted there` (Permits: `new permits issued there`) `— brighter is more. Colour is square-root scaled.` |
 | P3, neighbourhood | `Undeveloped greenfield land is coloured here, not greyed: it is where much new building lands.` |
 | P3, grid | ~~`~{pct}% of the {n} aren't on the grid yet (the newest permits lag geocoding); they still count in the neighbourhood view.`~~ → **2026-12-23 (T-15, applied, #1002):** `~{pct}% of the {n} have no map coordinates in the City's data, so they're not on the grid; the neighbourhood view counts them.` No "yet" and no "lag": 51% of the default window's gap is 2009–2020 permits, and the gap has not been filling in (`FINDINGS_roads_release.md` §10 D1). The full-only industrial blurb drops its "yet" too. Guarded by `verify-development.js` |
@@ -398,10 +398,10 @@ The camera flip re-renders the blurb through `currentBlurb()` (from `syncMode`),
 
 | part | text |
 |---|---|
-| P1, ground | `**{legend label} in {cell} m grid cells**: property points binned to squares.` |
+| P1, ground | `**{legend label} in {cell} m grid cells**: each property's tax is counted in the square it sits in.` (Value: "each property's value …"; 2026-12-23, B15; was "property points binned to squares". Value's legend label is now "Assessed value per acre") |
 | P1, lot | `**{legend label, per lot acre} in {cell} m grid cells**, over the parcel acres each cell's properties own.` |
-| P2 | `Taller, brighter spikes` (2D: `Brighter cells`) `are higher; colour is square-root scaled to show the low end. Grey = set-aside land.` (2026-11-20, Peter: "Hover the plane for neighbourhood numbers." dropped to fit P3's cut word under B5's 400) |
-| P3, revenue cuts with azure cells | `{n} azure cells are ones with a quarter or more of their {cut word}revenue on institutionally-zoned land, which the roll may not levy: only the solid part is certain.` (2026-11-20, Peter: names the cut per F6, and says 25%, the `GLASS_EXEMPT_MIN` bar; was "mostly institutional land, where the roll doesn't say if tax is levied") |
+| P2 | `Taller, brighter spikes` (2D: `Brighter cells`) `mean more per acre; colour is square-root scaled to show the low end. Grey = set-aside land.` (2026-11-20, Peter: "Hover the plane for neighbourhood numbers." dropped to fit P3's cut word under B5's 400) (2026-12-23, B16; was "are higher") |
+| P3, revenue cuts with azure cells | `{n} azure cells are ones with a quarter or more of their {cut word}revenue on institutionally-zoned land, which may be tax-exempt: only the solid part is certain.` (2026-11-20, Peter: names the cut per F6, and says 25%, the `GLASS_EXEMPT_MIN` bar; was "mostly institutional land, where the roll doesn't say if tax is levied") (2026-12-23, B13; was "which the roll may not levy") |
 
 **Dropped:**
 - *"each cell's total divided by its ground acres"*: "per acre" in the bold term says it.
@@ -414,10 +414,10 @@ The camera flip re-renders the blurb through `currentBlurb()` (from `syncMode`),
 | service | P1 | P3 |
 |---|---|---|
 | Roads | `**Road metres per acre**: how much city-maintained collector and local road each neighbourhood has per acre of land.` | — |
-| Roads cost | `**Road operating cost per acre**: modelled yearly upkeep of collector and local roads at our rates: $5,970 per lane-km of maintenance (from the City's 2017 roads-maintenance budget) plus $3,350 of snow and ice.` (**2026-12-23, T-14, applied, #1002:** was "(the City's 2017 roads-maintenance budget)", which read as a City rate; "at our rates" covers the snow half too, also our division) | `Operating only, so a floor: rebuilding is the lifecycle layer, with one lane charged per street.` |
+| Roads cost | `**Road operating cost per acre**: modelled yearly upkeep of collector and local roads at our rates: $5,970 per lane-km of maintenance (from the City's 2017 roads-maintenance budget) plus $3,350 of snow and ice.` (**2026-12-23, T-14, applied, #1002:** was "(the City's 2017 roads-maintenance budget)", which read as a City rate; "at our rates" covers the snow half too, also our division) | `Operating only, so a floor: one lane charged per street; rebuilding is in the lifecycle layer.` (2026-12-23, B11: the clauses swapped; it read as if the lifecycle layer charges one lane) |
 | Roads cost — lifecycle | `**Road lifecycle cost per acre**: modelled yearly cost to run and rebuild collector and local roads, $50 per metre per year: the City's $600,000 upkeep plus $1,900,000 renewal per km over a 50-year life.` | `One citywide rate: not what the City spends here, nor a funding gap. More in Data & Methods.` |
 
-P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*. (Roads cost drops "per acre", 2026-12-23, to stay under B5's 400; P1 says it in bold.) For Roads it is *"Brighter means more road to maintain; colour is linear. Arterials show neutral grey: every kind of development shares them, so they are left out. Grey neighbourhoods = set-aside land."* (S201 F6 added the last sentence)
+P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*. (Roads cost drops "per acre", 2026-12-23, to stay under B5's 400; P1 says it in bold.) For Roads it is *"Brighter means more road per acre to maintain; colour is linear. Arterials show neutral grey: every kind of development shares them, so they are left out. Grey neighbourhoods = set-aside land."* (S201 F6 added the last sentence) (2026-12-23, B10: "per acre" added.)
 
 **Kept, because guards require them:**
 - Every figure `check_cost_copy.py` ties to `city_unit_costs.json`: $5,970, $3,350, 2017, $50/m/yr, $600,000 and $1,900,000.
@@ -444,9 +444,9 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 
 | part | text |
 |---|---|
-| P1, roads | `**City tax per road metre**: what each neighbourhood pays the City, divided by its metres of collector and local road.` |
+| P1, roads | `**City tax per road metre**: tax at published rates, exempt property included, per metre of collector and local road.` (2026-12-23, B14; was "what each neighbourhood pays the City, divided by its metres …") |
 | P2 | `Taller, brighter prisms mean` (2D: `Brighter means`) `more tax per metre; colour is log-scaled. Grey = set-aside land, or too little road to measure.` |
-| P3 (azure) | `{n} neighbourhoods show two azure prisms: a quarter or more of their tax is on institutional land the roll may not levy, so only the lower prism is certain.` |
+| P3 (azure) | `{n} neighbourhoods show two azure prisms: a quarter or more of their tax is on institutional land that may be exempt, so only the lower prism is certain.` (2026-12-23, B13) |
 
 **Dropped:**
 - *"Ghost prisms"*: the reader sees they are translucent.
@@ -489,7 +489,7 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 | legend | label `% of permitted floor area built` (locked S278); classes `Up to 15%` · `Up to 20%` · `Up to 25%` · `Up to 35%` · `Up to 100%` · `Over 100%` · `Not known` ("Limit not known" would be wrong for a cell greyed by a missing built floor area) |
 | tooltip | `Built {b} of {p} permitted ({s}%)` (locked S278); muted, when `far_est_frac` > 0: `Permitted figure estimated for {p}% of it: small-scale zones set no FAR limit, so site coverage × storeys stands in`; grey cells: `No built floor area recorded on the known land — not coloured`, or floor area's two grey lines |
 
-### Fresh read of the public blurbs (2026-12-23, S312) — **all PROPOSED, awaiting Peter**
+### Fresh read of the public blurbs (2026-12-23, S312) — **all ten APPLIED 2026-12-23** (Peter, S314: "all")
 
 All 150 public states read again, as text a resident meets (`verify-blurbs.js --dump`, build of `66ba4b4`; all its checks pass). The figures were not re-derived; `FINDINGS_blurb_claims.md` §3 did that. Every draft was substituted into the dump and measured: the longest state would be 399 characters. Drafts are written in the dark-theme word (B9).
 
@@ -497,21 +497,21 @@ All 150 public states read again, as text a resident meets (`verify-blurbs.js --
 
 | id | where | on screen now | problem | proposal | status |
 |---|---|---|---|---|---|
-| **B10** | Services: Roads, P2 | `Brighter means more road to maintain` | Colour is metres **per acre**. By served data, 30% of neighbourhood pairs rank the opposite way by total metres: WINDERMERE has the most road and is 197th of 355 on this map | `Brighter means more road per acre to maintain` | proposed |
-| **B11** | Roads cost, P3 | `Operating only, so a floor: rebuilding is the lifecycle layer, with one lane charged per street.` | Reads as if the *lifecycle* layer charges one lane. It is this layer that does | `Operating only, so a floor: one lane charged per street; rebuilding is in the lifecycle layer.` | proposed |
-| **B12** | Development grid, P1 (the default Development state) | `New homes per acre` / `New residential permits per acre` | P2 and the legend say per 100 m cell, and that is what draws | `New homes per 100 m cell` / `New residential permits per 100 m cell` | proposed |
-| **B13** | Money grid P3, Ratio P3 | `which the roll may not levy` | The roll lists property; the City levies. Amends wording Peter approved in BG1 and BR1 | grid: `which may be tax-exempt`; Ratio: `institutional land that may be exempt` | proposed |
-| **B14** | Ratio, P1 | `what each neighbourhood pays the City, divided by its metres of collector and local road` | Money dropped this unqualified claim on Total (BM1, 2026-11-13); Ratio uses the same numerator. 8.0% of the modelled tax is on institutional zoning, and 135 neighbourhoods carry 5–25% with no azure to flag it | `tax at published rates, exempt property included, per metre of collector and local road` (fits only with B13) | proposed |
+| **B10** | Services: Roads, P2 | `Brighter means more road to maintain` | Colour is metres **per acre**. By served data, 30% of neighbourhood pairs rank the opposite way by total metres: WINDERMERE has the most road and is 197th of 355 on this map | `Brighter means more road per acre to maintain` | **applied 2026-12-23** |
+| **B11** | Roads cost, P3 | `Operating only, so a floor: rebuilding is the lifecycle layer, with one lane charged per street.` | Reads as if the *lifecycle* layer charges one lane. It is this layer that does | `Operating only, so a floor: one lane charged per street; rebuilding is in the lifecycle layer.` | **applied 2026-12-23** |
+| **B12** | Development grid, P1 (the default Development state) | `New homes per acre` / `New residential permits per acre` | P2 and the legend say per 100 m cell, and that is what draws | `New homes per 100 m cell` / `New residential permits per 100 m cell` | **applied 2026-12-23** |
+| **B13** | Money grid P3, Ratio P3 | `which the roll may not levy` | The roll lists property; the City levies. Amends wording Peter approved in BG1 and BR1 | grid: `which may be tax-exempt`; Ratio: `institutional land that may be exempt` | **applied 2026-12-23** |
+| **B14** | Ratio, P1 | `what each neighbourhood pays the City, divided by its metres of collector and local road` | Money dropped this unqualified claim on Total (BM1, 2026-11-13); Ratio uses the same numerator. 8.0% of the modelled tax is on institutional zoning, and 135 neighbourhoods carry 5–25% with no azure to flag it | `tax at published rates, exempt property included, per metre of collector and local road` (fits only with B13) | **applied 2026-12-23** |
 
 **True, but hard to read**
 
 | id | where | on screen now | proposal | status |
 |---|---|---|---|---|
-| **B15** | Money grid, P1 | `property points binned to squares`; `Value per acre` where the neighbourhood blurb says `Assessed value per acre` | `each property's tax is counted in the square it sits in` (Value: `each property's value …`); `Assessed value per acre`. The second is `legendLabel`, so the legend moves too | proposed |
-| **B16** | Money grid, P2 | `Taller, brighter spikes are higher` / `Brighter cells are higher` | `Taller, brighter spikes mean more per acre` / `Brighter cells mean more per acre` | proposed |
-| **B17** | Money and grid, linear colour | `colour is linear — true magnitude, clamped at the top` | `colour is linear, up to a cap` | proposed |
-| **B18** | Development, P1, every state | `Where the city is growing, not what it pays.` ("it" reads as the City) | `This shows growth, not tax.` | proposed |
-| **B19** | Development neighbourhood, P2 | `Brighter neighbourhoods added more.` | `Brighter neighbourhoods added more per acre.` B10's slip, but mild: 3–4% of pairs invert | proposed |
+| **B15** | Money grid, P1 | `property points binned to squares`; `Value per acre` where the neighbourhood blurb says `Assessed value per acre` | `each property's tax is counted in the square it sits in` (Value: `each property's value …`); `Assessed value per acre`. The second is `legendLabel`, so the legend moves too | **applied 2026-12-23** |
+| **B16** | Money grid, P2 | `Taller, brighter spikes are higher` / `Brighter cells are higher` | `Taller, brighter spikes mean more per acre` / `Brighter cells mean more per acre` | **applied 2026-12-23** |
+| **B17** | Money and grid, linear colour | `colour is linear — true magnitude, clamped at the top` | `colour is linear, up to a cap` | **applied 2026-12-23** |
+| **B18** | Development, P1, every state | `Where the city is growing, not what it pays.` ("it" reads as the City) | `This shows growth, not tax.` | **applied 2026-12-23** |
+| **B19** | Development neighbourhood, P2 | `Brighter neighbourhoods added more.` | `Brighter neighbourhoods added more per acre.` B10's slip, but mild: 3–4% of pairs invert | **applied 2026-12-23** |
 
 **Read and left alone:** Change over time; the Residential P1 `pay the City` (0.4% of residential tax is on institutional zoning, against 16.3% of non-residential); the lifecycle blurb. **J2** ("set-aside") is still open and is the most repeated unexplained term: only Money's ground state explains it in the blurb.
 
