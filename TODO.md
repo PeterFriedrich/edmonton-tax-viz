@@ -1239,13 +1239,15 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
   (largest 0.054). Options: (a) leave it and keep B12; (b) null `far` where the
   gap passes a share of the land; (c) leave the land out of the denominator.
   Peter's call; (b) or (c) changes a served number.
-- [ ] **T-133. Exempt-looking accounts outside `EXEMPT_CANDIDATE_ZONES`**
-  (`src/load_zoning.py`: AJ/UF/UI/PU/PS). The A1/A2 band can't see `11226083`
-  (7319 29 Ave NW, Kameyosek, DC2, $83.2M, 20% of the hood's value) or
-  `11495566` (10410 111 Ave NW, Spruce Avenue, zoning null, $115.8M, 10%).
-  Open data has no owner field, so whether either is exempt is unchecked. Next:
-  identify the two, look for others like them, then record the blind spot on
-  A1/A2.
+- [ ] **T-133. Exempt-looking accounts outside `EXEMPT_CANDIDATE_ZONES`: Peter's
+  call on the band.** Measured 2026-12-23 (`docs/FINDINGS_exempt_outside_zones.md`),
+  blind spot recorded on A1/A2. `11495566` is CapitalCare Norwood; `11226083` is
+  Covenant's Kameyosek health centre, part of it let to shops and clinics. 14
+  more named institutions sit outside the band, and so does Rogers Place, where
+  we model $15.6M of levy and the City states a $250,000 cap. Options: (a) leave
+  the band; (b) add a sourced list of named accounts (recommended); (c) correct
+  Rogers Place separately, after checking how its capped and uncapped space is
+  split. (b) and (c) change served numbers.
 
 ### Cost-side data gaps (OPEN 2026-11-16, S248, `docs/SPEC_cost_gaps.md`)
 
