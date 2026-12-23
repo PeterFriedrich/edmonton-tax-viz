@@ -464,6 +464,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-12-14** — **The plan view (Center 2D) draws unlit: the extruded layers' lighting fades out with the height squash (ambient → 1, diffuse and specular → 0), so a flat roof draws its exact legend colour** (Peter, … … Rejected: brightening roofs everywhere (changes the 3D look and its walls).
 - **2026-12-15** — **Testing-research pilot dispositions: of the two rounds' rules, Peter's picks run in order 1 locator clicks, 2 2D colour vs legend, 3 T-29, 4 clamp touch counts (B), 5 falsifiers for publish gates …
 - **2026-12-22** — **A code a source starts using that its loader's list doesn't have files a GitHub issue each week; it never fails the build** (Peter, S307, testing pilot pick 4).
+- **2026-12-23** — **Parallel sessions split by the files they edit, not by topic: main has the pipeline and checks, `web` the app and its wording, `report` the report and notebooks** (Peter, S309).
 
 ## Open work
 
