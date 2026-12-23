@@ -570,7 +570,8 @@ time.
      classes (`DISPLAY_RATE_CLASSES`) must all be present or the generator
      **raises** rather than shipping a pod short one rate; and if the new year
      publishes a real **Farmland** row, add it **without** an `_assumed` key —
-     that retires the "Farmland rate assumed" caveat on screen automatically.
+     if it is only in the tax bylaw (as in 2026), name the bylaw in a `_source`
+     key — that retires the "Farmland rate assumed" caveat on screen automatically.
      `tests/test_generate_status.py` fails if the committed manifest and this
      file disagree.
 3. **Bump `ASSESSMENT_YEAR` in `main.py`** — the single source of truth the

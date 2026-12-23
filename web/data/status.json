@@ -21,9 +21,7 @@
         "rate": 25.2216
       }
     ],
-    "assumed": [
-      "Farmland"
-    ]
+    "assumed": []
   },
   "budget_context": {
     "total": 3845555000,

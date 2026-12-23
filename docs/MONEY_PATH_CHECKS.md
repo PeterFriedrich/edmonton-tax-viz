@@ -75,18 +75,23 @@ Glass and Change over time are not, and neither are C1, C7, C9 or C10.
   `tests/test_apply_tax_rates.py`), so the change can't merge.
 
 **Only warns**
-- Nothing.
+- **A wrong rate value**, in the monthly digest (1st of the month):
+  `check_mill_rate_values` in `scripts/vintage_report.py` compares every rate for
+  the billed year with `pwis-wc4c`. *Corrected by hand 2026-12-23: this page said
+  nothing did. The check dates from 2026-09-17, and it flags M3's 8.5161.* The
+  warning can come up to a month after the wrong rate is live.
 
-**Nothing catches this**
+**Nothing stops this**
 - **A wrong rate value.** Revenue rose 4.5% citywide, and no neighbourhood rose
   by 10% or more, because a 10% rate error spreads under the delta check's
   threshold.
-- The monthly digest checks only that a rate year *exists*, not that its numbers
-  match the City's (`scripts/vintage_report.py`, `check_mill_rates`).
+- The digest can't check Farmland: `pwis-wc4c` has no row for it since 2025. It
+  also can't tell whether `pwis-wc4c` itself matches the bylaw.
 - The merge gate catches a rate edit only if `status.json` was left stale. A PR
   that regenerates it passes.
-- First found 2026-09-15 (`FINDINGS_published_numbers.md` T1b) and still open.
-- *Your C3 check against `pwis-wc4c` is the only line.*
+- First found 2026-09-15 (`FINDINGS_published_numbers.md` T1b).
+- *Your C3 check is the only one made before a rate is published, the only one
+  against the bylaw, and the only one that covers Farmland.*
 
 **How to re-check**
 - Edit one 2026 `municipal` value in `data/mill_rates.json`.
