@@ -513,6 +513,12 @@ All 150 public states read again, as text a resident meets (`verify-blurbs.js --
 | **B18** | Development, P1, every state | `Where the city is growing, not what it pays.` ("it" reads as the City) | `This shows growth, not tax.` | **applied 2026-12-23** |
 | **B19** | Development neighbourhood, P2 | `Brighter neighbourhoods added more.` | `Brighter neighbourhoods added more per acre.` B10's slip, but mild: 3–4% of pairs invert | **applied 2026-12-23** |
 
+**B14's twin on the specialist page** (S314 left it open; Peter, 2026-12-23: "sure")
+
+| id | where | on screen now | proposal | status |
+|---|---|---|---|---|
+| **B20** | Ratio per fire event (full build), P1 | `what each neighbourhood pays the City, divided by its dispatched fire-department emergency events` | B14's wording: `tax at published rates, exempt property included, per dispatched fire-department emergency event` | **applied 2026-12-23** |
+
 **Read and left alone:** Change over time; the Residential P1 `pay the City` (0.4% of residential tax is on institutional zoning, against 16.3% of non-residential); the lifecycle blurb. **J2** ("set-aside") is still open and is the most repeated unexplained term: only Money's ground state explains it in the blurb.
 
 Already open elsewhere and on the public default blurb: **J1** (*"class-differential
