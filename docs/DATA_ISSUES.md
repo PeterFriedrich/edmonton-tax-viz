@@ -599,7 +599,7 @@ Across all permit types the drop is smaller: 96–97% to 62–77%.
 **What it breaks here.** The Development 100 m grid (`export_dev_grid`) bins
 geocoded permits only and discloses the live coverage. Neighbourhood totals
 are unaffected because they join on the name. The grid blurb says these
-permits have no location in the City's data, and does not forecast a fill-in
+permits have no map coordinates in the City's data, and does not forecast a fill-in
 (reworded 2026-12-23, T-15).
 
 **What we can't tell:** whether the process changed or a batch job stopped.

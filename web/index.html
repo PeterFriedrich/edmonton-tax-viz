@@ -1282,9 +1282,9 @@
         pub: true,
         plane: { col: "cost_roads_ops_per_acre" },
         blurb: "**Road operating cost per acre**: modelled yearly upkeep of " +
-               "collector and local roads: $5,970 per lane-km of maintenance (our " +
-               "rate, from the City's 2017 roads-maintenance budget) plus $3,350 " +
-               "of snow and ice.\n\nBrighter costs more per acre; colour is linear. Grey = " +
+               "collector and local roads at our rates: $5,970 per lane-km of " +
+               "maintenance (from the City's 2017 roads-maintenance budget) plus " +
+               "$3,350 of snow and ice.\n\nBrighter costs more per acre; colour is linear. Grey = " +
                "set-aside land.",
         blurbNote: "Operating only, so a floor: rebuilding is the lifecycle layer, and " +
                    "one lane is charged per street.",
@@ -1616,7 +1616,7 @@
     // shows, how to read it, then one caveat. The grid's caveat is the
     // geocode-coverage disclosure read from the grid file itself
     // (export_dev_grid "coverage"). It says only that the City's data has no
-    // location for them: about half the since-2009 gap is 2009-2020 permits, and
+    // coordinates for them (it does have their addresses): about half the since-2009 gap is 2009-2020 permits, and
     // the gap has not been filling in, so no "yet" and no "lag" (T-15).
     const devTitle = () => {
       const yrs = "(" + DEV_WINDOW_LABEL[state.devWindow] + ")";
@@ -1675,7 +1675,7 @@
         "more. Colour is square-root scaled." +
         (pct == null ? "\n\nOnly geocoded permits appear on the grid; the rest " +
             "count in the neighbourhood view."
-          : pct > 0 ? `\n\n~${pct}% of the ${noun} have no location in the ` +
+          : pct > 0 ? `\n\n~${pct}% of the ${noun} have no map coordinates in the ` +
             "City's data, so they're not on the grid; the neighbourhood view counts them."
           : "");
     };
@@ -2868,7 +2868,7 @@
     // the Glass composition: a uniformly NEUTRAL hood plane (the set-aside
     // override stands — nothing greys) under coloured/extruded cell spikes.
     // The two pickers keep selecting the column (units|permits × 5yr|3yr|long).
-    // Cells hold only permits the City's data gives a location; the blurb
+    // Cells hold only permits with coordinates in the City's data; the blurb
     // discloses per-window coverage from the file itself (devBlurb).
     const DEV_GRID_URL = "./data/dev_grid.json";
     const DEV_GRID_COLS = {

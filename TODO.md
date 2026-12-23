@@ -281,21 +281,6 @@ item says whether it is worth settling first.
   **Recommendation:** build the guard first. This change is optional hardening
   on top, and the #790 second key already covers today's case. A `src/`
   change: a PR for Peter, plus a test that a respelled-alias variant resolves.
-- [ ] **T-14. SETTLE BEFORE RELEASE (copy, Peter): three sentences credit the City
-  with the operating rate and its unit.** The Roads cost blurb's "$5,970 per
-  lane-km of maintenance (the City's 2017 roads-maintenance budget)", and
-  Data & Methods' "one published citywide cost per kilometre" and "the
-  operating figures are published per lane-kilometre". The City published the
-  $65.671M budget; the division and the lane-km reading are this project's.
-  Reword or accept. No number moves. Findings §7; goes through
-  `docs/COPY_DECISIONS.md`.
-- [ ] **T-15. SETTLE BEFORE RELEASE (copy, Peter): the Development grid blurb's
-  "aren't on the grid yet (the newest permits lag geocoding)".** On the
-  default state 51.6% of the off-grid units are 2009–20 permits. On all six
-  public states "yet" is unsupported: no un-geocoded permit from 2009–2024
-  was geocoded between 09-03 and 11-10, and the 07-14 backlog moved by 2
-  permits in 119 days. The F4 draft wording keeps "not yet", so it does not
-  fix this. Supersedes the wording in the S199 F4 item. Findings §10 D1.
 - [ ] **T-16. Not watched: unit growth under a baselined straddler name.** The
   permit-name guard (#793) watches the SET of unmatched names, so new permits
   filed under one of the 14 known comma names (e.g. a big one under
@@ -1101,7 +1086,7 @@ Three findings the register backfill (`docs/AUDIT_LEDGER.md` "Findings register"
 From `docs/FINDINGS_blurb_claims.md`. Every number in the public blurbs is right; these are about what the words say the numbers mean. Copy wording is Peter's call (`COPY_DECISIONS.md`); drafts are in findings §4.
 
 - [ ] **T-44. F1 + F2, one root — the institutional share is of the TOTAL levy, but every band and caveat reads it on the Residential and Non-residential cuts too.** On Residential, the Glass blurb says 1,332 azure cells and 1,064 of them hold $0 residential tax (flat azure squares). On Non-residential, **165** hoods (spatial zoning; 112 was a roll-zoning undercount, findings §6) carry ≥25% of their figure on exempt-candidate zoning (mostly `PS` school sites) with no band or caveat. The real fix is a per-cut exempt share from the pipeline, which is a **data-contract change: propose first**. **Proposal written S201: `docs/PROPOSAL_per_cut_exempt_share.md`; approved 2026-11-11, PR 1 is #803; tracked under "Levy-as-revenue audit follow-ons".** **Interim done (S200):** band + count now cover only cells with a nonzero value on the active cut; `verify-blurbs.js` guards the count. The per-cut share (and F2's missing band/caveat on 144 non-res hoods) remains. The citywide 9–17% range is reconciled to 16.4% (findings §6, S201).
-- [ ] **T-45. F4 copy — held for a cross-model read** (Peter, S201): Development grid "(the newest permits lag geocoding)" — half the Since-2009 units gap is 2009–20 apartments never geocoded. Get another model to re-check the numbers in findings §2 F4, then pick the wording (draft in §4). F3, F5, F6 applied S201.
+- [ ] **T-45. F4 copy — held for a cross-model read** (Peter, S201): *(2026-12-23: T-15 replaced this sentence and dropped the lag claim, so the §4 draft is moot; Peter to close.)* Development grid "(the newest permits lag geocoding)" — half the Since-2009 units gap is 2009–20 apartments never geocoded. Get another model to re-check the numbers in findings §2 F4, then pick the wording (draft in §4). F3, F5, F6 applied S201.
 
 ### Methods-notebook audit follow-ons (OPEN 2026-09-25 S197)
 
@@ -3813,6 +3798,9 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-14. SETTLE BEFORE RELEASE (copy, Peter): three sentences credit the City with the operating rate and its unit.** · `docs/TODO_archive.md`
+- [x] **T-15. SETTLE BEFORE RELEASE (copy, Peter): the Development grid blurb's "aren't on the grid yet (the newest permits lag geocoding)".** · `docs/TODO_archive.md`
 
 - [x] **T-29. 3. Count tests whose expected value was copied from the code's own output — MEASURED, 0 in pytest (S304).** — 2026-12-15 · `docs/TODO_archive.md`
 

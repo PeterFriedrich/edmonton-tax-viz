@@ -8,6 +8,23 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-14. SETTLE BEFORE RELEASE (copy, Peter): three sentences credit the City
+  with the operating rate and its unit.** The Roads cost blurb's "$5,970 per
+  lane-km of maintenance (the City's 2017 roads-maintenance budget)", and
+  Data & Methods' "one published citywide cost per kilometre" and "the
+  operating figures are published per lane-kilometre". The City published the
+  $65.671M budget; the division and the lane-km reading are this project's.
+  Reword or accept. No number moves. Findings §7; goes through
+  `docs/COPY_DECISIONS.md`.
+
+- [x] **T-15. SETTLE BEFORE RELEASE (copy, Peter): the Development grid blurb's
+  "aren't on the grid yet (the newest permits lag geocoding)".** On the
+  default state 51.6% of the off-grid units are 2009–20 permits. On all six
+  public states "yet" is unsupported: no un-geocoded permit from 2009–2024
+  was geocoded between 09-03 and 11-10, and the 07-14 backlog moved by 2
+  permits in 119 days. The F4 draft wording keeps "not yet", so it does not
+  fix this. Supersedes the wording in the S199 F4 item. Findings §10 D1.
+
 - [x] **T-29. 3. Count tests whose expected value was copied from the code's own output — MEASURED, 0 in pytest (S304).** The
   claim to test: arXiv 2610.11835 found 8-17% of generated regression tests assert the faulty
   behaviour. Measure before changing anything; if the count is material, the remedy is expected
