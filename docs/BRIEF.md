@@ -466,6 +466,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-12-22** — **A code a source starts using that its loader's list doesn't have files a GitHub issue each week; it never fails the build** (Peter, S307, testing pilot pick 4).
 - **2026-12-23** — **Every PR that touches `web/` proves the two browser gates still go red on a broken page** (Peter, S308, testing pilot pick 5; built S309).
 - **2026-12-23** — **Parallel sessions split by the files they edit, not by topic: main has the pipeline and checks, `web` the app and its wording, `report` the report and notebooks** (Peter, S309).
+- **2026-12-23** — **Ten public blurb sentences reworded, copy rows B10–B19** (Peter, S314: "all").
 - **2026-12-23** — **C3, the human mill-rate check that blocks release, is met for 2026 by Peter's by-eye check of the five municipal rates in signed Bylaw 21442, not by the planned blind-entry sheet** (Peter). … Rejected: filling the blind sheet afterwards, since the values had been seen by then.
 
 ## Open work
@@ -607,7 +608,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 
 **Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/archive/2026-12-18-s305.md` §2)**
 - **T-136. Neighbourhood `far` counts buildings with no recorded floor area as unbuilt** (ASSUMPTIONS B12, found by T-132). 29 of the 355 neighbourhoods Infill scores have over half their lot land in that state, all of them non-residential, so none can show as an opportunity; but …
-- **T-133. Exempt-looking accounts outside `EXEMPT_CANDIDATE_ZONES`** (`src/load_zoning.py`: AJ/UF/UI/PU/PS). The A1/A2 band can't see `11226083` (7319 29 Ave NW, Kameyosek, DC2, $83.2M, 20% of the hood's value) or `11495566` (10410 111 Ave NW, Spruce Avenue, zoning null, $115.8M, …
+- **T-133. Exempt-looking accounts outside `EXEMPT_CANDIDATE_ZONES`: Peter's call on the band.** Measured 2026-12-23 (`docs/FINDINGS_exempt_outside_zones.md`), blind spot recorded on A1/A2. `11495566` is CapitalCare Norwood; `11226083` is Covenant's Kameyosek health centre, part …
 
 **Cost-side data gaps (OPEN 2026-11-16, S248, `docs/SPEC_cost_gaps.md`)**
 - **T-64. Read the two road-cost council documents** (fetched 2026-11-24 by `civic-docs-index`; text in its private repo at `/home/opc/civic-docs-index/data/raw/private/text/`, never copy it into this public repo): `164273.txt` (*Completed NRP Projects 2009–2022*, complete). …
