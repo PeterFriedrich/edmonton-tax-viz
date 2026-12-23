@@ -512,11 +512,12 @@ def export_dev_grid(
     The ``_3yr`` / ``_long`` columns appear only when ``years_recent`` /
     ``years_long`` are given (mirroring the hood columns' suffix convention).
     **Geocode coverage is reported, not silent**: permits without
-    latitude/longitude — a geocoding lag concentrated in the NEWEST permits
-    (DATA.md §10: 2009–2023 sit at 95–98% geocoded, 2025 at ~72%) — are excluded
+    latitude/longitude — by permit count mostly the NEWEST ones (DATA.md §10:
+    2009–2023 sit at 95–98% geocoded, 2025 at ~72%), but about half the long
+    window's missing UNITS are 2009–2020; not a lag that clears — are excluded
     from the cells but counted in ``coverage`` so the web blurb can disclose the
     gap. The long window is therefore BETTER-geocoded on average than 3yr (which
-    is dominated by the newest, laggiest years). Vocabulary
+    is dominated by the newest, worst-covered years). Vocabulary
     drift warnings (unseen work/building types) are load_permits' job — the
     weekly pipeline runs both on the same file; this filter stays quiet.
     """
@@ -614,7 +615,7 @@ def export_dev_grid(
         }
         logger.info(
             "Dev grid %s window: %d of %d permits geocoded (%.0f of %.0f units) "
-            "— the gap is the recent-permit geocoding lag, disclosed in-app",
+            "— the rest have no coordinates in the City's data, disclosed in-app",
             name, coverage[name]["permits_geocoded"], coverage[name]["permits"],
             coverage[name]["units_geocoded"], coverage[name]["units"],
         )
