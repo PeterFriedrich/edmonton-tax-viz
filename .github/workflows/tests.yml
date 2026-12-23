@@ -121,7 +121,7 @@ jobs:
         run: |
           files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
           echo "$files"
-          if echo "$files" | grep -qE '^(web/|scripts/build_site\.py$|tools/profiling/(verify-url-state\.js|package(-lock)?\.json)$|\.github/workflows/tests\.yml$)'; then
+          if echo "$files" | grep -qE '^(web/|scripts/build_site\.py$|tools/profiling/(verify-(url-state|smoke|blurbs)\.js|falsify-gates\.js|package(-lock)?\.json)$|\.github/workflows/tests\.yml$)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -177,10 +177,38 @@ jobs:
           done
           node tools/profiling/verify-url-state.js http://localhost:8931/${{ matrix.page }} ${{ matrix.flags }}
 
+  # The two browser gates on the publish path (verify-smoke.js, verify-blurbs.js)
+  # must go red on a broken page. On web/ PRs, not only when a gate changes: a
+  # web/ change disarmed one from 2026-10-09 to 12-22 with everything green.
+  # ~3.5 min on the Oracle box, in parallel with the shards.
+  gate-falsifiers:
+    needs: url-state-changes
+    if: needs.url-state-changes.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '20'
+
+      - name: Install the verify harness
+        working-directory: tools/profiling
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+
+      - name: The browser gates go red on a broken page
+        run: |
+          python3 scripts/build_site.py --src web --out _site
+          node tools/profiling/falsify-gates.js _site
+
   # The one name to require. Green when the filter said no run, red when the
   # filter itself failed or any shard did not pass (cancelled counts as red).
+  # It also carries gate-falsifiers, so branch protection needs no new name.
   url-state:
-    needs: [url-state-changes, url-state-shard]
+    needs: [url-state-changes, url-state-shard, gate-falsifiers]
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -193,4 +221,5 @@ jobs:
             echo "No web/ change — URL-state check not needed."; exit 0
           fi
           echo "shards: ${{ needs.url-state-shard.result }}"
-          [ "${{ needs.url-state-shard.result }}" = "success" ]
+          echo "gate falsifiers: ${{ needs.gate-falsifiers.result }}"
+          [ "${{ needs.url-state-shard.result }}" = "success" ] && [ "${{ needs.gate-falsifiers.result }}" = "success" ]

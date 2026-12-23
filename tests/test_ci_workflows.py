@@ -303,6 +303,31 @@ def _shards():
     return _load("tests.yml")["jobs"]["url-state-shard"]["strategy"]["matrix"]["include"]
 
 
+def test_the_browser_gates_are_falsified_inside_a_required_check():
+    """falsify-gates.js breaks the page and requires both gates to go red. It
+    protects nothing if the job is skipped or `url-state` ignores its result."""
+    jobs = _load("tests.yml")["jobs"]
+    _assert_gates("tests.yml", "gate-falsifiers", ["node tools/profiling/falsify-gates.js _site"])
+    assert jobs["gate-falsifiers"]["if"] == jobs["url-state-shard"]["if"]
+    assert "gate-falsifiers" in jobs["url-state"]["needs"]
+    last = jobs["url-state"]["steps"][-1]["run"].strip().splitlines()[-1]
+    assert last == " && ".join(
+        '[ "${{ needs.%s.result }}" = "success" ]' % j for j in ("url-state-shard", "gate-falsifiers"))
+
+
+def test_the_change_filter_covers_the_page_and_every_gate_it_runs():
+    changed = next(s for s in _load("tests.yml")["jobs"]["url-state-changes"]["steps"]
+                   if s.get("id") == "changed")["run"]
+    pattern = re.compile(re.search(r"grep -qE '([^']+)'", changed).group(1))
+    for path in ("web/index.html", "web/data/temporal.json", "scripts/build_site.py",
+                 ".github/workflows/tests.yml", "tools/profiling/package-lock.json",
+                 "tools/profiling/verify-url-state.js", "tools/profiling/verify-smoke.js",
+                 "tools/profiling/verify-blurbs.js", "tools/profiling/falsify-gates.js"):
+        assert (Path(__file__).parents[1] / path).exists(), path
+        assert pattern.search(path), path
+    assert not pattern.search("src/load_roads.py")
+
+
 def test_url_state_shards_partition_each_build_exactly():
     """Each build's views are walked once, and its catch-all excepts exactly
     the views the other shards name. S211: an unquoted flow mapping split
