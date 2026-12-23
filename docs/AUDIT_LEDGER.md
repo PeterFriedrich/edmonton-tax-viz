@@ -588,6 +588,26 @@ Built and verified by Opus 5.5 alone.
     (`FINDINGS_money_path_checks.md`) and a plain-language checklist
     (`MONEY_PATH_CHECKS.md`). **Run 2026-11-26 (S264)** — executed row above.
 
+### S317 — marked 2026-12-23, NOT yet briefed
+
+Peter approved both, in this order. They are the first formal audits on Opus
+5.6 (in use since 2026-12-22, S306). Same model family as the builder, so state
+that in each row: a fresh look, not an independent one.
+
+24. **Cold read of the whole public build, before the first release.** Every
+    number and claim a visitor to the public site can reach, checked against
+    the code and the sources. Overlaps the November audits
+    (`FINDINGS_roads_release.md`, `FINDINGS_levy_as_revenue.md`,
+    `FINDINGS_data_integrity_rerun.md`), so spend the effort on what changed
+    since them and on anything they did not reach.
+25. **The permitted-scale work** (T-123, built 2026-11-30 to mid-December, all
+    on Opus 5.5; code-reviewed, never audited): Permitted height, Permitted
+    floor area, Room to build and the LRT station ranking
+    (`docs/FINDINGS_station_room.md`). Start with the judgement calls: the
+    estimated floor area limit where the bylaw sets none, and grey for land
+    whose limit is not known. The lenses are full-build only; their columns
+    are in the public `value_grid.json`.
+
 ## Never audited (candidates, roughly ranked)
 
 Surfaces no audit run has covered, **re-ranked 2026-09-05 (S140)** at Peter's
