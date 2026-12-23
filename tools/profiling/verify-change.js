@@ -193,7 +193,7 @@ const [url] = process.argv.slice(2);
   // The trap this feature was warned about: these are new-growth areas, and
   // reading them as protected land inverts the story.
   check('the no-baseline hover does NOT say "set aside"',
-    !/set.aside/i.test(holes.sampleBaseTip));
+    !/set.aside|undeveloped|river valley/i.test(holes.sampleBaseTip));
   // DERIVED from the series endpoint, not the literal 2025 this pinned until
   // 2026-08-27 — the app already read the year from data, so the test was the
   // only stale half and it reddened on a roll-forward that broke nothing.
@@ -205,7 +205,7 @@ const [url] = process.argv.slice(2);
   const legendAside = await page.evaluate(() =>
     document.querySelector('#legend .aside span:last-child').textContent);
   check('the legend swatch says "no baseline", not "set aside"',
-    /No 2012 baseline/.test(legendAside) && !/set.aside/i.test(legendAside), legendAside);
+    /No 2012 baseline/.test(legendAside) && !/set.aside|undeveloped|river valley/i.test(legendAside), legendAside);
 
   // ---- 4. signed prisms on one shared scale -------------------------------
   // Sampled through the layer's OWN live getElevation accessor, over the
