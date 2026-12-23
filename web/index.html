@@ -87,8 +87,8 @@
     <div id="title-p"><p><b>City property tax per acre</b>: what each
        neighbourhood's properties pay the City at its published rates, divided
        by its land area. Exempt property is not removed.</p><p>Taller, brighter neighbourhoods are higher per
-       acre; colour is square-root scaled to show the low end. Grey = set-aside
-       land (river valley, parks, undeveloped), off the scale.</p></div>
+       acre; colour is square-root scaled to show the low end. Grey = river
+       valley, parks or undeveloped land, off the scale.</p></div>
   </div>
 
   <!-- Neighbourhood search (2026-10-01). Beside the title rather than in a
@@ -730,7 +730,7 @@
       <div id="legend-label">City tax per acre</div>
       <div class="bar"></div>
       <div class="scale"><span id="legend-min">$0</span><span id="legend-max">$50k+</span></div>
-      <div class="aside"><span class="sw"></span><span>Set aside — natural / undeveloped land</span></div>
+      <div class="aside"><span class="sw"></span><span>River valley, parks &amp; undeveloped land</span></div>
       <div id="legend-cats"></div>
     </div>
   </div>
@@ -1059,7 +1059,7 @@
         floorText: "road base below 5 m / acre",
         title: "Edmonton: Revenue per Road Metre",
         legend: "Revenue per road metre (log colour)",
-        aside: "Set aside / insufficient road base",
+        aside: "Parks & undeveloped, or too little road",
         fmt: v => money0(v) + " / road metre",
         component: p => fmtRoadM(p.road_m_per_acre),
         // P1 only; ratioBlurb() adds the reading line and the azure note.
@@ -1074,7 +1074,7 @@
         floorText: "fewer than 0.005 fire events / acre / yr",
         title: "Edmonton: Revenue per Fire Event",
         legend: "Revenue per fire event (log colour)",
-        aside: "Set aside / too few fire events",
+        aside: "Parks & undeveloped, or too few events",
         fmt: v => money0(v) + " / fire event",
         component: p => (under2dp(p.fire_events_per_acre) ? "<0.01"
           : p.fire_events_per_acre.toFixed(2)) + " fire events / acre / yr",
@@ -1087,6 +1087,11 @@
       },
     };
     const ratioDenom = () => RATIO_DENOMS[state.ratioDenom];
+    // The hover's reason a hood is grey (COPY_DECISIONS J2). The share covers
+    // both categories, so it is never pinned on set_aside_reason alone: RIVER
+    // VALLEY WINDERMERE is 100% set aside but 69% "Future / Rural / Reserve".
+    const setAsideText = p => `${Math.round(p.set_aside_frac * 100)}% river valley, ` +
+      "parks or undeveloped land";
     const ratioOf = p => p.revenue_per_acre / p[ratioDenom().col];
     const ratioKept = p => {
       const d = ratioDenom();
@@ -1201,7 +1206,7 @@
                "local road each neighbourhood has per acre of land.\n\nBrighter " +
                "means more road per acre to maintain; colour is linear. Arterials show " +
                "neutral grey: every kind of development shares them, so they are " +
-               "left out. Grey neighbourhoods = set-aside land.",
+               "left out. Grey neighbourhoods = parks or undeveloped land.",
       },
       storm: {
         label: "Stormwater",
@@ -1212,7 +1217,7 @@
                "property. Modelled, not billed: an estimate from zoning and lot " +
                "sizes of the utility charges a neighbourhood's land generates — " +
                "separate money from municipal property tax. Colour is linear. " +
-               "Grey = set-aside natural/undeveloped land.",
+               "Grey = parks or undeveloped land.",
       },
       fire: {
         label: "Fire",
@@ -1225,7 +1230,7 @@
                "rest, with training and other operational records excluded. " +
                "Dots mark the 31 fire stations. Colour is square-root scaled — " +
                "demand concentrates heavily in the central core. Grey = " +
-               "set-aside natural/undeveloped land.",
+               "parks or undeveloped land.",
       },
       water: {
         label: "Water/sewer",
@@ -1237,7 +1242,7 @@
                "on the assessment roll. Modelled, not billed; commercial " +
                "properties are not modelled, and the consumption portion " +
                "tracks household density more than land. Colour is linear. " +
-               "Grey = set-aside natural/undeveloped land.",
+               "Grey = parks or undeveloped land.",
       },
       transit: {
         label: "Transit",
@@ -1251,7 +1256,7 @@
                "LRT network (Capital, Metro, Valley); dots mark LRT stations " +
                "and transit centres. Colour is square-root scaled — " +
                "service concentrates on the central corridors. Grey = " +
-               "set-aside natural/undeveloped land.",
+               "parks or undeveloped land.",
       },
       bike: {
         label: "Bike",
@@ -1266,8 +1271,8 @@
                "marked coming soon are excluded — this is what is built, not " +
                "what is planned. Most of the length is off-road pathway, much " +
                "of it in the river valley and ravines, so the highest values " +
-               "fall in set-aside parkland that generates almost no revenue. " +
-               "Colour is square-root scaled. Grey = set-aside natural/" +
+               "fall in parkland that generates almost no revenue. " +
+               "Colour is square-root scaled. Grey = parks or " +
                "undeveloped land.",
       },
       // Transportation cost, OPERATING basis (SPEC_services.md "Transportation
@@ -1285,7 +1290,7 @@
                "collector and local roads at our rates: $5,970 per lane-km of " +
                "maintenance (from the City's 2017 roads-maintenance budget) plus " +
                "$3,350 of snow and ice.\n\nBrighter costs more; colour is linear. Grey = " +
-               "set-aside land.",
+               "parks or undeveloped land.",
         blurbNote: "Operating only, so a floor: one lane charged per street; rebuilding " +
                    "is in the lifecycle layer.",
       },
@@ -1301,7 +1306,7 @@
                "rebuild collector and local roads, $50 per metre per year: the " +
                "City's $600,000 upkeep plus $1,900,000 renewal per km over a " +
                "50-year life.\n\nBrighter costs more per acre; colour is linear. " +
-               "Grey = set-aside land.",
+               "Grey = parks or undeveloped land.",
         blurbNote: "One citywide rate: not what the City spends here, nor a funding " +
                    "gap. More in Data & Methods.",
       },
@@ -1322,7 +1327,7 @@
                "Scheduled service, not ridership. Unlike roads and bike, this " +
                "figure pays to run the service itself, not just to keep the " +
                "asset up — which is why it is so much the largest of the three. " +
-               "Colour is square-root scaled. Grey = set-aside natural/" +
+               "Colour is square-root scaled. Grey = parks or " +
                "undeveloped land.",
       },
       bikecost: {
@@ -1339,7 +1344,7 @@
                "over a wider network than this map measures, one that also " +
                "covers pedestrian squares, bus stops, LRT platforms and " +
                "staircases, so it does not describe bikeways alone. Colour is " +
-               "square-root scaled. Grey = set-aside natural/undeveloped land.",
+               "square-root scaled. Grey = parks or undeveloped land.",
       },
     };
 
@@ -1382,9 +1387,9 @@
                "buildings (the City's 400-series building types), counted " +
                "where construction was permitted. A permit count, not dwelling " +
                "units or assessed value: where industrial construction is " +
-               "happening. Colour is square-root scaled. Set-aside land shows " +
-               "in full colour here, as in the housing view; a neighbourhood's " +
-               "set-aside status still shows on hover.",
+               "happening. Colour is square-root scaled. Parks and " +
+               "undeveloped land show in full colour here, as in the housing " +
+               "view; hovering still names them.",
         // The 100 m activity spikes default to 50% (2026-07-27). Applied on
         // view entry like ratio's and glass's; the slider still shows in grid
         // mode, so this is a starting point rather than a fixed value. The
@@ -1407,7 +1412,7 @@
                "(majority-residential by zoned area) — a " +
                "low-FAR industrial park or fringe parcel is structurally " +
                "underused, not an infill opportunity; such land can still read " +
-               "as pressure. Grey = set-aside / undeveloped land, or " +
+               "as pressure. Grey = parks, undeveloped land, or " +
                "non-residential land on the opportunity side, off the scale. A " +
                "relative, exploratory lens — not a target or a recommendation.",
         opacity: null, // no prisms in this view
@@ -1513,9 +1518,9 @@
       // COPY_DECISIONS F6: name the cut whose share this is, in the tooltip's noun.
       // B5's 400-char cap binds here (Non-res, lot, linear, 3D): P2's hover hint
       // was dropped to make room (Peter, 2026-11-20).
-      return "\n\n" + n.toLocaleString() + " azure cell" + (n === 1 ? " is one" : "s are ones") +
-        ` with a quarter or more of ${n === 1 ? "its" : "their"} ${exemptCutWord(state.metric)}` +
-        "revenue on institutionally-zoned land, which may be tax-exempt: only " +
+      return "\n\n" + n.toLocaleString() + " azure cell" + (n === 1 ? " has" : "s have") +
+        ` a quarter or more of ${n === 1 ? "its" : "their"} ${exemptCutWord(state.metric)}` +
+        "revenue on institutionally-zoned land, which may be exempt: only " +
         "the solid part is certain.";
     };
     // Ratio's azure needs the same sentence as Glass's, for the same reason
@@ -1536,7 +1541,7 @@
       const d = ratioDenom();
       return d.blurb + "\n\n" + (camFlat ? "Brighter means" : "Taller, brighter " +
         "prisms mean") + ` more tax per ${d.unit}; colour is log-scaled. Grey = ` +
-        `set-aside land, or ${d.thin}.` + ratioInstBlurb();
+        `parks, undeveloped land, or ${d.thin}.` + ratioInstBlurb();
     };
     // Phrase it as what KEEPS the highlight. The negative form does not
     // survive two bands: "further than 600 m of LRT and within 800 m of a
@@ -1547,7 +1552,7 @@
       .join(" and ");
     const glassBlurb = () => glassLead() + "\n\n" + withColourClause(
       (camFlat ? "Brighter cells" : "Taller, brighter spikes") + " mean more per acre; colour is " +
-      "square-root scaled to show the low end. Grey = set-aside land.") + glassInstBlurb();
+      "square-root scaled to show the low end. Grey = parks or undeveloped land.") + glassInstBlurb();
     // Infill's amenity overlay carries no colour of its own to defend — the
     // hood-level score underneath is UNCHANGED — so the sentence has to say the
     // score did not move. Uses the full cell set (no metric to null-filter
@@ -2338,8 +2343,8 @@
       return (lot ? m.lotBlurb : m.blurb) + "\n\n" + withColourClause(
         (camFlat ? "Brighter" : "Taller, brighter") + " neighbourhoods are higher " +
         "per acre; colour is square-root scaled to show the low end." +
-        (lot ? " Grey = set-aside land, or too little parcel land to measure."
-             : " Grey = set-aside land (river valley, parks, undeveloped), off the scale.")) +
+        (lot ? " Grey = parks, undeveloped land, or too little parcel land."
+             : " Grey = river valley, parks or undeveloped land, off the scale.")) +
         (m.blurbNote ? "\n\n" + m.blurbNote : "");
     };
 
@@ -4616,7 +4621,7 @@
       const others = Object.keys(SERVICES).some(k => state.services[k] && k !== state.svcDriver);
       const svc = SERVICES[state.svcDriver];
       let b = svc.blurb;
-      if (others) b += " Other checked layers draw neutral.";
+      if (others) b += " Other layers are neutral.";
       return b + (svc.blurbNote ? "\n\n" + svc.blurbNote : "");
     }
 
@@ -6893,7 +6898,7 @@
       }
       if (state.view === "infill") {
         if (p.is_set_aside)
-          return `<span class="muted">Set aside — off the scale</span>`;
+          return `<span class="muted">Parks or undeveloped — off the scale</span>`;
         const t = infillT(p);
         if (t == null) return `<span class="muted">off the opportunity scale</span>`;
         return t > INFILL_VERDICT_T ? "Room to add, quiet lately"
@@ -6918,13 +6923,13 @@
         }
         const d = deviationOf(p);
         if (d == null)
-          return `<span class="muted">` + (p.is_set_aside ? "Set aside" :
+          return `<span class="muted">` + (p.is_set_aside ? "Parks or undeveloped" :
             `Not ${deviationKind()}`) + ` — off the scale</span>`;
         return fmtDeviation(d) + " / developed acre";
       }
       // money
       if (p.is_set_aside)
-        return `<span class="muted">Set aside — ${esc(p.set_aside_reason)}</span>`;
+        return `<span class="muted">Parks or undeveloped — off the scale</span>`;
       const cfg = METRICS[state.metric];
       const lot = state.denom === "lot";
       const v = p[lot ? lotKey(state.metric) : cfg.key];
@@ -7005,7 +7010,7 @@
         const d = ratioDenom();
         if (!ratioKept(p)) {
           const why = p.is_set_aside
-            ? `Set aside — ${esc(p.set_aside_reason)}`
+            ? setAsideText(p)
             : `No meaningful ratio — ${d.floorText}` +
               // Through the denominator's own formatter, so this line and the
               // Services tooltip print one value one way (a "(0.0)" here once
@@ -7068,15 +7073,14 @@
         // Set-aside status still shows here even though the hood is coloured
         // (the override greys nothing) — Peter's tooltip decision, 2026-07-12.
         if (p.is_set_aside)
-          rows.push(`<span class="muted">Set aside — ${esc(p.set_aside_reason)} ` +
-            `(${Math.round(p.set_aside_frac * 100)}% of area)</span>`);
+          rows.push(`<span class="muted">${setAsideText(p)}</span>`);
         return { className: "tip", html: name + rows.join("<br/>") };
       }
 
       if (state.view === "infill") {
         if (p.is_set_aside)
           return { className: "tip", html: name +
-            `<span class="muted">Set aside — ${esc(p.set_aside_reason)} — off the scale</span>` };
+            `<span class="muted">${setAsideText(p)} — off the scale</span>` };
         const score = infillScore(p);
         if (score == null)
           return { className: "tip", html: name + `<span class="muted">no infill data</span>` };
@@ -7136,7 +7140,7 @@
         // residential split (comparable land, different comparison).
         if (d == null) {
           const why = p.is_set_aside
-            ? `Set aside — ${esc(p.set_aside_reason)}`
+            ? setAsideText(p)
             : deviationKind()
               ? `Not a ${deviationKind().trim()} neighbourhood`
               : "No data";
@@ -7199,10 +7203,9 @@
 
       // money view
       if (p.is_set_aside) {
-        const pct = Math.round(p.set_aside_frac * 100);
         return {
           className: "tip",
-          html: name + `<span class="muted">Set aside — ${esc(p.set_aside_reason)} (${pct}% of area)</span>`,
+          html: name + `<span class="muted">${setAsideText(p)} — off the scale</span>`,
         };
       }
       const cfg = METRICS[state.metric];
@@ -7940,7 +7943,7 @@
           document.getElementById("legend-min").textContent = "$0";
           document.getElementById("legend-max").textContent =
             "$" + Math.round(svcScale("storm_charge_per_acre").clamp).toLocaleString() + "+";
-          label.textContent = "Set aside — natural / undeveloped land";
+          label.textContent = "River valley, parks & undeveloped land";
           sw.style.background = `rgb(${rampSetAside().join(",")})`;
         } else if (state.svcDriver === "fire") {
           document.getElementById("legend-label").textContent =
@@ -7949,7 +7952,7 @@
           const clamp = svcScale("fire_events_per_acre").clamp;
           document.getElementById("legend-max").textContent =
             clamp.toFixed(clamp < 10 ? 1 : 0) + "+";
-          label.textContent = "Set aside — natural / undeveloped land";
+          label.textContent = "River valley, parks & undeveloped land";
           sw.style.background = `rgb(${rampSetAside().join(",")})`;
         } else if (state.svcDriver === "water") {
           document.getElementById("legend-label").textContent =
@@ -7957,7 +7960,7 @@
           document.getElementById("legend-min").textContent = "$0";
           document.getElementById("legend-max").textContent =
             "$" + Math.round(svcScale("water_charge_per_acre").clamp).toLocaleString() + "+";
-          label.textContent = "Set aside — natural / undeveloped land";
+          label.textContent = "River valley, parks & undeveloped land";
           sw.style.background = `rgb(${rampSetAside().join(",")})`;
         } else if (state.svcDriver === "transit") {
           document.getElementById("legend-label").textContent =
@@ -7966,7 +7969,7 @@
           const clamp = svcScale("transit_dep_per_acre").clamp;
           document.getElementById("legend-max").textContent =
             clamp.toFixed(clamp < 10 ? 1 : 0) + "+";
-          label.textContent = "Set aside — natural / undeveloped land";
+          label.textContent = "River valley, parks & undeveloped land";
           sw.style.background = `rgb(${rampSetAside().join(",")})`;
         } else if (state.svcDriver === "bike") {
           document.getElementById("legend-label").textContent =
@@ -7975,7 +7978,7 @@
           const clamp = svcScale("bike_m_per_acre").clamp;
           document.getElementById("legend-max").textContent =
             Math.round(clamp).toLocaleString() + " m+";
-          label.textContent = "Set aside — natural / undeveloped land";
+          label.textContent = "River valley, parks & undeveloped land";
           sw.style.background = `rgb(${rampSetAside().join(",")})`;
         } else if (state.svcDriver === "roadscost") {
           document.getElementById("legend-label").textContent =
@@ -7983,7 +7986,7 @@
           document.getElementById("legend-min").textContent = "$0";
           document.getElementById("legend-max").textContent =
             "$" + Math.round(svcScale("cost_roads_ops_per_acre").clamp).toLocaleString() + "+";
-          label.textContent = "Set aside — natural / undeveloped land";
+          label.textContent = "River valley, parks & undeveloped land";
           sw.style.background = `rgb(${rampSetAside().join(",")})`;
         } else if (state.svcDriver === "roadslife") {
           document.getElementById("legend-label").textContent =
@@ -7991,7 +7994,7 @@
           document.getElementById("legend-min").textContent = "$0";
           document.getElementById("legend-max").textContent =
             "$" + Math.round(svcScale("cost_roads_life_per_acre").clamp).toLocaleString() + "+";
-          label.textContent = "Set aside — natural / undeveloped land";
+          label.textContent = "River valley, parks & undeveloped land";
           sw.style.background = `rgb(${rampSetAside().join(",")})`;
         } else if (state.svcDriver === "transitcost") {
           document.getElementById("legend-label").textContent =
@@ -7999,7 +8002,7 @@
           document.getElementById("legend-min").textContent = "$0";
           document.getElementById("legend-max").textContent =
             "$" + Math.round(svcScale("cost_transit_ops_per_acre").clamp).toLocaleString() + "+";
-          label.textContent = "Set aside — natural / undeveloped land";
+          label.textContent = "River valley, parks & undeveloped land";
           sw.style.background = `rgb(${rampSetAside().join(",")})`;
         } else if (state.svcDriver === "bikecost") {
           document.getElementById("legend-label").textContent =
@@ -8007,7 +8010,7 @@
           document.getElementById("legend-min").textContent = "$0";
           document.getElementById("legend-max").textContent =
             "$" + Math.round(svcScale("cost_bike_ops_per_acre").clamp).toLocaleString() + "+";
-          label.textContent = "Set aside — natural / undeveloped land";
+          label.textContent = "River valley, parks & undeveloped land";
           sw.style.background = `rgb(${rampSetAside().join(",")})`;
         } else {
           document.getElementById("legend-label").textContent = "Road metres per acre";
@@ -8066,7 +8069,7 @@
           ` (vs ${state.devMetric === "permits" ? "permits" : "homes"}, ${DEV_WINDOW_LABEL[state.devWindow]})`;
         document.getElementById("legend-min").textContent = "← less suitable, building";
         document.getElementById("legend-max").textContent = "suitable, quiet →";
-        label.textContent = "Set aside / non-residential — off-scale";
+        label.textContent = "Parks, undeveloped or non-residential — off-scale";
         sw.style.background = `rgb(${tc(SET_ASIDE_COLOR).join(",")})`;
         const rows = lrtLegendRow();
         document.getElementById("legend-cats").innerHTML = rows;
@@ -8128,7 +8131,7 @@
         document.getElementById("legend-min").textContent = "$0";
         document.getElementById("legend-max").textContent =
           grid ? cfg.fmt(gridScale().clamp) + "+" : cfg.legendMax;
-        label.textContent = "Set aside — natural / undeveloped land";
+        label.textContent = "River valley, parks & undeveloped land";
         sw.style.background = `rgb(${tc(SET_ASIDE_COLOR).join(",")})`;
       } else {
         // Money view. The denominator toggle relabels ("per acre" -> "per lot
@@ -8142,8 +8145,8 @@
           lot ? cfg.fmt(sc.clamp) + "+"
               : cfg.legendMax;
         label.textContent = lot
-          ? "Set aside, or too little parcel land"
-          : "Set aside — natural / undeveloped land";
+          ? "Parks & undeveloped, or too little parcel land"
+          : "River valley, parks & undeveloped land";
         sw.style.background = `rgb(${rampSetAside().join(",")})`;
       }
       document.querySelector("#legend .bar").style.background = legendGradient();

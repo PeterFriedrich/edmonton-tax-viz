@@ -1128,7 +1128,7 @@ body.budget #budget-btn { background: var(--accent); color: var(--ink-on-accent)
      this size, and shortening it would be shortening the attribution. */
   #about-menu { width: calc(100vw - 44px); max-width: 310px; }
   /* Keep the bottom-left cluster out of the bottom-right column. #legend's
-     width is set by its widest line ("Set aside — natural / undeveloped
+     width is set by its widest line ("River valley, parks & undeveloped
      land", ~282px), which at 390px runs clear under the Data & Methods and
      Display pods — they were sitting ON the legend text. Bounding the
      wrapper lets that line wrap to two rows instead; the gradient bar and

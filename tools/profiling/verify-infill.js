@@ -78,7 +78,7 @@ const check = (name, cond) => { (cond ? pass++ : fail++); console.log(`${cond ? 
   check('legend label mentions suitable/building', /suitable/i.test(chrome.label));
   check('legend ends are the two diverging labels', /suitable/i.test(chrome.min) && /suitable/i.test(chrome.max));
   check('aside (off-scale grey) row shown', chrome.asideShown);
-  check('aside labelled off-scale', /off-scale|set aside/i.test(chrome.asideLabel));
+  check('aside labelled off-scale', /off-scale/i.test(chrome.asideLabel));
   check('dev sub-metric picker shown (drives activity side)', chrome.devPickerShown);
   check('infill-plane layer present', chrome.layers.includes('infill-plane'));
   check('no dev-plane leaked in', !chrome.layers.includes('dev-plane'));

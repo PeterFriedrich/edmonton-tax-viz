@@ -83,7 +83,7 @@ Each is a separate call — some are worth *teaching*, some worth replacing.
 | id | term | on screen now | proposal | status |
 |---|---|---|---|---|
 | **J1** | mill rate | `…applying Edmonton's class-differential mill rates.` | Teach it once: *"different rates by property type — non-residential pays 3.2× the residential rate"*. The 3.2× (24.2229 vs 7.6254) is the interesting fact the jargon hides | open |
-| **J2** | set-aside | `Set aside / insufficient road base` (legend) | `River valley, parks & undeveloped`. Project-internal term that reached the legend; 55 occurrences in the file | open |
+| **J2** | set-aside | `Set aside — natural / undeveloped land` (legend), `Grey = set-aside land` (blurbs), `Set aside — {category} ({p}% of area)` (hover) | One noun everywhere: `river valley, parks or undeveloped land`, from F5 and the guide. Full table: §"J2 applied". "Set aside" reads as legally reserved; 25 of the 48 neighbourhoods are farmland or future growth | **drafted 2026-12-23, in PR, Peter's call** |
 | **J3** | assessment base | `0.08% of Edmonton's total assessment base` | `share of everything Edmonton taxes`. ⚠️ Live on the **public** site | open |
 | **J4** | lifecycle / operating **basis** | `lifecycle basis — upkeep plus eventual rebuilding…` | Drop "basis": `To run and eventually rebuild` / `To run it this year`. The explanatory clauses are already good; only the head noun is accountancy | **applied 2026-09-18** |
 
@@ -262,7 +262,7 @@ LAND test** (`SET_ASIDE_THRESHOLD`, `src/load_zoning.py`), not a tax threshold.
 Peter's first draft put the threshold on the tax, and that would have been false.
 Guards: `tests/test_load_zoning.py::test_ratio_set_aside_note_states_the_live_threshold`,
 `tools/profiling/verify-services-panel.js` (`ratioSetAside`, red on master).
-The noun matches **J2**'s proposed legend wording, which is still open.
+The noun matches **J2**'s.
 
 ### F6 — the exempt-land caveat on the split cuts — **DECIDED 2026-11-11** (Peter, S245); applied in per-cut PR 2 (S255, 2026-11-20)
 
@@ -519,10 +519,31 @@ All 150 public states read again, as text a resident meets (`verify-blurbs.js --
 |---|---|---|---|---|
 | **B20** | Ratio per fire event (full build), P1 | `what each neighbourhood pays the City, divided by its dispatched fire-department emergency events` | B14's wording: `tax at published rates, exempt property included, per dispatched fire-department emergency event` | **applied 2026-12-23** |
 
-**Read and left alone:** Change over time; the Residential P1 `pay the City` (0.4% of residential tax is on institutional zoning, against 16.3% of non-residential); the lifecycle blurb. **J2** ("set-aside") is still open and is the most repeated unexplained term: only Money's ground state explains it in the blurb.
+**Read and left alone:** Change over time; the Residential P1 `pay the City` (0.4% of residential tax is on institutional zoning, against 16.3% of non-residential); the lifecycle blurb. **J2** ("set-aside") was the most repeated unexplained term (drafted the same day, below).
 
 Already open elsewhere and on the public default blurb: **J1** (*"class-differential
 mill rates"*) and **J2** (*"set-aside"*, in every public blurb except Services: Roads).
+
+### J2 applied (2026-12-23) — "set aside" leaves every reader surface
+
+Status: **in PR, Peter's call.** "Set-aside" stays the pipeline's term (`is_set_aside`, the Methods notebook).
+
+| surface | now |
+|---|---|
+| legend swatch | `River valley, parks & undeveloped land` (same length as before) |
+| legend, lot / road / fire ratio | `Parks & undeveloped, or too little parcel land` / `… too little road` / `… too few events` |
+| legend, Infill (full build) | `Parks, undeveloped or non-residential — off-scale` |
+| Money blurb | `Grey = river valley, parks or undeveloped land, off the scale.` (lot: `Grey = parks, undeveloped land, or too little parcel land.`) |
+| other blurbs | `Grey = parks or undeveloped land.` (Ratio: `Grey = parks, undeveloped land, or too little road to measure.`) |
+| hover | `{p}% river valley, parks or undeveloped land`, plus `— off the scale` where the neighbourhood is grey |
+| compact readout | `Parks or undeveloped — off the scale` |
+
+The hover no longer names one category (`Future / Rural / Reserve`). The percentage covers both, so it was wrong
+on 9 neighbourhoods by 5 points or more: RIVER VALLEY WINDERMERE read 100% and is 69%.
+
+**Two sentences trimmed to stay under B5's 400:** the grid's azure note says `{n} azure cells have a quarter or more …
+which may be exempt` (was `are ones with …`, `tax-exempt`; amends BG1 and B13), and Services says `Other layers are
+neutral.` (was `Other checked layers draw neutral.`; amends BS1). The longest public state is 400.
 
 ---
 

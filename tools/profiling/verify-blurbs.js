@@ -170,7 +170,7 @@ const PUBLIC_VIEWS = ['money', 'development', 'services', 'ratio'];
         const cols = gridData.columns, col = cols[gridColKey()], fcol = cols[own] ?? -1;
         const want_n = fcol < 0 || !isRevenue(state.metric) ? 0 : gridData.cells.filter(
           c => c[col] > 0 && c[fcol] != null && c[fcol] >= GLASS_EXEMPT_MIN).length;
-        const said = plain.match(/([\d,]+) azure cells? (?:is|are)/);
+        const said = plain.match(/([\d,]+) azure cells? (?:has|have)/);
         const said_n = said ? Number(said[1].replace(/,/g, '')) : 0;
         if (said_n !== want_n) why.push(`says ${said_n} azure cells, ${want_n} flagged cells carry tax on this cut`);
       }
@@ -187,7 +187,7 @@ const PUBLIC_VIEWS = ['money', 'development', 'services', 'ratio'];
         if (state.devMetric === 'permits' && /dwelling units/.test(plain)) why.push('permits text names units');
       }
       if (s.lens === 'services' &&
-          Object.values(s.services).filter(Boolean).length > 1 !== /Other checked layers draw neutral/.test(plain))
+          Object.values(s.services).filter(Boolean).length > 1 !== /Other layers are neutral/.test(plain))
         why.push('neutral-layers note does not follow the checked set');
       if (why.length) bad.push(id + ': ' + why.join('; '));
       const row = { id, lens: s.lens, chars: plain.length, text: paras.map(p => p.replace(/\*\*/g, '')).join('\n\n') };

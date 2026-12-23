@@ -203,7 +203,7 @@ const check = (name, cond) => { (cond ? pass++ : fail++); console.log(`${cond ? 
   console.log('tooltip:', tips.active);
   check('tooltip shows "new homes / acre"', /new homes \/ acre/.test(tips.active));
   check('tooltip shows the dwelling-unit / permit count line', /new dwelling unit.*permit/.test(tips.active));
-  check('set-aside hood tooltip still shows "Set aside"', tips.saHtml.includes('Set aside'));
+  check('set-aside hood tooltip still says why it is unusual', /\d+% river valley, parks or undeveloped land/.test(tips.saHtml));
 
   // Legend gradient uses sqrt (non-linear stop positions).
   const gradSqrt = await page.evaluate(() => {

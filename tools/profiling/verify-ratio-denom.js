@@ -74,7 +74,7 @@ function check(name, ok, detail) {
   check('ratio: roads default active', c.active === 'roads' && c.ratioDenom === 'roads');
   check('ratio: roads title', c.title === 'Edmonton: Revenue per Road Metre', c.title);
   check('ratio: roads legend', c.legend === 'Revenue per road metre (log colour)', c.legend);
-  check('ratio: roads aside', c.aside === 'Set aside / insufficient road base', c.aside);
+  check('ratio: roads aside', c.aside === 'Parks & undeveloped, or too little road', c.aside);
 
   // 3. Roads legend anchors == independent p2.5/p97.5 of the roads kept subset.
   const roadsInd = await independent('road_m_per_acre', 5);
@@ -94,7 +94,7 @@ function check(name, ok, detail) {
     check('fire: active + state', c.active === 'fire' && c.ratioDenom === 'fire');
     check('fire: title', c.title === 'Edmonton: Revenue per Fire Event', c.title);
     check('fire: legend', c.legend === 'Revenue per fire event (log colour)', c.legend);
-    check('fire: aside', c.aside === 'Set aside / too few fire events', c.aside);
+    check('fire: aside', c.aside === 'Parks & undeveloped, or too few events', c.aside);
     check('fire: blurb says demand-not-coverage', /Demand,\s*not response coverage/.test(c.blurb));
     const fireInd = await independent('fire_events_per_acre', 0.005);
     check('fire legend min == p2.5',

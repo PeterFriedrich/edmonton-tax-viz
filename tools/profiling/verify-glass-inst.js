@@ -165,7 +165,7 @@ const check = (name, ok, detail) => {
         count: glassInstCount(),
         blurbText: document.getElementById('title-p').textContent,
         blurbN: Number(((document.getElementById('title-p').textContent
-          .match(/([\d,]+) azure cells? (?:is|are)/) || [])[1] || '0').replace(/,/g, '')),
+          .match(/([\d,]+) azure cells? (?:has|have)/) || [])[1] || '0').replace(/,/g, '')),
       };
     }, [cut, own]);
     console.log(`${cut}:`, JSON.stringify(c));
