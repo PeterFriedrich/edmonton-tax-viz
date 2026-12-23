@@ -489,6 +489,32 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 | legend | label `% of permitted floor area built` (locked S278); classes `Up to 15%` · `Up to 20%` · `Up to 25%` · `Up to 35%` · `Up to 100%` · `Over 100%` · `Not known` ("Limit not known" would be wrong for a cell greyed by a missing built floor area) |
 | tooltip | `Built {b} of {p} permitted ({s}%)` (locked S278); muted, when `far_est_frac` > 0: `Permitted figure estimated for {p}% of it: small-scale zones set no FAR limit, so site coverage × storeys stands in`; grey cells: `No built floor area recorded on the known land — not coloured`, or floor area's two grey lines |
 
+### Fresh read of the public blurbs (2026-12-23, S312) — **all PROPOSED, awaiting Peter**
+
+All 150 public states read again, as text a resident meets (`verify-blurbs.js --dump`, build of `66ba4b4`; all its checks pass). The figures were not re-derived; `FINDINGS_blurb_claims.md` §3 did that. Every draft was substituted into the dump and measured: the longest state would be 399 characters. Drafts are written in the dark-theme word (B9).
+
+**The sentence says something untrue or contradicts the map**
+
+| id | where | on screen now | problem | proposal | status |
+|---|---|---|---|---|---|
+| **B10** | Services: Roads, P2 | `Brighter means more road to maintain` | Colour is metres **per acre**. By served data, 30% of neighbourhood pairs rank the opposite way by total metres: WINDERMERE has the most road and is 197th of 355 on this map | `Brighter means more road per acre to maintain` | proposed |
+| **B11** | Roads cost, P3 | `Operating only, so a floor: rebuilding is the lifecycle layer, with one lane charged per street.` | Reads as if the *lifecycle* layer charges one lane. It is this layer that does | `Operating only, so a floor: one lane charged per street; rebuilding is in the lifecycle layer.` | proposed |
+| **B12** | Development grid, P1 (the default Development state) | `New homes per acre` / `New residential permits per acre` | P2 and the legend say per 100 m cell, and that is what draws | `New homes per 100 m cell` / `New residential permits per 100 m cell` | proposed |
+| **B13** | Money grid P3, Ratio P3 | `which the roll may not levy` | The roll lists property; the City levies. Amends wording Peter approved in BG1 and BR1 | grid: `which may be tax-exempt`; Ratio: `institutional land that may be exempt` | proposed |
+| **B14** | Ratio, P1 | `what each neighbourhood pays the City, divided by its metres of collector and local road` | Money dropped this unqualified claim on Total (BM1, 2026-11-13); Ratio uses the same numerator. 8.0% of the modelled tax is on institutional zoning, and 135 neighbourhoods carry 5–25% with no azure to flag it | `tax at published rates, exempt property included, per metre of collector and local road` (fits only with B13) | proposed |
+
+**True, but hard to read**
+
+| id | where | on screen now | proposal | status |
+|---|---|---|---|---|
+| **B15** | Money grid, P1 | `property points binned to squares`; `Value per acre` where the neighbourhood blurb says `Assessed value per acre` | `each property's tax is counted in the square it sits in` (Value: `each property's value …`); `Assessed value per acre`. The second is `legendLabel`, so the legend moves too | proposed |
+| **B16** | Money grid, P2 | `Taller, brighter spikes are higher` / `Brighter cells are higher` | `Taller, brighter spikes mean more per acre` / `Brighter cells mean more per acre` | proposed |
+| **B17** | Money and grid, linear colour | `colour is linear — true magnitude, clamped at the top` | `colour is linear, up to a cap` | proposed |
+| **B18** | Development, P1, every state | `Where the city is growing, not what it pays.` ("it" reads as the City) | `This shows growth, not tax.` | proposed |
+| **B19** | Development neighbourhood, P2 | `Brighter neighbourhoods added more.` | `Brighter neighbourhoods added more per acre.` B10's slip, but mild: 3–4% of pairs invert | proposed |
+
+**Read and left alone:** Change over time; the Residential P1 `pay the City` (0.4% of residential tax is on institutional zoning, against 16.3% of non-residential); the lifecycle blurb. **J2** ("set-aside") is still open and is the most repeated unexplained term: only Money's ground state explains it in the blurb.
+
 Already open elsewhere and on the public default blurb: **J1** (*"class-differential
 mill rates"*) and **J2** (*"set-aside"*, in every public blurb except Services: Roads).
 
