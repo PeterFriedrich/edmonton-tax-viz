@@ -335,8 +335,8 @@ def check_mill_rate_values(timeout=60):
     mismatched, absent, checked = [], [], 0
     for cls, rates in local.items():
         for key, value in rates.items():
-            # `_assumed`, `_note` etc. record a DERIVED value and its reasoning;
-            # there is nothing upstream to compare them to.
+            # `_assumed`, `_source` etc. say where a rate this dataset lacks came
+            # from; there is nothing upstream to compare them to.
             if key.startswith("_"):
                 continue
             published = upstream.get((pinned, cls, RATE_TYPES[key]))
@@ -354,9 +354,9 @@ def check_mill_rate_values(timeout=60):
                 f"authority — `docs/RUNBOOK.md` §1 step 2.")
     note = f"All {checked} {pinned} rates match `pwis-wc4c` exactly."
     if absent:
-        # Farmland is the standing case: no row is published and the file says so.
-        note += (f" {len(absent)} carried locally with nothing published to compare "
-                 f"({', '.join(absent)}) — see the `_assumed` note beside each.")
+        # Farmland is the standing case: the dataset has no row and the file says so.
+        note += (f" {len(absent)} carried locally with no `pwis-wc4c` row to compare "
+                 f"({', '.join(absent)}) — see the `_source` or `_assumed` note beside each.")
     return (OK, "Mill rate values", note)
 
 

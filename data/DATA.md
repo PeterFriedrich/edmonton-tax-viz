@@ -479,13 +479,13 @@ the world* should still come from `data/raw/`, for the reason §14 records.
 
 **File:** `data/mill_rates.json` *(curated extract — see provenance inside)*
 **Source:** [Edmonton Open Data](https://data.edmonton.ca/resource/pwis-wc4c.json) — dataset ID `pwis-wc4c` ("Property and Education Tax Rates (2014 onward)")
-**Format:** Socrata JSON/SODA API (live; updated annually — 2026 rates published 2026-04-29, and **PRE-STAGED in `mill_rates.json` since 2026-08-06**, inert until `ASSESSMENT_YEAR` rolls)
+**Format:** Socrata JSON/SODA API (live; updated annually — 2026 rates published 2026-04-29, in `mill_rates.json` since 2026-08-06, and the year now billed)
 **Units:** amount per **$1,000** of assessed value (mills); also published per-dollar
 **Licence:** Open Government Licence – City of Edmonton
 
 Columns: `tax_year`, `tax_rate_type` (Municipal / Education / Education Requisition Allowance), `assessment_class`, `amount_per_1_000_of_assessed_value`, `amount_per_dollar_of_assessed_value`.
 
-**2025 Municipal rates (per $1,000)** — the year matching our assessment snapshot:
+**2025 Municipal rates (per $1,000)** — the previous roll year, not the one billed now (2026 is in `mill_rates.json`):
 
 | Tax Class | Municipal mill rate |
 |-----------|---------------------|
@@ -499,8 +499,9 @@ Non-residential is ~3.2× residential — this class differential is the basis o
 ### Known Quirks
 
 - **Join on assessment `Tax Class`** (clean 4-value field). Rate-table class names use spaces (`Non Residential`); some historical years use a hyphenated `Non-Residential` — normalize on load.
-- **No 2025 Farmland rate published.** The source dropped a separate Farmland class in 2025. Municipal Farmland == Municipal Residential in every year 2014–2024, so `mill_rates.json` sets 2025 Farmland municipal = Residential (7.6254) as a **flagged assumption**, not authoritative. Low impact (509 farmland parcels).
-  - ⚠️ **That assumption is now ON SCREEN** (2026-08-01): the mill-rate pod prints "Farmland rate assumed" beside the rates. It is driven by the **`_assumed` key in this file**, which `generate_status.py` turns into a list in `status.json` — so **adding a real 2025+ Farmland row with no `_assumed` key silently and correctly retires the caveat**. Do not delete the key to "clean up"; deleting it claims the rate was published.
+- **2026 Farmland is published, but only in the bylaw.** `pwis-wc4c` has no Farmland row from 2025 on. Signed Bylaw 21442, Schedule A's municipal table (p. 10, eSCRIBE DocumentId 295439), prints 0.0077419 per $1, equal to our 7.7419 per $1,000. The 2026 block therefore carries a `_source` key, not `_assumed`. The other four municipal rates in that table match ours too (Peter read all five against the PDF, 2026-12-23).
+- **No 2025 Farmland rate in the dataset, and the 2025 bylaw has not been read.** The source dropped a separate Farmland class in 2025. Municipal Farmland == Municipal Residential in every year 2014–2024, so `mill_rates.json` sets 2025 Farmland municipal = Residential (7.6254) as a **flagged assumption**, not authoritative. Low impact (509 farmland parcels).
+  - ⚠️ **An `_assumed` rate shows ON SCREEN** (2026-08-01): the mill-rate pod prints "Farmland rate assumed" beside the rates when the billed year has one (2026 doesn't). It is driven by the **`_assumed` key in this file**, which `generate_status.py` turns into a list in `status.json` — so **a Farmland row with a `_source` key and no `_assumed` key silently and correctly retires the caveat**. Do not delete the key to "clean up"; deleting it claims the rate was published.
 - ⚠️ **This file now feeds the FRONT END, not just the pipeline** (2026-08-01). `generate_status.py` copies the current year's municipal rates into `web/data/status.json` as `municipal_rates`, which the mill-rate pod renders. Rates are never typed into `web/index.html`. Consequence for the January roll: adding a year here is still the single edit, but the committed `status.json` only picks it up when the refresh runs — `tests/test_generate_status.py` asserts the committed manifest matches what the generator would write, so a drift fails the suite rather than shipping stale rates.
 - Rate-type label changed over time: older years (2014–2018) use `Municipal Tax Rate` / `Education Tax Rate`; 2019+ use `Municipal` / `Education`. Only 2019+ form is needed for 2025.
 - `Mature Area Derelict Residential` and `Transitional Residential` exist as rate classes but not as assessment `Tax Class` values — unused by the Tax-Class join.

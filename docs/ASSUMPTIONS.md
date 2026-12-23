@@ -38,7 +38,7 @@ this table stops existing. Section citations to `.md` files are checked by
 
 | # | Premise | Status | Size | Build | Evidence |
 |---|---|---|---|---|---|
-| B1 | 2025+ Farmland municipal rate = Residential (no Farmland rate published since 2025; equal every year 2014–2024) | SUPPORTED | low (farmland parcel count in DATA.md §4) | public | `data/mill_rates.json` `_assumed`; DATA.md §4 |
+| B1 | 2025 Farmland municipal rate = Residential (no row in the City's dataset, 2025 bylaw not read; equal every year 2014–2024 and in 2026). 2026, the year billed, is no longer assumed: signed Bylaw 21442 prints it | SUPPORTED | none on the current map; low if 2025 is billed again (farmland parcel count in DATA.md §4) | public | `data/mill_rates.json` `_assumed` (2025), `_source` (2026); DATA.md §4 |
 | B2 | `bikeway_ops` source denominator: per what kind of km is unknown | UNVERIFIED | unknown | full | `data/city_unit_costs.json` `bikeway_ops`; DATA.md §13 |
 | B3 | `bikeway_capital` source denominator: route-km or lane-km is unstated | UNVERIFIED | unknown | full | `data/city_unit_costs.json` `bikeway_capital`; DATA.md §13 |
 | B4 | The road snow rate is blended over a network that includes arterials, so the local-road term is likely a little high | ACCEPTED | unmeasured; direction known (high) | public | DATA.md §13 |
