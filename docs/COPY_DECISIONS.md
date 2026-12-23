@@ -350,7 +350,7 @@ these count.
 | P2, neighbourhood | `Brighter neighbourhoods added more. Colour is square-root scaled, so a few fast-growing areas don't wash out the rest.` (S201 F5; was "dense-infill") |
 | P2, grid | `Each 100 m cell counts new homes permitted there` (Permits: `new permits issued there`) `— brighter is more. Colour is square-root scaled.` |
 | P3, neighbourhood | `Undeveloped greenfield land is coloured here, not greyed: it is where much new building lands.` |
-| P3, grid | ~~`~{pct}% of the {n} aren't on the grid yet (the newest permits lag geocoding); they still count in the neighbourhood view.`~~ → **2026-12-23 (T-15, in PR, awaiting Peter):** `~{pct}% of the {n} have no map coordinates in the City's data, so they're not on the grid; the neighbourhood view counts them.` No "yet" and no "lag": 51% of the default window's gap is 2009–2020 permits, and the gap has not been filling in (`FINDINGS_roads_release.md` §10 D1). The full-only industrial blurb drops its "yet" too. Guarded by `verify-development.js` |
+| P3, grid | ~~`~{pct}% of the {n} aren't on the grid yet (the newest permits lag geocoding); they still count in the neighbourhood view.`~~ → **2026-12-23 (T-15, applied, #1002):** `~{pct}% of the {n} have no map coordinates in the City's data, so they're not on the grid; the neighbourhood view counts them.` No "yet" and no "lag": 51% of the default window's gap is 2009–2020 permits, and the gap has not been filling in (`FINDINGS_roads_release.md` §10 D1). The full-only industrial blurb drops its "yet" too. Guarded by `verify-development.js` |
 
 **Dropped, and where each piece still lives:**
 - *"counted where construction was permitted"*: it is implied by "issued building permits".
@@ -414,7 +414,7 @@ The camera flip re-renders the blurb through `currentBlurb()` (from `syncMode`),
 | service | P1 | P3 |
 |---|---|---|
 | Roads | `**Road metres per acre**: how much city-maintained collector and local road each neighbourhood has per acre of land.` | — |
-| Roads cost | `**Road operating cost per acre**: modelled yearly upkeep of collector and local roads at our rates: $5,970 per lane-km of maintenance (from the City's 2017 roads-maintenance budget) plus $3,350 of snow and ice.` (**2026-12-23, T-14, in PR, awaiting Peter:** was "(the City's 2017 roads-maintenance budget)", which read as a City rate; "at our rates" covers the snow half too, also our division) | `Operating only, so a floor: rebuilding is the lifecycle layer, with one lane charged per street.` |
+| Roads cost | `**Road operating cost per acre**: modelled yearly upkeep of collector and local roads at our rates: $5,970 per lane-km of maintenance (from the City's 2017 roads-maintenance budget) plus $3,350 of snow and ice.` (**2026-12-23, T-14, applied, #1002:** was "(the City's 2017 roads-maintenance budget)", which read as a City rate; "at our rates" covers the snow half too, also our division) | `Operating only, so a floor: rebuilding is the lifecycle layer, with one lane charged per street.` |
 | Roads cost — lifecycle | `**Road lifecycle cost per acre**: modelled yearly cost to run and rebuild collector and local roads, $50 per metre per year: the City's $600,000 upkeep plus $1,900,000 renewal per km over a 50-year life.` | `One citywide rate: not what the City spends here, nor a funding gap. More in Data & Methods.` |
 
 P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*. (Roads cost drops "per acre", 2026-12-23, to stay under B5's 400; P1 says it in bold.) For Roads it is *"Brighter means more road to maintain; colour is linear. Arterials show neutral grey: every kind of development shares them, so they are left out. Grey neighbourhoods = set-aside land."* (S201 F6 added the last sentence)
@@ -430,7 +430,7 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 - *"calibrated to local residential roads, so collectors are understated"*;
 - *"a 1960s street and a 2015 one cost the same"*.
 
-**`about-modelled-roads`, who made the rate** (2026-12-23, T-14, in PR, awaiting Peter): the City published the budget; the division and the lane-km reading are ours (`FINDINGS_roads_release.md` §7).
+**`about-modelled-roads`, who made the rate** (2026-12-23, T-14, applied, #1002): the City published the budget; the division and the lane-km reading are ours (`FINDINGS_roads_release.md` §7).
 - *"one published citywide cost per kilometre applied to"* → *"one citywide cost per kilometre, worked out from City figures and applied to"*.
 - *"the operating figures are published per lane-kilometre"* → *"the operating rate is our own division of City totals by a network length we read as lane-kilometres"*.
 
