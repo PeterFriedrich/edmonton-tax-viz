@@ -505,7 +505,6 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **T-18. Does not block: close "50 or 25 years" as keep 50.** The City page's own 3% and 6% figures fit only the long life. Closes the older "PETER'S CALL — the road service life" item if Peter agrees. Findings §4.
 - **T-19. Does not block: the three Services maps are one picture** (cost maps identical to 2.6×10⁻⁶ of range). Accept, or say so in one clause. Findings §2.
 - **T-20. Does not block: size ASSUMPTIONS A9 per neighbourhood**, not only citywide, in `notebooks/verified/03_assumptions.py`. Arterials are over half the road in 49 published neighbourhoods. A code change, so propose first. Findings §5.
-- **T-21. Does not block: refresh the stale share-of-levy figures in live docs** (9.0% → 8.2% median lifecycle; 1.68% → 1.5% operating; 9 → 8 above 100%). Docs only. Findings §6.
 - **T-22. Does not block: HOLLICK-KENYON's units since 2009 are 10.3% low by geocode** (582 → 642; one 60-unit 2012 permit named `HOLLICK-KENYON, BRINTNELL, MILLER, BRINTNELL`). Place it, or accept. Another 387 units cannot be placed by geocode: RUTHERFORD or HERITAGE VALLEY TOWN …
 - **T-23. [recorded 2026-11-13: `DATA_ISSUES.md` §9, `DATA.md` corrected; send is Peter's — draft `docs/DRAFT_bug_report_permit_geocoding.md`] Does not block: record and report the geocoding drop.** New-construction permits issued since February 2025 are 21–44% geocoded, with no …
 

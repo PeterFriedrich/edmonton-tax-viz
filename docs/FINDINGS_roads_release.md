@@ -271,6 +271,26 @@ The numbers behave as a magnitude.
 - Docs written on earlier vintages quote 9.0% and 1.68%/1.7% medians and "9
   lifecycle above 100%". Today's figures are 8.2%, 1.5% and 8. None of these is
   on a public surface.
+  **Corrected 2026-12-23: for the two medians this is not a vintage change.** The older docs
+  count all 406 neighbourhoods; the table above counts the 358 not set aside.
+  Each figure is right for its own population. Medians of cost ÷
+  `revenue_per_acre`, recomputed from the served file at each commit:
+
+  | Served file | Lifecycle, all 406 | Lifecycle, 358 | Operating, all 406 | Operating, 358 |
+  |---|---|---|---|---|
+  | 2026-09-07 (`0961d28`) | 9.01% | 8.22% | 1.68% | 1.53% |
+  | 2026-09-28 (`eed5555`) | 9.00% | 8.45% | 1.68% | 1.57% |
+  | 2026-11-09 (`2eaed4e`, this audit) | 9.04% | 8.24% | 1.69% | 1.54% |
+  | 2026-12-21 (`237e2e3`) | 9.12% | 8.66% | 1.70% | 1.61% |
+
+  - Only the count above 100% changed with the data: 9 → 8 by 2026-09-28, all
+    of them set aside.
+  - The 358 median moves in steps because few neighbourhoods read between about
+    8.3% and 8.6%, and the median sits at that gap. It went from 8.24% to
+    8.66% between the 2026-11-09 and 2026-11-23 files, when only eight of the
+    406 moved by more than 1% on either side of the ratio (the largest is
+    VIRGINIA PARK, an account missing from the City's roll, issue #818). Quote
+    it as "between 8% and 9%".
 
 **Sharpest argument against.** The panel still has break-even chrome: the bar
 fills at 100% and turns amber beyond it (recorded as deliberate, DECISIONS
@@ -334,7 +354,7 @@ worth a decision first; it is still a call, not a defect.
 | 5 | Three Services maps are one picture. Accept, or say so in one clause | Does not block | 0 neighbourhoods move. Saves a reader comparing two identical maps |
 | 6 | The S202 set-aside boundary split | Does not block (carried) | 5 published neighbourhoods above 5%, ARGYLL +9.2% |
 | 7 | Size ASSUMPTIONS A9 per neighbourhood, not only citywide | Does not block | A weekly row in `notebooks/verified/03_assumptions.py`; a code change, so propose first |
-| 8 | Refresh the share-of-levy figures quoted in older docs (9.0% → 8.2%; 1.68% → 1.5%; 9 → 8 above 100%) where a live doc still cites them | Does not block | Docs only |
+| 8 | Refresh the share-of-levy figures quoted in older docs (9.0% → 8.2%; 1.68% → 1.5%; 9 → 8 above 100%) where a live doc still cites them. **Closed 2026-12-23:** the medians differ by population, not vintage (§6 correction), so nothing is refreshed | Does not block | Docs only |
 
 From the Development appendix (§10):
 

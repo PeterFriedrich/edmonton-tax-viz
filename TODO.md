@@ -301,9 +301,6 @@ item says whether it is worth settling first.
   citywide, in `notebooks/verified/03_assumptions.py`. Arterials are over
   half the road in 49 published neighbourhoods. A code change, so propose
   first. Findings §5.
-- [ ] **T-21. Does not block: refresh the stale share-of-levy figures in live
-  docs** (9.0% → 8.2% median lifecycle; 1.68% → 1.5% operating; 9 → 8 above
-  100%). Docs only. Findings §6.
 - [ ] **T-22. Does not block: HOLLICK-KENYON's units since 2009 are 10.3% low by
   geocode** (582 → 642; one 60-unit 2012 permit named `HOLLICK-KENYON,
   BRINTNELL, MILLER, BRINTNELL`). Place it, or accept. Another 387 units
@@ -3791,6 +3788,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-21. Does not block: refresh the stale share-of-levy figures in live docs** — CLOSED 2026-12-23 · `docs/TODO_archive.md`
 
 - [x] **T-2. Compare mill-rate VALUES in the monthly digest (Money-path checks F2 = published-numbers T1b M4′, open since 2026-09-15; code PR).** — CLOSED 2026-12-23 · `docs/TODO_archive.md`
 

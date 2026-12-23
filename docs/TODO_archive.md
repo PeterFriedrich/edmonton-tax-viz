@@ -8,6 +8,12 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-21. Does not block: refresh the stale share-of-levy figures in live
+  docs** (9.0% → 8.2% median lifecycle; 1.68% → 1.5% operating; 9 → 8 above
+  100%). Docs only. Findings §6. **Closed 2026-12-23: misdiagnosed.** The
+  medians differ by population (all 406 neighbourhoods against the 358 not set
+  aside), not by vintage, so nothing was refreshed; R14 now names the 358.
+
 - [x] **T-2. Compare mill-rate VALUES in the monthly digest (Money-path checks F2 = published-numbers T1b M4′, open since 2026-09-15; code PR).** A 2026 Residential rate 10% wrong passes every check (worst hood +9.99%, under the delta guard's 10%). `vintage_report.check_mill_rates` compares years only; add the pinned year's five class rates from `pwis-wc4c` vs `data/mill_rates.json`. ✅ **CLOSED 2026-12-23: already built.** `check_mill_rate_values` has done this since 2026-09-17 (S167); a 10% wrong Residential rate returns ACTION.
 
 - [x] **Owner runs (C3, the human mill-rate check):** `fill /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv by eye from the signed 2026 mill-rate bylaw` (the 5 municipal rates, as printed, with the page; the PDF is `pdfs/295439.pdf` in the laptop's clone of `civic-docs-index-data`; see that folder's README.md; cut from 18 on 2026-12-23), then tell the report session — the C3 human check, which blocks release; this session hashes the sheet and compares it with `data/mill_rates.json` · confirm: `awk -F, 'NR>1 && $3=="" && $5==""' /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv | wc -l` prints 0 · release-blocking · since 2026-11-25 ✅ **DONE 2026-12-23, by another route.** Peter checked the five rates on p. 10 of the signed PDF against `civic-docs-index`'s OCR text, from a list of expected values, and accepted that as C3. Not a blind entry; the sheet stays unfilled. Receipt: `c3_receipt.md` in the same folder. 2026 rates only: 2027 needs its own check.
