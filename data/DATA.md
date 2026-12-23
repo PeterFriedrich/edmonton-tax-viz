@@ -332,6 +332,26 @@ Sources checked 2026-08-08: [City of Edmonton — Grants in Lieu of Taxes](https
   at River Valley / Anthony Henday greenfield edges. Low FAR = underused. Ships
   in the neighbourhood geojson (`far`, SLIM). See `docs/SPEC_development.md`
   Lens B for the proxy decision + the low-FAR park/greenfield caveat.
+- **`Total Gross Area`: null and zero are different (measured 2026-12-23, T-132).**
+  Null means a building with no floor area published: all 4,871 null accounts have a
+  `year_built`, all are Non Residential, median value $1.44M. Zero mostly means no
+  building: 92% of zero Non Residential accounts and all but 2 zero Residential ones have no
+  `year_built`, and in RS their median value is $40 per m² of lot against $790 for
+  built lots. The exception is zero with a `year_built` (28% of zero Other Residential,
+  8% of zero Non Residential), which is a gap like null.
+
+  | Tax class | Accounts | Null | Zero | 10 m² or less | Null, share of value |
+  |---|---|---|---|---|---|
+  | Non Residential | 23,214 | 21.0% | 40.0% | 0.2% | 28.6% |
+  | Other Residential | 4,396 | 0% | 23.7% | 0.1% | 0% |
+  | Residential | 411,603 | 0% | 2.2% | 0.6% | 0% |
+  | Farmland | 511 | 0% | 98.6% | 0% | 0% |
+
+  `load_property_info` turns both into NaN, so the pipeline can't tell them apart.
+  Null accounts sit mostly on industrial land, whose permitted scale isn't entered, so
+  Room to build barely sees them (ASSUMPTIONS B11); the neighbourhood `far` does (B12).
+  Values of 10 m² or less (WEM = 2) pass the `> 0` filter: 11 coloured Room to build
+  cells hold one. Not a confirmed City defect.
 - **Condo `lot_size` semantics are INCONSISTENT (confirmed 2026-07-04)** — at the
   3,002 lat/long points holding multiple units, `lot_size` is sometimes the parcel
   size duplicated on every unit (summing overcounts the land), sometimes per-unit

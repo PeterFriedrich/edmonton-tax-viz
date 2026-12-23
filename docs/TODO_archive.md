@@ -10,6 +10,11 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 - [x] **T-45. F4 copy — held for a cross-model read** (Peter, S201): *(CLOSED 2026-12-23, Peter: the S242 audit re-checked the numbers, and T-15, PR #1002, replaced the sentence without the lag claim, so the §4 draft is moot.)* Development grid "(the newest permits lag geocoding)" — half the Since-2009 units gap is 2009–20 apartments never geocoded. Get another model to re-check the numbers in findings §2 F4, then pick the wording (draft in §4). F3, F5, F6 applied S201.
 
+- [x] **T-132. Closed 2026-12-23: ASSUMPTIONS B11 sized by tax class.** Room to
+  build is barely affected (117 of 24,460 coloured cells change class). The
+  same gap is large in the neighbourhood `far`, now row B12 and T-136. Class
+  table in `data/DATA.md` §2.
+
 - [x] **T-14. SETTLE BEFORE RELEASE (copy, Peter): three sentences credit the City
   with the operating rate and its unit.** The Roads cost blurb's "$5,970 per
   lane-km of maintenance (the City's 2017 roads-maintenance budget)", and
