@@ -84,10 +84,13 @@ invariants:
 - [The current assessment roll is published under the wrong coverage year](https://peterfriedrich.github.io/edmonton-tax-viz/notebooks/roll-year-metadata.html)
   — `q7d6-ambg`'s `Period of Coverage` says 2025; the rows are the 2026 roll.
 - [Whole buildings are missing from the 2024 slice of the Historical roll](https://peterfriedrich.github.io/edmonton-tax-viz/notebooks/historical-2024-gap.html)
-  — 2,448 accounts across 188 neighbourhoods, 29 addresses losing every account.
+  — 2,448 accounts across 188 neighbourhoods are missing from the 2025 slice,
+  nearly all of them from 2024 too; 29 addresses lose every account.
 - [What public data can and cannot say about tax-exempt property](https://peterfriedrich.github.io/edmonton-tax-viz/notebooks/exemption-uncertainty.html)
   — sizing a ~$15B gap, and why public data cannot resolve it.
 - [Edmonton's open data covers two school authorities, not all of them](https://peterfriedrich.github.io/edmonton-tax-viz/notebooks/school-coverage-gap.html)
+- [Edmonton's building permits put several neighbourhoods in a one-neighbourhood field](https://peterfriedrich.github.io/edmonton-tax-viz/notebooks/permit-neighbourhood-list.html)
+  — a comma-joined list in `24uj-dj8v`, in the name and the numeric id alike.
 
 Sources are under `notebooks/standalone/`; the register of known issues and
 whether anyone has been told is `docs/DATA_ISSUES.md`.
