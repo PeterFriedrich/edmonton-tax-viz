@@ -203,7 +203,7 @@ froze the **2026 roll under the label 2025**.
 | `data/temporal_archive.json`, RESIDENTIAL | **$162.255B** | $162.264B |
 
 Both archive entries best-fit FIR **2026** (+1.17% / +1.18%) and miss 2025 by
-+9.5%. They are the same roll captured four weeks apart: 343 of 406 hoods are
++9.5%. They are the same roll captured four weeks apart: 342 of 406 hoods are
 byte-identical and the citywide total moves **+0.0021%**, against a historical
 year-on-year range of −2.05% to +16.10%.
 

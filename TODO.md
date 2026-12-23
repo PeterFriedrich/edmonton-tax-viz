@@ -1225,6 +1225,15 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
 
 ### Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/archive/2026-12-18-s305.md` §2)
 
+- [ ] **T-137. The reports page says 2,448 accounts are missing from the 2024
+  slice; that is the 2025 count** (found S316, answering `portfolio`). 2,322 are
+  flagged in 2024; 2,448 is the total absent from 2025, about 2,317 of them in
+  both years (`docs/FINDINGS_upstream_defect_claims.md` F2). `README.md` is fixed.
+  Left: `web/notebooks/index.html` and, if it says the same, the
+  `historical-2024-gap` notebook (report session's files). Also check, not yet
+  done: the July 2026 Downtown figures ("$1.35B", "-24%, not -31%") treated the
+  current roll as 2025, and it was the 2026 roll. See whether any live doc or
+  page still states them for 2025.
 - [ ] **T-136. Neighbourhood `far` counts buildings with no recorded floor area
   as unbuilt** (ASSUMPTIONS B12, found by T-132). 29 of the 355 neighbourhoods
   Infill scores have over half their lot land in that state, all of them
