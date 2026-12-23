@@ -1262,15 +1262,6 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
   identify the two, look for others like them, then record the blind spot on
   A1/A2.
 
-### Testing pilot pick 5, second half (OPEN 2026-12-22 S308, Peter's yes; `docs/FINDINGS_test_estate.md` §8)
-
-- [ ] **T-134. Falsifiers for the two browser gates, in CI.** `verify-smoke.js`
-  and `verify-blurbs.js` can be made to always exit 0 with the suite green. Add
-  a `url-state` shard that runs both against deliberately broken pages and
-  requires the named check to go red. Broken inputs that already work, and the
-  wiring to change: `session-summary/2026-12-22-s308.md` §3 and §4. The first
-  half (gate wiring, the notebook runner) is PR #997.
-
 ### Cost-side data gaps (OPEN 2026-11-16, S248, `docs/SPEC_cost_gaps.md`)
 
 - [ ] **T-64. Read the two road-cost council documents** (fetched 2026-11-24 by `civic-docs-index`; text in its private repo at `/home/opc/civic-docs-index/data/raw/private/text/`, never copy it into this public repo): `164273.txt` (*Completed NRP Projects 2009–2022*, complete). `286947` is only the cover report for OCA03356; the audit itself is DocumentId **286336**, fetched 2026-11-27 (19 pages, same folder; `git -C /home/opc/civic-docs-index/data/raw/private pull -q` first). Both are now in hand. `civic-docs-index` search also finds them: `cd /home/opc/civic-docs-index && .venv/bin/python -m src.search --id 286336`. They are the last unread sources for the reconstruction sub-asset split, the one fact between the NRP cross-check and a usable lifecycle rate (§3.1).
@@ -3813,6 +3804,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-134. Falsifiers for the two browser gates, in CI.** — 2026-12-22 · `docs/TODO_archive.md`
 
 - [x] **T-29. 3. Count tests whose expected value was copied from the code's own output — MEASURED, 0 in pytest (S304).** — 2026-12-15 · `docs/TODO_archive.md`
 
