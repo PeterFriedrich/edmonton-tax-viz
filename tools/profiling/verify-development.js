@@ -390,7 +390,7 @@ const check = (name, cond) => { (cond ? pass++ : fail++); console.log(`${cond ? 
         topFillSaturates: cellsLayer.props.getFillColor(top).join() === rampColorAt(1).join(),
         elevLinear: Math.abs(cellsLayer.props.elevationScale * maxV - 2500) < 1,
         legend: document.getElementById('legend-label').textContent,
-        blurbDiscloses: /geocod/i.test(document.getElementById('title-p').textContent),
+        blurb: document.getElementById('title-p').textContent,
         planeNeutral: ids.includes('dev-neutral-plane') && !ids.includes('dev-plane'),
         sliderShown: getComputedStyle(document.getElementById('prism-row')).display !== 'none',
       };
@@ -402,7 +402,11 @@ const check = (name, cond) => { (cond ? pass++ : fail++); console.log(`${cond ? 
     check('grid on: top cell saturates the ramp (sqrt colour)', grid.topFillSaturates);
     check('grid on: height linear, peak 2500 m at the max cell', grid.elevLinear);
     check('grid on: legend flips to per-100m-cell', /per 100 m cell/.test(grid.legend));
-    check('grid on: blurb discloses geocode coverage', grid.blurbDiscloses);
+    check('grid on: blurb says how many have no location',
+      /~\d+% of the homes have no location in the City's data/.test(grid.blurb), grid.blurb);
+    // T-15: the gap is not filling in, and half of it is 2009-2020 permits.
+    check('grid on: blurb does not promise the gap will close',
+      !/\byet\b|\blag/i.test(grid.blurb), grid.blurb);
     check('grid on: opacity slider shown', grid.sliderShown);
 
     if (chrome.hasDevWindow) {

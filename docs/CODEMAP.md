@@ -2,7 +2,7 @@
 
 **Generated — do not hand-edit.** `python tools/codemap.py`
 
-`web/index.html` is a single ~9,690-line file holding the whole front end. This is the lookup table for it: jump to a symbol's range instead of scanning. **Line numbers go stale on the next edit — regenerate rather than citing them.** Prose should still name symbols, not lines.
+`web/index.html` is a single ~9,689-line file holding the whole front end. This is the lookup table for it: jump to a symbol's range instead of scanning. **Line numbers go stale on the next edit — regenerate rather than citing them.** Prose should still name symbols, not lines.
 
 ## Symbols (379 indexed)
 
@@ -12,515 +12,515 @@ Grouped by the file's own `// --- section ---` banners, in file order.
 
 | symbol | lines | what it does |
 |---|---|---|
-| `THEMED` | 776–778 | Colours that depend on the backdrop, one value per theme (docs/UI.md → |
-| `themed` | 779–783 | Throws on a missing or mis-sized light value: deck draws `undefined` |
-| `tc` | 784–789 |  |
-| `CENTER` | 790–794 |  |
-| `HOME` | 795–795 | The default framing — single source for the map constructor and the two |
-| `HOME_2D` | 796–809 |  |
-| `WINDOWS` | 810–835 | Every user-facing year range on the page derives from this block — lens |
-| `CELLS` | 836–845 | Grid cell edges, in metres — the same pinning problem as WINDOWS, so the |
-| `glassCellLabel` | 846–850 | Prose that describes the grid ON SCREEN, as opposed to naming a button. |
-| `TOKENS` | 851–926 | Static tooltips carry {{key}} placeholders so the markup stays readable |
-| `money0` | 927–929 | Per-metric display config. The clamp (colour saturation) sits at the same |
-| `fmtMoney` | 930–931 |  |
-| `METRICS` | 932–1053 |  |
+| `THEMED` | 777–779 | Colours that depend on the backdrop, one value per theme (docs/UI.md → |
+| `themed` | 780–784 | Throws on a missing or mis-sized light value: deck draws `undefined` |
+| `tc` | 785–790 |  |
+| `CENTER` | 791–795 |  |
+| `HOME` | 796–796 | The default framing — single source for the map constructor and the two |
+| `HOME_2D` | 797–810 |  |
+| `WINDOWS` | 811–836 | Every user-facing year range on the page derives from this block — lens |
+| `CELLS` | 837–846 | Grid cell edges, in metres — the same pinning problem as WINDOWS, so the |
+| `glassCellLabel` | 847–851 | Prose that describes the grid ON SCREEN, as opposed to naming a button. |
+| `TOKENS` | 852–927 | Static tooltips carry {{key}} placeholders so the markup stays readable |
+| `money0` | 928–930 | Per-metric display config. The clamp (colour saturation) sits at the same |
+| `fmtMoney` | 931–932 |  |
+| `METRICS` | 933–1054 |  |
 
 ### services lens views (SPEC_services.md display architecture)
 
 | symbol | lines | what it does |
 |---|---|---|
-| `RATIO_DENOMS` | 1054–1087 | Ratio view: revenue_per_acre / <service per acre> — the acres cancel, |
-| `ratioDenom` | 1088–1088 |  |
-| `ratioOf` | 1089–1089 |  |
-| `ratioKept` | 1090–1111 |  |
+| `RATIO_DENOMS` | 1055–1088 | Ratio view: revenue_per_acre / <service per acre> — the acres cancel, |
+| `ratioDenom` | 1089–1089 |  |
+| `ratioOf` | 1090–1090 |  |
+| `ratioKept` | 1091–1112 |  |
 
 ### uses view (use-mix, 2026-07-03)
 
 | symbol | lines | what it does |
 |---|---|---|
-| `USE_CATEGORIES` | 1112–1124 | uses view (use-mix, 2026-07-03) |
-| `USE_BY_KEY` | 1125–1152 |  |
-| `dominantUse` | 1153–1194 | Largest composition share wins (ties: first in USE_CATEGORIES order). |
+| `USE_CATEGORIES` | 1113–1125 | uses view (use-mix, 2026-07-03) |
+| `USE_BY_KEY` | 1126–1153 |  |
+| `dominantUse` | 1154–1195 | Largest composition share wins (ties: first in USE_CATEGORIES order). |
 
 ### services view (SPEC_services.md UI generalization, 2026-07-05)
 
 | symbol | lines | what it does |
 |---|---|---|
-| `SERVICES` | 1195–1345 | services view (SPEC_services.md UI generalization, 2026-07-05) |
-| `VIEWS` | 1346–1449 | Per-view chrome. money's title/blurb stay metric-driven (METRICS). |
+| `SERVICES` | 1196–1346 | services view (SPEC_services.md UI generalization, 2026-07-05) |
+| `VIEWS` | 1347–1450 | Per-view chrome. money's title/blurb stay metric-driven (METRICS). |
 
 ### the Lab: a container for unfinished lenses
 
 | symbol | lines | what it does |
 |---|---|---|
-| `LAB_EXPERIMENTS` | 1450–1454 | the Lab: a container for unfinished lenses |
-| `inLab` | 1455–1456 |  |
-| `DEVIATION_TITLES` | 1457–1461 |  |
-| `deviationTitle` | 1462–1467 |  |
-| `deviationKind` | 1468–1468 | "Peers", not "the Citywide Average", on the two split cuts: they are |
-| `deviationPeers` | 1469–1476 |  |
-| `changeBlurb` | 1477–1494 | Change-lens blurb (COPY_DECISIONS BC1, B8 shape). It follows the window |
-| `glassLead` | 1495–1507 | Grid blurb (COPY_DECISIONS BG1, B8 shape). Names the metric (B6) and the |
-| `glassInstBlurb` | 1508–1524 | The azure cells need a sentence for the same reason the Lab's outlined |
-| `ratioInstBlurb` | 1525–1533 | Ratio's azure needs the same sentence as Glass's, for the same reason |
-| `ratioBlurb` | 1534–1542 | Ratio blurb (COPY_DECISIONS BR1, B8 shape): the denominator's P1, a |
-| `amenityWhichPhrase` | 1543–1546 | Phrase it as what KEEPS the highlight. The negative form does not |
-| `glassBlurb` | 1547–1553 |  |
-| `infillAmenityBlurb` | 1554–1569 | Infill's amenity overlay carries no colour of its own to defend — the |
-| `heightBlurb` | 1570–1585 | Uses blurb: the base zoning caveat, plus the height sentence while the |
-| `floorAreaBlurb` | 1586–1597 | Permitted floor area blurb, B8 shape (COPY_DECISIONS BF1). Same P3 as |
-| `roomBlurb` | 1598–1607 | Room to build blurb (COPY_DECISIONS BRB1, plan locked S278). Same P3 as |
-| `usesBlurb` | 1608–1619 |  |
-| `devTitle` | 1620–1625 | Development blurb, in the COPY_DECISIONS B8 shape (BD1): what the lens |
-| `devBlurb` | 1626–1687 |  |
-| `setBlurb` | 1688–1702 | Blurb markup (COPY_DECISIONS B8): a blank line starts a new paragraph and |
-| `currentBlurb` | 1703–1719 | The active view's blurb. Read by applyView and by the camera's 2D/3D flip |
-| `withColourClause` | 1720–1737 | The money/glass blurbs describe the colour transform in prose ("colour is |
-| `GRID_URLS` | 1738–1744 | Glass view's spike layer: pipeline-binned 100 m cells (export_value_grid |
-| `gridDetailButton` | 1745–1758 | The Detail button that selects a resolution, for the busy state in |
-| `gridBytes` | 1759–1759 | Transfer size of a lazy grid, read from the network rather than written |
-| `gridSize` | 1760–1774 |  |
-| `fmtMB` | 1775–1785 |  |
-| `showGridBusy` | 1786–1810 | The in-button sweep says WHICH control is busy; this says THAT the app is |
-| `hideGridBusy` | 1811–1827 |  |
-| `loadGridData` | 1828–1905 | Infill reads the grid too (amenity bands), but it is not in Money's Detail |
-| `ensureGridData` | 1906–1959 | Infill reads the grid too (amenity bands), but it is not in Money's Detail |
-| `warmGrid` | 1960–1984 | Speculative warm of a resolution the reader has not committed to. Silent |
-| `state` | 1985–2026 | Active metric defaults to revenue (matches the static HTML chrome above). |
-| `gridStore` | 2027–2027 |  |
-| `gridFetches` | 2028–2056 |  |
-| `RAMPS` | 2057–2109 | Three neutral, luminance-sequential ramps to compare: dark = low, bright = |
-| `THEME_RAMPS` | 2110–2144 | The ramps for a light backdrop, per theme (docs/UI.md → Light mode, phase |
-| `activeRamp` | 2145–2158 | The ramp actually drawn: the palette choice under the current theme. |
-| `rampSetAside` | 2159–2171 | The set-aside colour beside a RAMP-coloured surface. Only where the |
-| `lotKey` | 2172–2172 | The metric's lot-acre column name (value_per_acre -> value_per_lot_acre). |
-| `gridColKey` | 2173–2179 |  |
-| `AMENITY_BANDS` | 2180–2185 | Amenity bands (SPEC_development.md "Amenity distance"). ⚠️ CONVENTIONS, |
-| `AMENITY_ROWS` | 2186–2186 | Which rows each view offers (DECISIONS 2026-12-01, amending 2026-08-26's |
-| `amenityOf` | 2187–2191 |  |
-| `lrtFuture` | 2192–2193 | The LRT bands read the open-stations column unless this view's |
-| `amenityCol` | 2194–2197 |  |
-| `amenityOfferable` | 2198–2200 | Whether a row can be offered at all: this view lists it, and the column |
-| `amenityOn` | 2201–2203 |  |
-| `amenityActive` | 2204–2207 | Whether any band is actually filtering right now. |
-| `amenityInBand` | 2208–2215 | A cell is in band when it clears EVERY active band. ⚠️ A null distance |
-| `gridCellsFor` | 2216–2221 | The cells actually drawn for a column, cached so the layer's data |
-| `moneyColKey` | 2222–2240 |  |
-| `gridScale` | 2241–2261 | Glass grid scale anchors, per metric + denominator, computed once from |
-| `scaleT` | 2262–2268 | Colour transform of the clamped ratio, per metric (FINDINGS §6.1 / §6.3): |
-| `rampColorAt` | 2269–2280 | Interpolate the active ramp at t in [0,1]. |
-| `colorFor` | 2281–2283 |  |
-| `quantile` | 2284–2298 | Linear-interpolated quantile of a pre-sorted array. |
-| `moneyScale` | 2299–2333 |  |
-| `moneyBlurb` | 2334–2345 | The money blurb (COPY_DECISIONS BM1, B8 shape): the metric's own P1 under |
-| `fillFor` | 2346–2358 | Per-feature fill: set-aside hoods grey, everything else the ramp colour at |
-| `legendGradient` | 2359–2433 | Legend gradient for the CURRENT ramp under the CURRENT view's transform: |
+| `LAB_EXPERIMENTS` | 1451–1455 | the Lab: a container for unfinished lenses |
+| `inLab` | 1456–1457 |  |
+| `DEVIATION_TITLES` | 1458–1462 |  |
+| `deviationTitle` | 1463–1468 |  |
+| `deviationKind` | 1469–1469 | "Peers", not "the Citywide Average", on the two split cuts: they are |
+| `deviationPeers` | 1470–1477 |  |
+| `changeBlurb` | 1478–1495 | Change-lens blurb (COPY_DECISIONS BC1, B8 shape). It follows the window |
+| `glassLead` | 1496–1508 | Grid blurb (COPY_DECISIONS BG1, B8 shape). Names the metric (B6) and the |
+| `glassInstBlurb` | 1509–1525 | The azure cells need a sentence for the same reason the Lab's outlined |
+| `ratioInstBlurb` | 1526–1534 | Ratio's azure needs the same sentence as Glass's, for the same reason |
+| `ratioBlurb` | 1535–1543 | Ratio blurb (COPY_DECISIONS BR1, B8 shape): the denominator's P1, a |
+| `amenityWhichPhrase` | 1544–1547 | Phrase it as what KEEPS the highlight. The negative form does not |
+| `glassBlurb` | 1548–1554 |  |
+| `infillAmenityBlurb` | 1555–1570 | Infill's amenity overlay carries no colour of its own to defend — the |
+| `heightBlurb` | 1571–1586 | Uses blurb: the base zoning caveat, plus the height sentence while the |
+| `floorAreaBlurb` | 1587–1598 | Permitted floor area blurb, B8 shape (COPY_DECISIONS BF1). Same P3 as |
+| `roomBlurb` | 1599–1608 | Room to build blurb (COPY_DECISIONS BRB1, plan locked S278). Same P3 as |
+| `usesBlurb` | 1609–1620 |  |
+| `devTitle` | 1621–1626 | Development blurb, in the COPY_DECISIONS B8 shape (BD1): what the lens |
+| `devBlurb` | 1627–1688 |  |
+| `setBlurb` | 1689–1703 | Blurb markup (COPY_DECISIONS B8): a blank line starts a new paragraph and |
+| `currentBlurb` | 1704–1720 | The active view's blurb. Read by applyView and by the camera's 2D/3D flip |
+| `withColourClause` | 1721–1738 | The money/glass blurbs describe the colour transform in prose ("colour is |
+| `GRID_URLS` | 1739–1745 | Glass view's spike layer: pipeline-binned 100 m cells (export_value_grid |
+| `gridDetailButton` | 1746–1759 | The Detail button that selects a resolution, for the busy state in |
+| `gridBytes` | 1760–1760 | Transfer size of a lazy grid, read from the network rather than written |
+| `gridSize` | 1761–1775 |  |
+| `fmtMB` | 1776–1786 |  |
+| `showGridBusy` | 1787–1811 | The in-button sweep says WHICH control is busy; this says THAT the app is |
+| `hideGridBusy` | 1812–1828 |  |
+| `loadGridData` | 1829–1906 | Infill reads the grid too (amenity bands), but it is not in Money's Detail |
+| `ensureGridData` | 1907–1960 | Infill reads the grid too (amenity bands), but it is not in Money's Detail |
+| `warmGrid` | 1961–1985 | Speculative warm of a resolution the reader has not committed to. Silent |
+| `state` | 1986–2027 | Active metric defaults to revenue (matches the static HTML chrome above). |
+| `gridStore` | 2028–2028 |  |
+| `gridFetches` | 2029–2057 |  |
+| `RAMPS` | 2058–2110 | Three neutral, luminance-sequential ramps to compare: dark = low, bright = |
+| `THEME_RAMPS` | 2111–2145 | The ramps for a light backdrop, per theme (docs/UI.md → Light mode, phase |
+| `activeRamp` | 2146–2159 | The ramp actually drawn: the palette choice under the current theme. |
+| `rampSetAside` | 2160–2172 | The set-aside colour beside a RAMP-coloured surface. Only where the |
+| `lotKey` | 2173–2173 | The metric's lot-acre column name (value_per_acre -> value_per_lot_acre). |
+| `gridColKey` | 2174–2180 |  |
+| `AMENITY_BANDS` | 2181–2186 | Amenity bands (SPEC_development.md "Amenity distance"). ⚠️ CONVENTIONS, |
+| `AMENITY_ROWS` | 2187–2187 | Which rows each view offers (DECISIONS 2026-12-01, amending 2026-08-26's |
+| `amenityOf` | 2188–2192 |  |
+| `lrtFuture` | 2193–2194 | The LRT bands read the open-stations column unless this view's |
+| `amenityCol` | 2195–2198 |  |
+| `amenityOfferable` | 2199–2201 | Whether a row can be offered at all: this view lists it, and the column |
+| `amenityOn` | 2202–2204 |  |
+| `amenityActive` | 2205–2208 | Whether any band is actually filtering right now. |
+| `amenityInBand` | 2209–2216 | A cell is in band when it clears EVERY active band. ⚠️ A null distance |
+| `gridCellsFor` | 2217–2222 | The cells actually drawn for a column, cached so the layer's data |
+| `moneyColKey` | 2223–2241 |  |
+| `gridScale` | 2242–2262 | Glass grid scale anchors, per metric + denominator, computed once from |
+| `scaleT` | 2263–2269 | Colour transform of the clamped ratio, per metric (FINDINGS §6.1 / §6.3): |
+| `rampColorAt` | 2270–2281 | Interpolate the active ramp at t in [0,1]. |
+| `colorFor` | 2282–2284 |  |
+| `quantile` | 2285–2299 | Linear-interpolated quantile of a pre-sorted array. |
+| `moneyScale` | 2300–2334 |  |
+| `moneyBlurb` | 2335–2346 | The money blurb (COPY_DECISIONS BM1, B8 shape): the metric's own P1 under |
+| `fillFor` | 2347–2359 | Per-feature fill: set-aside hoods grey, everything else the ramp colour at |
+| `legendGradient` | 2360–2434 | Legend gradient for the CURRENT ramp under the CURRENT view's transform: |
 
 ### base map (no basemap tiles for v1 — just a dark backdrop)
 
 | symbol | lines | what it does |
 |---|---|---|
-| `GRID_INK` | 2434–2434 |  |
-| `gridName` | 2435–2448 |  |
-| `paintBackdrop` | 2449–2486 | The backdrop's three MapLibre layers, after a theme or ramp change. |
+| `GRID_INK` | 2435–2435 |  |
+| `gridName` | 2436–2449 |  |
+| `paintBackdrop` | 2450–2487 | The backdrop's three MapLibre layers, after a theme or ramp change. |
 
 ### loading overlay
 
 | symbol | lines | what it does |
 |---|---|---|
-| `framePainted` | 2487–2487 | Resolve-only. A failure calls failLoading() directly rather than |
-| `basemapReady` | 2488–2512 |  |
-| `failLoading` | 2513–2526 |  |
-| `hideLoading` | 2527–2582 |  |
-| `topRings` | 2583–2599 | Build the roof ring of each prism: the polygon's exterior ring lifted to |
-| `roadLayers` | 2600–2626 | The roads ground layer (services + ratio views). When roads drive the |
-| `_svcScales` | 2627–2627 | Per-column service scale anchors, computed once from the data (tracks |
-| `svcScale` | 2628–2640 |  |
-| `svcT` | 2641–2649 | Clamped ramp position for a plane-service value under its transform. |
-| `fmtStorm` | 2650–2663 | All seven dollar readouts below floor through `money0` — a nonzero cost |
-| `under2dp` | 2664–2664 |  |
-| `fmtFire` | 2665–2666 |  |
-| `fmtTransit` | 2667–2668 |  |
-| `fmtBike` | 2669–2681 |  |
-| `fmtRoadM` | 2682–2695 |  |
-| `fmtResShare` | 2696–2698 | ⚠️ "0% of revenue is residential" reads as NOBODY LIVES HERE, and on the |
-| `fmtWater` | 2699–2704 |  |
-| `fmtRoadsCost` | 2705–2709 | Stage 2 operating-cost readouts. Each says "operating" in the readout |
-| `fmtRoadsLife` | 2710–2711 | Same rule one step more important: this is the SAME METRES as |
-| `fmtTransitCost` | 2712–2713 |  |
-| `fmtBikeCost` | 2714–2725 |  |
-| `servicePlaneLayer` | 2726–2759 | The shared service ground plane (services view): flat hoods coloured |
-| `DEV_COLS` | 2760–2769 | Development & Infill lens A (SPEC_development.md): a flat hood plane |
-| `DEV_TOTAL_COLS` | 2770–2775 |  |
-| `DEV_IND_TOTAL` | 2776–2778 | Industrial permit COUNT total per window, for the tooltip (no units total). |
-| `devIndustrial` | 2779–2784 | Industrial is a hood-level choropleth, and (since 2026-08-18) also has |
-| `devIndCellsPresent` | 2785–2789 | Industrial detail cells exist only if the window actually has geocoded |
-| `devGridActive` | 2790–2795 |  |
-| `devGridOfferable` | 2796–2797 | Whether the Detail toggle + Spikes picker should be OFFERED (independent of |
-| `DEV_WINDOW_LABEL` | 2798–2798 |  |
-| `devCol` | 2799–2799 |  |
-| `_devScale` | 2800–2800 |  |
-| `devScale` | 2801–2807 |  |
-| `devT` | 2808–2811 |  |
-| `developmentPlaneLayer` | 2812–2829 |  |
-| `fmtDev` | 2830–2853 |  |
+| `framePainted` | 2488–2488 | Resolve-only. A failure calls failLoading() directly rather than |
+| `basemapReady` | 2489–2513 |  |
+| `failLoading` | 2514–2527 |  |
+| `hideLoading` | 2528–2583 |  |
+| `topRings` | 2584–2600 | Build the roof ring of each prism: the polygon's exterior ring lifted to |
+| `roadLayers` | 2601–2627 | The roads ground layer (services + ratio views). When roads drive the |
+| `_svcScales` | 2628–2628 | Per-column service scale anchors, computed once from the data (tracks |
+| `svcScale` | 2629–2641 |  |
+| `svcT` | 2642–2650 | Clamped ramp position for a plane-service value under its transform. |
+| `fmtStorm` | 2651–2664 | All seven dollar readouts below floor through `money0` — a nonzero cost |
+| `under2dp` | 2665–2665 |  |
+| `fmtFire` | 2666–2667 |  |
+| `fmtTransit` | 2668–2669 |  |
+| `fmtBike` | 2670–2682 |  |
+| `fmtRoadM` | 2683–2696 |  |
+| `fmtResShare` | 2697–2699 | ⚠️ "0% of revenue is residential" reads as NOBODY LIVES HERE, and on the |
+| `fmtWater` | 2700–2705 |  |
+| `fmtRoadsCost` | 2706–2710 | Stage 2 operating-cost readouts. Each says "operating" in the readout |
+| `fmtRoadsLife` | 2711–2712 | Same rule one step more important: this is the SAME METRES as |
+| `fmtTransitCost` | 2713–2714 |  |
+| `fmtBikeCost` | 2715–2726 |  |
+| `servicePlaneLayer` | 2727–2760 | The shared service ground plane (services view): flat hoods coloured |
+| `DEV_COLS` | 2761–2770 | Development & Infill lens A (SPEC_development.md): a flat hood plane |
+| `DEV_TOTAL_COLS` | 2771–2776 |  |
+| `DEV_IND_TOTAL` | 2777–2779 | Industrial permit COUNT total per window, for the tooltip (no units total). |
+| `devIndustrial` | 2780–2785 | Industrial is a hood-level choropleth, and (since 2026-08-18) also has |
+| `devIndCellsPresent` | 2786–2790 | Industrial detail cells exist only if the window actually has geocoded |
+| `devGridActive` | 2791–2796 |  |
+| `devGridOfferable` | 2797–2798 | Whether the Detail toggle + Spikes picker should be OFFERED (independent of |
+| `DEV_WINDOW_LABEL` | 2799–2799 |  |
+| `devCol` | 2800–2800 |  |
+| `_devScale` | 2801–2801 |  |
+| `devScale` | 2802–2808 |  |
+| `devT` | 2809–2812 |  |
+| `developmentPlaneLayer` | 2813–2830 |  |
+| `fmtDev` | 2831–2854 |  |
 
 ### the 100 m grids' lattice (T-129)
 
 | symbol | lines | what it does |
 |---|---|---|
-| `gridLattice` | 2854–2874 |  |
+| `gridLattice` | 2855–2873 |  |
 
 ### Development 100 m detail grid (layers-panel toggle, 2026-07-15)
 
 | symbol | lines | what it does |
 |---|---|---|
-| `DEV_GRID_COLS` | 2875–2880 |  |
-| `DEV_GRID_IND_N` | 2881–2881 | Industrial's companion permit-count column, per window. |
-| `devGridColKey` | 2882–2884 |  |
-| `devGridScale` | 2885–2911 |  |
-| `devGridLayer` | 2912–2960 |  |
+| `DEV_GRID_COLS` | 2874–2879 |  |
+| `DEV_GRID_IND_N` | 2880–2880 | Industrial's companion permit-count column, per window. |
+| `devGridColKey` | 2881–2883 |  |
+| `devGridScale` | 2884–2910 |  |
+| `devGridLayer` | 2911–2959 |  |
 
 ### Infill lens (SPEC_development.md Lens B)
 
 | symbol | lines | what it does |
 |---|---|---|
-| `infillIncluded` | 2961–2962 | Infill lens (SPEC_development.md Lens B) |
-| `meanStd` | 2963–2970 |  |
-| `_infillStats` | 2971–2971 | Cached per activity column (far stats are constant, activity stats and the |
-| `infillStats` | 2972–2989 |  |
-| `_infillRaw` | 2990–2992 |  |
-| `infillScore` | 2993–3008 | Signed score for a hood (null when excluded), and its clamped t in [-1,1]. |
-| `infillOppSuppressed` | 3009–3010 | Asymmetric residential gate (SPEC_development.md Lens B): the OPPORTUNITY |
-| `infillT` | 3011–3031 |  |
-| `infillColorAt` | 3032–3036 |  |
-| `infillPlaneLayer` | 3037–3059 |  |
-| `fmtFar` | 3060–3070 | ⚠️ NO FLOOR, DECIDED — do not "fix" this. DECISIONS.md 2026-09-20 closed |
-| `amenityHighlightGridLayer` | 3071–3092 |  |
+| `infillIncluded` | 2960–2961 | Infill lens (SPEC_development.md Lens B) |
+| `meanStd` | 2962–2969 |  |
+| `_infillStats` | 2970–2970 | Cached per activity column (far stats are constant, activity stats and the |
+| `infillStats` | 2971–2988 |  |
+| `_infillRaw` | 2989–2991 |  |
+| `infillScore` | 2992–3007 | Signed score for a hood (null when excluded), and its clamped t in [-1,1]. |
+| `infillOppSuppressed` | 3008–3009 | Asymmetric residential gate (SPEC_development.md Lens B): the OPPORTUNITY |
+| `infillT` | 3010–3030 |  |
+| `infillColorAt` | 3031–3035 |  |
+| `infillPlaneLayer` | 3036–3058 |  |
+| `fmtFar` | 3059–3069 | ⚠️ NO FLOOR, DECIDED — do not "fix" this. DECISIONS.md 2026-09-20 closed |
+| `amenityHighlightGridLayer` | 3070–3091 |  |
 
 ### permitted height (T-123 step 3; DECISIONS 2026-12-01)
 
 | symbol | lines | what it does |
 |---|---|---|
-| `HEIGHT_STEPS` | 3093–3094 | permitted height (T-123 step 3; DECISIONS 2026-12-01) |
-| `heightRampAt` | 3095–3095 |  |
-| `heightClass` | 3096–3099 |  |
-| `HEIGHT_CLASS_LABELS` | 3100–3110 |  |
-| `heightKnown` | 3111–3114 |  |
-| `heightColor` | 3115–3124 |  |
-| `FAR_STEPS` | 3125–3125 | Permitted floor area (T-123 P3): the same six-class machinery on FAR. |
-| `farClass` | 3126–3129 |  |
-| `FAR_CLASS_LABELS` | 3130–3130 |  |
-| `farKnown` | 3131–3134 |  |
-| `farColor` | 3135–3138 |  |
-| `fmtFloorArea` | 3139–3142 | Floor area as the reader reads it: a multiple of the lot, FAR in brackets. |
-| `ROOM_STEPS` | 3143–3143 | Room to build (T-123 P4, DECISIONS 2026-12-03): built_far_known as a |
-| `roomPct` | 3144–3144 |  |
-| `roomClass` | 3145–3148 |  |
-| `ROOM_CLASS_LABELS` | 3149–3152 |  |
-| `roomKnown` | 3153–3154 | Grey on floor area's rule, and on a null built_far_known: no known point |
-| `roomColor` | 3155–3157 |  |
-| `scaleLens` | 3158–3160 | Which column the one `height` view colours. A lens whose columns the file |
-| `floorAreaLens` | 3161–3161 |  |
-| `roomLens` | 3162–3162 |  |
-| `SCALE_TITLES` | 3163–3170 |  |
-| `heightCells` | 3171–3176 | The cells drawn: every cell, or only those inside the LRT band. Cached per |
-| `heightGridLayer` | 3177–3238 |  |
+| `HEIGHT_STEPS` | 3092–3093 | permitted height (T-123 step 3; DECISIONS 2026-12-01) |
+| `heightRampAt` | 3094–3094 |  |
+| `heightClass` | 3095–3098 |  |
+| `HEIGHT_CLASS_LABELS` | 3099–3109 |  |
+| `heightKnown` | 3110–3113 |  |
+| `heightColor` | 3114–3123 |  |
+| `FAR_STEPS` | 3124–3124 | Permitted floor area (T-123 P3): the same six-class machinery on FAR. |
+| `farClass` | 3125–3128 |  |
+| `FAR_CLASS_LABELS` | 3129–3129 |  |
+| `farKnown` | 3130–3133 |  |
+| `farColor` | 3134–3137 |  |
+| `fmtFloorArea` | 3138–3141 | Floor area as the reader reads it: a multiple of the lot, FAR in brackets. |
+| `ROOM_STEPS` | 3142–3142 | Room to build (T-123 P4, DECISIONS 2026-12-03): built_far_known as a |
+| `roomPct` | 3143–3143 |  |
+| `roomClass` | 3144–3147 |  |
+| `ROOM_CLASS_LABELS` | 3148–3151 |  |
+| `roomKnown` | 3152–3153 | Grey on floor area's rule, and on a null built_far_known: no known point |
+| `roomColor` | 3154–3156 |  |
+| `scaleLens` | 3157–3159 | Which column the one `height` view colours. A lens whose columns the file |
+| `floorAreaLens` | 3160–3160 |  |
+| `roomLens` | 3161–3161 |  |
+| `SCALE_TITLES` | 3162–3169 |  |
+| `heightCells` | 3170–3175 | The cells drawn: every cell, or only those inside the LRT band. Cached per |
+| `heightGridLayer` | 3176–3237 |  |
 
 ### change lens: how each hood's share of the assessment base moved
 
 | symbol | lines | what it does |
 |---|---|---|
-| `CHG_WINDOWS` | 3239–3246 | change lens: how each hood's share of the assessment base moved |
-| `CHG_WINDOW_LABEL` | 3247–3261 | Pinned in WINDOWS, and still deliberately NOT derived from temporal.json's |
-| `changeFor` | 3262–3282 | Endpoint pair + elapsed years for one hood over the active window, or |
-| `_chgStats` | 3283–3283 | Per-arm p95 clamps, cached per window. Per-arm for the same structural |
-| `chgStats` | 3284–3298 |  |
-| `chgT` | 3299–3308 | Clamped t in [-1,1]; null = off the scale (no baseline, or no history). |
-| `fmtChg` | 3309–3339 | Two decimals: the median hood's rate is well under 1%/yr, and one decimal |
-| `changePrismLayer` | 3340–3428 |  |
+| `CHG_WINDOWS` | 3238–3245 | change lens: how each hood's share of the assessment base moved |
+| `CHG_WINDOW_LABEL` | 3246–3260 | Pinned in WINDOWS, and still deliberately NOT derived from temporal.json's |
+| `changeFor` | 3261–3281 | Endpoint pair + elapsed years for one hood over the active window, or |
+| `_chgStats` | 3282–3282 | Per-arm p95 clamps, cached per window. Per-arm for the same structural |
+| `chgStats` | 3283–3297 |  |
+| `chgT` | 3298–3307 | Clamped t in [-1,1]; null = off the scale (no baseline, or no history). |
+| `fmtChg` | 3308–3338 | Two decimals: the median hood's rate is well under 1%/yr, and one decimal |
+| `changePrismLayer` | 3339–3427 |  |
 
 ### deviation lens: revenue per developed acre against peer average
 
 | symbol | lines | what it does |
 |---|---|---|
-| `DEVIATION_POP` | 3429–3436 | deviation lens: revenue per developed acre against peer average |
-| `devAcreFrac` | 3437–3437 | Guard sf >= 1: two hoods are 100% set-aside, and both are already |
-| `inDeviationPop` | 3438–3445 |  |
-| `deviationRate` | 3446–3498 | The hood's own rate on the developed base. The boundary acreage cancels |
+| `DEVIATION_POP` | 3428–3435 | deviation lens: revenue per developed acre against peer average |
+| `devAcreFrac` | 3436–3436 | Guard sf >= 1: two hoods are 100% set-aside, and both are already |
+| `inDeviationPop` | 3437–3444 |  |
+| `deviationRate` | 3445–3497 | The hood's own rate on the developed base. The boundary acreage cancels |
 
 ### the institutional uncertainty band
 
 | symbol | lines | what it does |
 |---|---|---|
-| `EXEMPT_COL` | 3499–3503 | ⚠️ THE SHARE OF THE CUT BEING DRAWN, not of the total levy |
-| `exemptFrac` | 3504–3506 |  |
-| `exemptCutWord` | 3507–3538 | COPY_DECISIONS F6 (option A): the caveat names the cut its share is of. |
+| `EXEMPT_COL` | 3498–3502 | ⚠️ THE SHARE OF THE CUT BEING DRAWN, not of the total levy |
+| `exemptFrac` | 3503–3505 |  |
+| `exemptCutWord` | 3506–3537 | COPY_DECISIONS F6 (option A): the caveat names the cut its share is of. |
 
 ### two tiers, answering two different questions
 
 | symbol | lines | what it does |
 |---|---|---|
-| `deviationBandRaw` | 3539–3545 | Ordered so `deviationStats` can run without touching `isUncertain` — it |
-| `instShiftDeviation` | 3546–3557 | Distance between the two worlds on the LEVIED world's ramp — the one |
-| `isUncertain` | 3558–3561 | ⚠️ This selection contains every band that CROSSES ZERO on today's data |
-| `instCaveatOnly` | 3562–3566 | Caveat without the range: ≥25% institutional, but the two worlds draw the |
-| `deviationBandedCount` | 3567–3577 | Counted out here rather than inside deviationStats, which the shift now |
-| `instShiftMoney` | 3578–3593 | The same question on the Money ramp. ⚠️ FIXED TRANSFORM, deliberately NOT |
-| `instBandedMoney` | 3594–3625 | Money's outlined hoods: the caveat tier, narrowed to the ones whose two |
-| `instBandedRatio` | 3626–3703 | Ratio's band (Peter, 2026-09-12: the lens "doesn't line up color wise |
-| `isBandLayer` | 3704–3708 |  |
-| `bandHover` | 3709–3717 | ⚠️ Clones the LIVE layers instead of calling buildLayers(). A rebuild would |
-| `instBandLayers` | 3718–3821 |  |
+| `deviationBandRaw` | 3538–3544 | Ordered so `deviationStats` can run without touching `isUncertain` — it |
+| `instShiftDeviation` | 3545–3556 | Distance between the two worlds on the LEVIED world's ramp — the one |
+| `isUncertain` | 3557–3560 | ⚠️ This selection contains every band that CROSSES ZERO on today's data |
+| `instCaveatOnly` | 3561–3565 | Caveat without the range: ≥25% institutional, but the two worlds draw the |
+| `deviationBandedCount` | 3566–3576 | Counted out here rather than inside deviationStats, which the shift now |
+| `instShiftMoney` | 3577–3592 | The same question on the Money ramp. ⚠️ FIXED TRANSFORM, deliberately NOT |
+| `instBandedMoney` | 3593–3624 | Money's outlined hoods: the caveat tier, narrowed to the ones whose two |
+| `instBandedRatio` | 3625–3702 | Ratio's band (Peter, 2026-09-12: the lens "doesn't line up color wise |
+| `isBandLayer` | 3703–3707 |  |
+| `bandHover` | 3708–3716 | ⚠️ Clones the LIVE layers instead of calling buildLayers(). A rebuild would |
+| `instBandLayers` | 3717–3820 |  |
 
 ### the same doubt, at 100 m
 
 | symbol | lines | what it does |
 |---|---|---|
-| `GRID_EXEMPT_COL` | 3822–3826 | ⚠️ THE RAMP FILL SURVIVES HERE, WHICH MONEY'S BAND DELIBERATELY DOES NOT |
-| `gridExemptCol` | 3827–3828 |  |
-| `glassInstCells` | 3829–3836 |  |
-| `glassInstCount` | 3837–3838 |  |
-| `glassInstBandLayers` | 3839–3879 |  |
-| `ratioInstBandLayers` | 3880–3907 | Ratio's pair. ⚠️ SHAPED ON GLASS, NOT ON MONEY, because Ratio is a |
-| `deviationRateExempt` | 3908–3920 | The rate with institutional revenue removed — the other coherent world. |
-| `deviationBand` | 3921–3922 | Both endpoints as deviations, each against ITS OWN scenario average. |
-| `deviationBandSpan` | 3923–3924 | Ordered for display, so a printed range never reads high-to-low. |
-| `_devStats` | 3925–3925 |  |
-| `deviationStats` | 3926–3970 |  |
-| `deviationOf` | 3971–3972 |  |
-| `deviationT` | 3973–3983 |  |
-| `fmtDeviation` | 3984–4005 | Signed money, minus sign carried OUTSIDE the dollar sign ("−$4,120", not |
-| `deviationLayer` | 4006–4049 | ⚠️ EXTRUDED, AND THE DEFICIT HALF EXTRUDES DOWNWARD. deck.gl 9.0.38 |
-| `deviationBandLayers` | 4050–4136 | The two endpoints of every banded hood, as bare OUTLINES — one layer per |
-| `deviationBlurb` | 4137–4161 | ⚠️ KEEP THIS SHORT. Development's and Infill's blurbs are 442px and 479px |
-| `fireStationsLayer` | 4162–4182 |  |
-| `ensureFireStations` | 4183–4199 |  |
-| `transitStationsLayer` | 4200–4217 |  |
-| `ensureTransitStations` | 4218–4234 |  |
-| `lrtLinesLayer` | 4235–4251 |  |
-| `ensureLrtLines` | 4252–4281 |  |
-| `LRT_LINE_NAMES` | 4282–4282 | The City's own line colours (edmonton.ca/ets/lrt-station-locations, |
-| `LRT_LINE_COLORS` | 4283–4288 |  |
-| `LRT_FUTURE_COLORS` | 4289–4293 | 55% of the way to white: "a whole other colour, kept quite light" (Peter, S287). |
-| `LRT_TRACK_COLORS` | 4294–4299 |  |
-| `lrtStationColor` | 4300–4304 | The ring colour for a station row [lon, lat, name, lines]. |
-| `lrtRingsDrawn` | 4305–4306 |  |
-| `lrtRingsOn` | 4307–4307 |  |
-| `lrtStationRingLayers` | 4308–4347 |  |
-| `lrtTrackLayer` | 4348–4373 |  |
-| `lrtLegendRow` | 4374–4378 | The legend row naming the ring colours, while the rings show: no keys |
-| `ensureLrtStations` | 4379–4395 |  |
-| `bikeLinesLayer` | 4396–4412 |  |
-| `ensureBikeLines` | 4413–4499 |  |
+| `GRID_EXEMPT_COL` | 3821–3825 | ⚠️ THE RAMP FILL SURVIVES HERE, WHICH MONEY'S BAND DELIBERATELY DOES NOT |
+| `gridExemptCol` | 3826–3827 |  |
+| `glassInstCells` | 3828–3835 |  |
+| `glassInstCount` | 3836–3837 |  |
+| `glassInstBandLayers` | 3838–3878 |  |
+| `ratioInstBandLayers` | 3879–3906 | Ratio's pair. ⚠️ SHAPED ON GLASS, NOT ON MONEY, because Ratio is a |
+| `deviationRateExempt` | 3907–3919 | The rate with institutional revenue removed — the other coherent world. |
+| `deviationBand` | 3920–3921 | Both endpoints as deviations, each against ITS OWN scenario average. |
+| `deviationBandSpan` | 3922–3923 | Ordered for display, so a printed range never reads high-to-low. |
+| `_devStats` | 3924–3924 |  |
+| `deviationStats` | 3925–3969 |  |
+| `deviationOf` | 3970–3971 |  |
+| `deviationT` | 3972–3982 |  |
+| `fmtDeviation` | 3983–4004 | Signed money, minus sign carried OUTSIDE the dollar sign ("−$4,120", not |
+| `deviationLayer` | 4005–4048 | ⚠️ EXTRUDED, AND THE DEFICIT HALF EXTRUDES DOWNWARD. deck.gl 9.0.38 |
+| `deviationBandLayers` | 4049–4135 | The two endpoints of every banded hood, as bare OUTLINES — one layer per |
+| `deviationBlurb` | 4136–4160 | ⚠️ KEEP THIS SHORT. Development's and Infill's blurbs are 442px and 479px |
+| `fireStationsLayer` | 4161–4181 |  |
+| `ensureFireStations` | 4182–4198 |  |
+| `transitStationsLayer` | 4199–4216 |  |
+| `ensureTransitStations` | 4217–4233 |  |
+| `lrtLinesLayer` | 4234–4250 |  |
+| `ensureLrtLines` | 4251–4280 |  |
+| `LRT_LINE_NAMES` | 4281–4281 | The City's own line colours (edmonton.ca/ets/lrt-station-locations, |
+| `LRT_LINE_COLORS` | 4282–4287 |  |
+| `LRT_FUTURE_COLORS` | 4288–4292 | 55% of the way to white: "a whole other colour, kept quite light" (Peter, S287). |
+| `LRT_TRACK_COLORS` | 4293–4298 |  |
+| `lrtStationColor` | 4299–4303 | The ring colour for a station row [lon, lat, name, lines]. |
+| `lrtRingsDrawn` | 4304–4305 |  |
+| `lrtRingsOn` | 4306–4306 |  |
+| `lrtStationRingLayers` | 4307–4346 |  |
+| `lrtTrackLayer` | 4347–4372 |  |
+| `lrtLegendRow` | 4373–4377 | The legend row naming the ring colours, while the rings show: no keys |
+| `ensureLrtStations` | 4378–4394 |  |
+| `bikeLinesLayer` | 4395–4411 |  |
+| `ensureBikeLines` | 4412–4498 |  |
 
 ### geographic reference layers (all views)
 
 | symbol | lines | what it does |
 |---|---|---|
-| `referenceSplit` | 4500–4527 |  |
-| `referenceUnderLayers` | 4528–4562 | Bottom of the stack: the water, under everything the map draws. |
-| `boundaryLayer` | 4563–4579 | One constant-styled outline layer. Returns [] for an empty collection so |
-| `referenceOverLayers` | 4580–4599 | Top of the stack: the highways, over the data they help locate. |
-| `ensureReference` | 4600–4614 |  |
-| `servicesBlurb` | 4615–4626 | Services-view blurb (COPY_DECISIONS BS1, B8 shape): the colour-driving |
-| `hoodHoverLayer` | 4627–4663 | Flat invisible hood layer for the services/ratio views: keeps the hood |
-| `_measureEm` | 4664–4674 | True rendered width of a name, in ems (multiply by the label size for |
-| `labelAnchors` | 4675–4726 |  |
-| `REF_TIERS` | 4727–4748 | Per-tier text style. `base` feeds placeSize(), which scales it with the |
-| `placeSize` | 4749–4760 | `base` is the tier's full size (REF_TIERS), defaulted to PLACE_SIZE so the |
-| `placeAnchors` | 4761–4785 |  |
-| `labelPool` | 4786–4793 | The pool the declutterer sweeps: each class gated by its OWN toggle, so |
-| `labelZ` | 4794–4848 |  |
-| `CHROME_IDS` | 4849–4853 | The HTML chrome the labels have to dodge. The sweep declutters labels |
-| `chromeBoxes` | 4854–4872 |  |
-| `visibleLabels` | 4873–4942 |  |
-| `labelLayer` | 4943–4998 | The labels layer (all views, toggled from the lens panel). Billboarded |
-| `withSelectedHood` | 4999–5039 |  |
-| `_ratioScales` | 5040–5040 | Ratio-view scale anchors, computed once per DENOMINATOR from its kept |
-| `ratioScale` | 5041–5056 |  |
-| `ratioT` | 5057–5083 |  |
-| `zMatrix` | 5084–5084 |  |
-| `squashLayer` | 5085–5095 |  |
-| `buildLayers` | 5096–5120 |  |
-| `flattenDuringEase` | 5121–5145 | Center 2D lowers the heights over the LAST QUARTER OF THE TILT instead |
-| `buildViewLayers` | 5146–5483 |  |
+| `referenceSplit` | 4499–4526 |  |
+| `referenceUnderLayers` | 4527–4561 | Bottom of the stack: the water, under everything the map draws. |
+| `boundaryLayer` | 4562–4578 | One constant-styled outline layer. Returns [] for an empty collection so |
+| `referenceOverLayers` | 4579–4598 | Top of the stack: the highways, over the data they help locate. |
+| `ensureReference` | 4599–4613 |  |
+| `servicesBlurb` | 4614–4625 | Services-view blurb (COPY_DECISIONS BS1, B8 shape): the colour-driving |
+| `hoodHoverLayer` | 4626–4662 | Flat invisible hood layer for the services/ratio views: keeps the hood |
+| `_measureEm` | 4663–4673 | True rendered width of a name, in ems (multiply by the label size for |
+| `labelAnchors` | 4674–4725 |  |
+| `REF_TIERS` | 4726–4747 | Per-tier text style. `base` feeds placeSize(), which scales it with the |
+| `placeSize` | 4748–4759 | `base` is the tier's full size (REF_TIERS), defaulted to PLACE_SIZE so the |
+| `placeAnchors` | 4760–4784 |  |
+| `labelPool` | 4785–4792 | The pool the declutterer sweeps: each class gated by its OWN toggle, so |
+| `labelZ` | 4793–4847 |  |
+| `CHROME_IDS` | 4848–4852 | The HTML chrome the labels have to dodge. The sweep declutters labels |
+| `chromeBoxes` | 4853–4871 |  |
+| `visibleLabels` | 4872–4941 |  |
+| `labelLayer` | 4942–4997 | The labels layer (all views, toggled from the lens panel). Billboarded |
+| `withSelectedHood` | 4998–5038 |  |
+| `_ratioScales` | 5039–5039 | Ratio-view scale anchors, computed once per DENOMINATOR from its kept |
+| `ratioScale` | 5040–5055 |  |
+| `ratioT` | 5056–5082 |  |
+| `zMatrix` | 5083–5083 |  |
+| `squashLayer` | 5084–5094 |  |
+| `buildLayers` | 5095–5119 |  |
+| `flattenDuringEase` | 5120–5144 | Center 2D lowers the heights over the LAST QUARTER OF THE TILT instead |
+| `buildViewLayers` | 5145–5482 |  |
 
 ### money view (default): the classic metric prisms
 
 | symbol | lines | what it does |
 |---|---|---|
-| `esc` | 5484–5513 | Entity-escape untrusted data-derived strings before they go into the |
+| `esc` | 5483–5512 | Entity-escape untrusted data-derived strings before they go into the |
 
 ### temporal lens (SPEC_temporal.md phase 3)
 
 | symbol | lines | what it does |
 |---|---|---|
-| `TEMPORAL_SERIES` | 5514–5523 | temporal lens (SPEC_temporal.md phase 3) |
-| `fmtPct` | 5524–5526 | Two decimals, so the floor is "<0.01%" where `fmtMix`'s one decimal |
-| `fmtBig` | 5527–5558 | Assessment totals run $10M-$10B across hoods, so the unit has to follow |
+| `TEMPORAL_SERIES` | 5513–5522 | temporal lens (SPEC_temporal.md phase 3) |
+| `fmtPct` | 5523–5525 | Two decimals, so the floor is "<0.01%" where `fmtMix`'s one decimal |
+| `fmtBig` | 5526–5557 | Assessment totals run $10M-$10B across hoods, so the unit has to follow |
 
 ### Money's revenue panel: where a hood's levy comes from
 
 | symbol | lines | what it does |
 |---|---|---|
-| `fmtMix` | 5559–5565 | Sub-0.1% shares print as "<0.1%", never a rounded "0.0%" — a category that |
-| `fmtLevy` | 5566–5573 | ⚠️ NOT fmtBig, which is calibrated for ASSESSMENT totals ($10M-$10B) and |
-| `revenueMix` | 5574–5578 | Every non-zero category, largest first. Nothing is dropped as noise here: |
-| `hoodProps` | 5579–5589 |  |
-| `revenueLens` | 5590–5591 | Where the panel shows the breakdown instead of the history. Two tests, |
-| `revenuePanelFor` | 5592–5624 |  |
-| `SVC_COST_BASES` | 5625–5642 | The Services panel: this hood's revenue per acre set against what the City |
-| `SVC_FAMILY` | 5643–5651 | A layer and its cost twin measure the same subject two ways, so the panel |
-| `NO_SVC_COST` | 5652–5661 | Why the family has no cost, in the service's own terms. ⚠️ Each states a |
-| `SVC_OPS_NOTE` | 5662–5664 | ⚠️ Exposed by scoping the panel to one family: the operating group's note |
-| `SVC_FAMILY_COST` | 5665–5671 |  |
-| `svcRank` | 5672–5676 | 1 = highest. Ranked over the hoods that HAVE the column, not over all 406, |
-| `ordSuffix` | 5677–5683 |  |
-| `svcDriverReading` | 5684–5704 | What the colour-driving service measures for this hood, as a number and as |
-| `serviceLens` | 5705–5705 | Lens test and per-hood test kept separate, the same split revenueLens / |
-| `svcCostRows` | 5706–5709 |  |
-| `servicePanelFor` | 5710–5714 |  |
-| `ratioPanelFor` | 5715–5740 | Ratio carries the cost-as-a-share-of-tax panel that Services had until |
-| `hoodPanelLens` | 5741–5745 | Whether the pinned-hood PANEL applies to the current view. Services now has |
-| `temporalFor` | 5746–5763 | Decoded series for one hood, or null when the lens can't speak for it |
-| `temporalGeom` | 5764–5795 | Point coordinates plus the run boundaries, shared by both renderers so the |
-| `runPath` | 5796–5801 |  |
-| `sparklineSvg` | 5802–5817 | The hover teaser: line + a dot on the latest point. No axes, no band |
-| `temporalChartSvg` | 5818–5877 | The pinned chart: same geometry, plus the things only a 300px box can |
+| `fmtMix` | 5558–5564 | Sub-0.1% shares print as "<0.1%", never a rounded "0.0%" — a category that |
+| `fmtLevy` | 5565–5572 | ⚠️ NOT fmtBig, which is calibrated for ASSESSMENT totals ($10M-$10B) and |
+| `revenueMix` | 5573–5577 | Every non-zero category, largest first. Nothing is dropped as noise here: |
+| `hoodProps` | 5578–5588 |  |
+| `revenueLens` | 5589–5590 | Where the panel shows the breakdown instead of the history. Two tests, |
+| `revenuePanelFor` | 5591–5623 |  |
+| `SVC_COST_BASES` | 5624–5641 | The Services panel: this hood's revenue per acre set against what the City |
+| `SVC_FAMILY` | 5642–5650 | A layer and its cost twin measure the same subject two ways, so the panel |
+| `NO_SVC_COST` | 5651–5660 | Why the family has no cost, in the service's own terms. ⚠️ Each states a |
+| `SVC_OPS_NOTE` | 5661–5663 | ⚠️ Exposed by scoping the panel to one family: the operating group's note |
+| `SVC_FAMILY_COST` | 5664–5670 |  |
+| `svcRank` | 5671–5675 | 1 = highest. Ranked over the hoods that HAVE the column, not over all 406, |
+| `ordSuffix` | 5676–5682 |  |
+| `svcDriverReading` | 5683–5703 | What the colour-driving service measures for this hood, as a number and as |
+| `serviceLens` | 5704–5704 | Lens test and per-hood test kept separate, the same split revenueLens / |
+| `svcCostRows` | 5705–5708 |  |
+| `servicePanelFor` | 5709–5713 |  |
+| `ratioPanelFor` | 5714–5739 | Ratio carries the cost-as-a-share-of-tax panel that Services had until |
+| `hoodPanelLens` | 5740–5744 | Whether the pinned-hood PANEL applies to the current view. Services now has |
+| `temporalFor` | 5745–5762 | Decoded series for one hood, or null when the lens can't speak for it |
+| `temporalGeom` | 5763–5794 | Point coordinates plus the run boundaries, shared by both renderers so the |
+| `runPath` | 5795–5800 |  |
+| `sparklineSvg` | 5801–5816 | The hover teaser: line + a dot on the latest point. No axes, no band |
+| `temporalChartSvg` | 5817–5876 | The pinned chart: same geometry, plus the things only a 300px box can |
 
 ### Development history: new supply per year
 
 | symbol | lines | what it does |
 |---|---|---|
-| `DEVH_SERIES` | 5878–5883 | Development history: new supply per year |
-| `devHistKey` | 5884–5893 | Which series the panel and teaser read, following the Development |
-| `DEVH_NOUN` | 5894–5898 | Singular, plural, and the VERB each series takes. The verb is per-series |
-| `devHistNoun` | 5899–5899 |  |
-| `devHistVerb` | 5900–5905 |  |
-| `devHistoryFor` | 5906–5944 | One hood's series for the ACTIVE sub-metric, or null when the lens cannot |
-| `devHistGeom` | 5945–5964 | Column geometry. Zero-based by construction: every bar starts at the |
-| `devHistSparkSvg` | 5965–5984 | The hover teaser. No axes and no labels at 28px — the muted row beneath it |
-| `devHistChartSvg` | 5985–6020 | The pinned chart: same columns plus what a 300px box can hold — a peak |
-| `devHistoryPanelFor` | 6021–6023 | Where the panel shows new supply over time instead of the history or the |
-| `renderDevHistory` | 6024–6087 |  |
-| `syncTemporalPos` | 6088–6142 |  |
-| `syncControlsTop` | 6143–6160 |  |
-| `openTemporal` | 6161–6198 |  |
-| `renderRevenueMix` | 6199–6273 | Where the hood's levy comes from, by the zoning of each property. The |
-| `renderRatioCost` | 6274–6358 |  |
-| `renderServiceCost` | 6359–6416 | The Services panel: what each cost IS for this hood, in dollars, and where |
-| `fmtSvcRatio` | 6417–6420 | Under 10% the ratio rounds to "0%" for three of the four services, which |
-| `renderHistory` | 6421–6471 |  |
-| `syncPinnedPanel` | 6472–6505 | The panel's CONTENT is lens-dependent now, so a metric or view switch |
-| `closeTemporal` | 6506–6521 | Un-pin. In PANEL mode the panel stays up showing its prompt, because the |
-| `syncHoodModePod` | 6522–6539 | The readout-mode pod is offered only where BOTH destinations exist: the |
-| `applyHoodMode` | 6540–6587 | Where a hood's detail appears. Leaving panel mode takes the panel with it; |
-| `noHover` | 6588–6593 | A finger cannot hover, so touch needs a stage the mouse gets for free. |
-| `openPeek` | 6594–6641 | The touch-only preview: the view's headline number for one hood, and an |
-| `closePeek` | 6642–6658 |  |
-| `temporalClick` | 6659–6713 | Click a hood to pin its history; click the pinned one again to unpin. |
+| `DEVH_SERIES` | 5877–5882 | Development history: new supply per year |
+| `devHistKey` | 5883–5892 | Which series the panel and teaser read, following the Development |
+| `DEVH_NOUN` | 5893–5897 | Singular, plural, and the VERB each series takes. The verb is per-series |
+| `devHistNoun` | 5898–5898 |  |
+| `devHistVerb` | 5899–5904 |  |
+| `devHistoryFor` | 5905–5943 | One hood's series for the ACTIVE sub-metric, or null when the lens cannot |
+| `devHistGeom` | 5944–5963 | Column geometry. Zero-based by construction: every bar starts at the |
+| `devHistSparkSvg` | 5964–5983 | The hover teaser. No axes and no labels at 28px — the muted row beneath it |
+| `devHistChartSvg` | 5984–6019 | The pinned chart: same columns plus what a 300px box can hold — a peak |
+| `devHistoryPanelFor` | 6020–6022 | Where the panel shows new supply over time instead of the history or the |
+| `renderDevHistory` | 6023–6086 |  |
+| `syncTemporalPos` | 6087–6141 |  |
+| `syncControlsTop` | 6142–6159 |  |
+| `openTemporal` | 6160–6197 |  |
+| `renderRevenueMix` | 6198–6272 | Where the hood's levy comes from, by the zoning of each property. The |
+| `renderRatioCost` | 6273–6357 |  |
+| `renderServiceCost` | 6358–6415 | The Services panel: what each cost IS for this hood, in dollars, and where |
+| `fmtSvcRatio` | 6416–6419 | Under 10% the ratio rounds to "0%" for three of the four services, which |
+| `renderHistory` | 6420–6470 |  |
+| `syncPinnedPanel` | 6471–6504 | The panel's CONTENT is lens-dependent now, so a metric or view switch |
+| `closeTemporal` | 6505–6520 | Un-pin. In PANEL mode the panel stays up showing its prompt, because the |
+| `syncHoodModePod` | 6521–6538 | The readout-mode pod is offered only where BOTH destinations exist: the |
+| `applyHoodMode` | 6539–6586 | Where a hood's detail appears. Leaving panel mode takes the panel with it; |
+| `noHover` | 6587–6592 | A finger cannot hover, so touch needs a stage the mouse gets for free. |
+| `openPeek` | 6593–6640 | The touch-only preview: the view's headline number for one hood, and an |
+| `closePeek` | 6641–6657 |  |
+| `temporalClick` | 6658–6712 | Click a hood to pin its history; click the pinned one again to unpin. |
 
 ### neighbourhood search
 
 | symbol | lines | what it does |
 |---|---|---|
-| `searchNorm` | 6714–6721 | neighbourhood search |
-| `searchMatches` | 6722–6736 | Ranked: the name starts with the query, then a later WORD does (so |
-| `renderSearchList` | 6737–6765 |  |
-| `openSearch` | 6766–6778 |  |
-| `closeSearch` | 6779–6797 |  |
+| `searchNorm` | 6713–6720 | neighbourhood search |
+| `searchMatches` | 6721–6735 | Ranked: the name starts with the query, then a later WORD does (so |
+| `renderSearchList` | 6736–6764 |  |
+| `openSearch` | 6765–6777 |  |
+| `closeSearch` | 6778–6796 |  |
 
 ### how-to-read guide
 
 | symbol | lines | what it does |
 |---|---|---|
-| `openGuide` | 6798–6810 |  |
-| `closeGuide` | 6811–6818 |  |
-| `maybeAutoGuide` | 6819–6835 |  |
-| `flyToHood` | 6836–6855 | Keep the current tilt and rotation, so the camera moves TO the hood |
-| `pickSearch` | 6856–6874 | A pick reads exactly like tapping or clicking the hood (temporalClick |
-| `primaryRow` | 6875–6943 | Panel mode's one-line hover: the view's HEADLINE number and nothing else, |
-| `viewTooltip` | 6944–7326 | Tooltip content is per-view (closure over `state`) and, inside money, |
-| `heightTip` | 7327–7353 | The sparkline rides on every tooltip WHOSE PANEL IS THE HISTORY PANEL |
-| `floorAreaTip` | 7354–7380 | Permitted floor area's cell tooltip. The estimate is always NAMED as one |
-| `roomTip` | 7381–7405 | Room to build's cell tooltip: both FARs on the SAME (known) land, so the |
-| `tooltipFor` | 7406–7497 |  |
-| `REV_CUTS` | 7498–7498 | Switch metric: rebuild layers and update the title/legend/toggle chrome. |
-| `isRevenue` | 7499–7517 |  |
-| `syncMetricButtons` | 7518–7541 | Paint the metric row and whichever row 2 belongs to it — the cuts under |
-| `MILL_CUT_CLASSES` | 7542–7548 | Which classes each revenue cut is actually billed at |
-| `MILL_LABELS` | 7549–7562 | Abbreviated so all three rates fit ONE line at the title's width. Every |
-| `renderBudgetContext` | 7563–7595 | The Data & Methods pod's citywide budget-scale section (2026-08-03). |
-| `SPLIT_CLASS_LABELS` | 7596–7600 | The Data & Methods pod's citywide tax split (2026-11-17). Two cuts of one |
-| `renderCitywideLevy` | 7601–7650 |  |
+| `openGuide` | 6797–6809 |  |
+| `closeGuide` | 6810–6817 |  |
+| `maybeAutoGuide` | 6818–6834 |  |
+| `flyToHood` | 6835–6854 | Keep the current tilt and rotation, so the camera moves TO the hood |
+| `pickSearch` | 6855–6873 | A pick reads exactly like tapping or clicking the hood (temporalClick |
+| `primaryRow` | 6874–6942 | Panel mode's one-line hover: the view's HEADLINE number and nothing else, |
+| `viewTooltip` | 6943–7325 | Tooltip content is per-view (closure over `state`) and, inside money, |
+| `heightTip` | 7326–7352 | The sparkline rides on every tooltip WHOSE PANEL IS THE HISTORY PANEL |
+| `floorAreaTip` | 7353–7379 | Permitted floor area's cell tooltip. The estimate is always NAMED as one |
+| `roomTip` | 7380–7404 | Room to build's cell tooltip: both FARs on the SAME (known) land, so the |
+| `tooltipFor` | 7405–7496 |  |
+| `REV_CUTS` | 7497–7497 | Switch metric: rebuild layers and update the title/legend/toggle chrome. |
+| `isRevenue` | 7498–7516 |  |
+| `syncMetricButtons` | 7517–7540 | Paint the metric row and whichever row 2 belongs to it — the cuts under |
+| `MILL_CUT_CLASSES` | 7541–7547 | Which classes each revenue cut is actually billed at |
+| `MILL_LABELS` | 7548–7561 | Abbreviated so all three rates fit ONE line at the title's width. Every |
+| `renderBudgetContext` | 7562–7594 | The Data & Methods pod's citywide budget-scale section (2026-08-03). |
+| `SPLIT_CLASS_LABELS` | 7595–7599 | The Data & Methods pod's citywide tax split (2026-11-17). Two cuts of one |
+| `renderCitywideLevy` | 7600–7649 |  |
 
 ### the citywide budget panel (EXPERIMENTAL, full build only)
 
 | symbol | lines | what it does |
 |---|---|---|
-| `renderBudgetPanel` | 7651–7693 |  |
-| `toggleBudgetPanel` | 7694–7719 |  |
-| `syncMillRates` | 7720–7753 | Paint the pod, gate it to the money view's revenue cuts, and place it. |
+| `renderBudgetPanel` | 7650–7692 |  |
+| `toggleBudgetPanel` | 7693–7718 |  |
+| `syncMillRates` | 7719–7752 | Paint the pod, gate it to the money view's revenue cuts, and place it. |
 
 ### control appliers + the view/legend dispatchers
 
 | symbol | lines | what it does |
 |---|---|---|
-| `applyMetric` | 7754–7774 |  |
-| `applyColorAdjust` | 7775–7795 | Colour Adjustment (sqrt scaling) — a runtime toggle for the money/glass |
-| `syncColorAdjust` | 7796–7808 | Sync the Colour Adjustment button to the toggle, and HIDE it in views |
-| `applyDenom` | 7809–7823 | Switch the denominator (ground vs lot acres). Shown in the Glass and |
-| `applyRatioDenom` | 7824–7841 | Switch the Ratio view's denominator (per road metre vs per fire event). |
-| `applyDevMetric` | 7842–7858 | Development sub-metric picker (dwelling units \| permits \| industrial). |
-| `syncDevChrome` | 7859–7880 | Shared development-view chrome refresh after a metric/window switch: the |
-| `applyDevWindow` | 7881–7897 | Development-view window toggle (5yr base <-> 3yr recent <-> since 2009). |
-| `refreshLegend` | 7898–8155 | Sync the whole legend to the current view. roads: the network's linear |
-| `usesLegendCats` | 8156–8172 | Legend rows for the uses view: the categories actually on screen |
-| `applyTheme` | 8173–8195 |  |
-| `syncThemeChrome` | 8196–8206 | The theme's wording and buttons outside the map. Also run once at boot, |
-| `applyPalette` | 8207–8222 | Switch colour ramp: rebuild layers, restyle the background + legend gradient. |
-| `applyLabels` | 8223–8231 | Toggle the neighbourhood-name labels (accessibility-menu checkbox). |
-| `applyReference` | 8232–8242 | Toggle the orientation set: river, ring road, and the regional place |
-| `applyUsesPrisms` | 8243–8256 | Toggle the Uses view's residential prisms (height = share of zoned |
-| `applyAmenity` | 8257–8277 | Toggle one amenity band, or Permitted height's "future" modifier (not a |
-| `syncAmenityControls` | 8278–8302 | Show each view's own rows (AMENITY_ROWS: Infill and Permitted height; |
-| `heightOfferable` | 8303–8311 | Permitted height (T-123) is a lens of Development since 2026-12-02 (it was |
-| `syncDevControls` | 8312–8378 | Sync the Development pickers' visibility to the current mode. The |
-| `syncPrismRow` | 8379–8384 | The age spikes ride on the Glass grid file — kick its (shared, single) |
-| `applyDevDetail` | 8385–8406 |  |
-| `applyMoneyDetail` | 8407–8431 | Money's render toggle: Neighbourhood prisms (view "money") vs the |
-| `syncMoneyDetail` | 8432–8443 | The Detail row's active button. Three buttons over two views, so the grid |
-| `applyMoneyMode` | 8444–8451 | Money's Current/Change lens toggle. Change is a full-only render-mode of |
-| `applyChgWindow` | 8452–8470 | Switch the change lens's window. State-only when the lens isn't on screen, |
-| `syncChangeControls` | 8471–8484 | Reveal the change window picker, and re-run the metric rows that host the |
-| `applyDevMode` | 8485–8500 | Development's Housing built / Permitted height / Infill lens toggle (full |
-| `syncLabControls` | 8501–8517 | The Lab's controls: the experiment picker (only once there are two — see |
-| `applyLabCut` | 8518–8531 | Switch the deviation experiment's revenue cut. Its average, per-arm |
-| `setPrismOpacity` | 8532–8542 | Set the ratio view's ghost-prism opacity (0–100). UI-state only — the |
-| `applyView` | 8543–8788 | Switch view (money \| services \| ratio \| uses \| glass). Road geometry |
-| `syncServiceControls` | 8789–8798 | Services-view controls. `applyService` flips a service on/off; |
-| `applyService` | 8799–8812 |  |
-| `applySvcDriver` | 8813–8845 |  |
+| `applyMetric` | 7753–7773 |  |
+| `applyColorAdjust` | 7774–7794 | Colour Adjustment (sqrt scaling) — a runtime toggle for the money/glass |
+| `syncColorAdjust` | 7795–7807 | Sync the Colour Adjustment button to the toggle, and HIDE it in views |
+| `applyDenom` | 7808–7822 | Switch the denominator (ground vs lot acres). Shown in the Glass and |
+| `applyRatioDenom` | 7823–7840 | Switch the Ratio view's denominator (per road metre vs per fire event). |
+| `applyDevMetric` | 7841–7857 | Development sub-metric picker (dwelling units \| permits \| industrial). |
+| `syncDevChrome` | 7858–7879 | Shared development-view chrome refresh after a metric/window switch: the |
+| `applyDevWindow` | 7880–7896 | Development-view window toggle (5yr base <-> 3yr recent <-> since 2009). |
+| `refreshLegend` | 7897–8154 | Sync the whole legend to the current view. roads: the network's linear |
+| `usesLegendCats` | 8155–8171 | Legend rows for the uses view: the categories actually on screen |
+| `applyTheme` | 8172–8194 |  |
+| `syncThemeChrome` | 8195–8205 | The theme's wording and buttons outside the map. Also run once at boot, |
+| `applyPalette` | 8206–8221 | Switch colour ramp: rebuild layers, restyle the background + legend gradient. |
+| `applyLabels` | 8222–8230 | Toggle the neighbourhood-name labels (accessibility-menu checkbox). |
+| `applyReference` | 8231–8241 | Toggle the orientation set: river, ring road, and the regional place |
+| `applyUsesPrisms` | 8242–8255 | Toggle the Uses view's residential prisms (height = share of zoned |
+| `applyAmenity` | 8256–8276 | Toggle one amenity band, or Permitted height's "future" modifier (not a |
+| `syncAmenityControls` | 8277–8301 | Show each view's own rows (AMENITY_ROWS: Infill and Permitted height; |
+| `heightOfferable` | 8302–8310 | Permitted height (T-123) is a lens of Development since 2026-12-02 (it was |
+| `syncDevControls` | 8311–8377 | Sync the Development pickers' visibility to the current mode. The |
+| `syncPrismRow` | 8378–8383 | The age spikes ride on the Glass grid file — kick its (shared, single) |
+| `applyDevDetail` | 8384–8405 |  |
+| `applyMoneyDetail` | 8406–8430 | Money's render toggle: Neighbourhood prisms (view "money") vs the |
+| `syncMoneyDetail` | 8431–8442 | The Detail row's active button. Three buttons over two views, so the grid |
+| `applyMoneyMode` | 8443–8450 | Money's Current/Change lens toggle. Change is a full-only render-mode of |
+| `applyChgWindow` | 8451–8469 | Switch the change lens's window. State-only when the lens isn't on screen, |
+| `syncChangeControls` | 8470–8483 | Reveal the change window picker, and re-run the metric rows that host the |
+| `applyDevMode` | 8484–8499 | Development's Housing built / Permitted height / Infill lens toggle (full |
+| `syncLabControls` | 8500–8516 | The Lab's controls: the experiment picker (only once there are two — see |
+| `applyLabCut` | 8517–8530 | Switch the deviation experiment's revenue cut. Its average, per-arm |
+| `setPrismOpacity` | 8531–8541 | Set the ratio view's ghost-prism opacity (0–100). UI-state only — the |
+| `applyView` | 8542–8787 | Switch view (money \| services \| ratio \| uses \| glass). Road geometry |
+| `syncServiceControls` | 8788–8797 | Services-view controls. `applyService` flips a service on/off; |
+| `applyService` | 8798–8811 |  |
+| `applySvcDriver` | 8812–8844 |  |
 
 ### shareable URL: the hash names the view on screen
 
 | symbol | lines | what it does |
 |---|---|---|
-| `METRIC_FROM_URL` | 8846–8848 |  |
-| `urlHash` | 8849–8897 |  |
-| `shareLink` | 8898–8906 | Absolute on purpose: the full build carries <base href="../">, and a |
-| `copyShareLink` | 8907–8918 | With no clipboard (an insecure origin, a denied permission) the link goes |
-| `offered` | 8919–8925 | On screen, ignoring the Options fold: a folded panel on a phone hides |
-| `applyUrlState` | 8926–9014 |  |
-| `restoreFromHash` | 9015–9033 | Once, at the end of boot, after every build and data gate has run. The |
+| `METRIC_FROM_URL` | 8845–8847 |  |
+| `urlHash` | 8848–8896 |  |
+| `shareLink` | 8897–8905 | Absolute on purpose: the full build carries <base href="../">, and a |
+| `copyShareLink` | 8906–8917 | With no clipboard (an insecure origin, a denied permission) the link goes |
+| `offered` | 8918–8924 | On screen, ignoring the Options fold: a folded panel on a phone hides |
+| `applyUrlState` | 8925–9013 |  |
+| `restoreFromHash` | 9014–9032 | Once, at the end of boot, after every build and data gate has run. The |
 
 ### boot
 
 | symbol | lines | what it does |
 |---|---|---|
-| `boot` | 9034–9690 | Everything that needs the map surface: fetch the data, mount the deck.gl |
+| `boot` | 9033–9689 | Everything that needs the map surface: fetch the data, mount the deck.gl |
 
 ## Dependency graph (1246 edges)
 
@@ -709,30 +709,30 @@ Grouped by the file's own `// --- section ---` banners, in file order.
 | `#about-build` | 610 |
 | `#about-lot-acres` | 625 |
 | `#about-modelled-roads` | 636 |
-| `#about-modelled` | 658 |
-| `#about-budget` | 668 |
-| `#about-budget-lead` | 670 |
-| `#about-budget-rows` | 671 |
-| `#about-budget-note` | 672 |
-| `#about-split` | 677 |
-| `#about-split-lead` | 679 |
-| `#about-split-class` | 680 |
-| `#about-split-zone` | 682 |
-| `#about-split-note` | 683 |
-| `#about-updated` | 695 |
-| `#botleft` | 699 |
-| `#compass` | 700 |
-| `#rot-ccw` | 701 |
-| `#tonorth` | 708 |
-| `#needle` | 710 |
-| `#rot-cw` | 715 |
-| `#viewbtns` | 723 |
-| `#recenter` | 725 |
-| `#center2d` | 726 |
-| `#legend` | 728 |
-| `#legend-label` | 729 |
-| `#legend-min` | 731 |
-| `#legend-max` | 731 |
-| `#legend-cats` | 733 |
-| `#revmix` | 6218 |
-| `#svccost` | 6324 |
+| `#about-modelled` | 659 |
+| `#about-budget` | 669 |
+| `#about-budget-lead` | 671 |
+| `#about-budget-rows` | 672 |
+| `#about-budget-note` | 673 |
+| `#about-split` | 678 |
+| `#about-split-lead` | 680 |
+| `#about-split-class` | 681 |
+| `#about-split-zone` | 683 |
+| `#about-split-note` | 684 |
+| `#about-updated` | 696 |
+| `#botleft` | 700 |
+| `#compass` | 701 |
+| `#rot-ccw` | 702 |
+| `#tonorth` | 709 |
+| `#needle` | 711 |
+| `#rot-cw` | 716 |
+| `#viewbtns` | 724 |
+| `#recenter` | 726 |
+| `#center2d` | 727 |
+| `#legend` | 729 |
+| `#legend-label` | 730 |
+| `#legend-min` | 732 |
+| `#legend-max` | 732 |
+| `#legend-cats` | 734 |
+| `#revmix` | 6217 |
+| `#svccost` | 6323 |

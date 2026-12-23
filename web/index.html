@@ -634,15 +634,16 @@
            change will ship a stale sentence here. Quote rates verbatim or not
            at all. -->
       <p id="about-modelled-roads">Both <b>road cost</b> layers are modelled:
-         one published citywide cost per kilometre applied to every
-         neighbourhood's road length. Neither is what the City actually spent
+         one citywide cost per kilometre, worked out from City figures and
+         applied to every neighbourhood's road length. Neither is what the City actually spent
          on any particular neighbourhood, and neither is a funding gap. They
          are shown on two bases that must not be added or compared — operating
          (upkeep and snow clearing only) and lifecycle ($50 per metre per year,
          upkeep plus eventual rebuilding spread over a 50-year life). The same
          road metre is about five times more expensive on the second — but the
-         two are not on the same denominator, because the operating figures are
-         published per lane-kilometre while this map measures road length, so
+         two are not on the same denominator, because the operating rate is
+         our own division of City totals by a network length we read as
+         lane-kilometres, while this map measures road length, so
          that ratio overstates the real gap and the operating layer is a
          floor. The
          50-year life is the City's figure for a well-maintained road; it also
@@ -1281,9 +1282,9 @@
         pub: true,
         plane: { col: "cost_roads_ops_per_acre" },
         blurb: "**Road operating cost per acre**: modelled yearly upkeep of " +
-               "collector and local roads: $5,970 per lane-km of maintenance (the " +
-               "City's 2017 roads-maintenance budget) plus $3,350 of snow and " +
-               "ice.\n\nBrighter costs more per acre; colour is linear. Grey = " +
+               "collector and local roads: $5,970 per lane-km of maintenance (our " +
+               "rate, from the City's 2017 roads-maintenance budget) plus $3,350 " +
+               "of snow and ice.\n\nBrighter costs more per acre; colour is linear. Grey = " +
                "set-aside land.",
         blurbNote: "Operating only, so a floor: rebuilding is the lifecycle layer, and " +
                    "one lane is charged per street.",
@@ -1614,9 +1615,9 @@
     // Development blurb, in the COPY_DECISIONS B8 shape (BD1): what the lens
     // shows, how to read it, then one caveat. The grid's caveat is the
     // geocode-coverage disclosure read from the grid file itself
-    // (export_dev_grid "coverage"). The gap is a geocoding lag on the newest
-    // permits; those permits still count in the hood totals, so the honest
-    // framing is "not on the grid yet".
+    // (export_dev_grid "coverage"). It says only that the City's data has no
+    // location for them: about half the since-2009 gap is 2009-2020 permits, and
+    // the gap has not been filling in, so no "yet" and no "lag" (T-15).
     const devTitle = () => {
       const yrs = "(" + DEV_WINDOW_LABEL[state.devWindow] + ")";
       return devIndustrial()
@@ -1645,7 +1646,7 @@
             "excluded, in " + note.basis + " (" + note.deflator + ")." : ".") +
           (pct != null && pct > 0
             ? " Only geocoded permits appear: ~" + pct + "% are not on the grid " +
-              "yet and count only in the neighbourhood view."
+              "and count only in the neighbourhood view."
             : "") +
           (z > 0
             ? " " + z + " permit" + (z === 1 ? "" : "s") + " declared at $0 " +
@@ -1674,8 +1675,8 @@
         "more. Colour is square-root scaled." +
         (pct == null ? "\n\nOnly geocoded permits appear on the grid; the rest " +
             "count in the neighbourhood view."
-          : pct > 0 ? `\n\n~${pct}% of the ${noun} aren't on the grid yet (the ` +
-            "newest permits lag geocoding); they still count in the neighbourhood view."
+          : pct > 0 ? `\n\n~${pct}% of the ${noun} have no location in the ` +
+            "City's data, so they're not on the grid; the neighbourhood view counts them."
           : "");
     };
 
@@ -2867,10 +2868,8 @@
     // the Glass composition: a uniformly NEUTRAL hood plane (the set-aside
     // override stands — nothing greys) under coloured/extruded cell spikes.
     // The two pickers keep selecting the column (units|permits × 5yr|3yr|long).
-    // Cells hold only GEOCODED permits; the geocoding lag is on the NEWEST
-    // permits (2009–2023 sit at 95–98%, 2025 ~72%), so the long window is the
-    // best-covered of the three; the blurb discloses per-window coverage from
-    // the file itself (devBlurb).
+    // Cells hold only permits the City's data gives a location; the blurb
+    // discloses per-window coverage from the file itself (devBlurb).
     const DEV_GRID_URL = "./data/dev_grid.json";
     const DEV_GRID_COLS = {
       units:      { "5yr": "units",      "3yr": "units_3yr",      "long": "units_long" },

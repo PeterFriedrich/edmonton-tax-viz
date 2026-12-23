@@ -221,7 +221,7 @@ function approx(a, b, rel = 1e-6) { return Math.abs(a - b) <= rel * Math.max(Mat
       g.note ? g.note.basis : 'no ind_value_note in dev_grid.json');
     check('grid blurb discloses industrial geocode coverage',
       g.cov.ind_permits_geocoded === g.cov.ind_permits ||
-      /not on the grid yet/.test(g.blurb));
+      /are not on the grid and count only/.test(g.blurb));
     check('deflator base year is a real year, factor table applied',
       g.note && g.note.base_year >= 2020 && g.note.oldest_factor > 1,
       g.note ? `base ${g.note.base_year}, oldest ${g.note.oldest_factor}x` : 'missing');
