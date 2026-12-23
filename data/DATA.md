@@ -930,7 +930,7 @@ mean-weekday scheduled stop-events per neighbourhood. Consumed by
 **Download URL:** `https://data.edmonton.ca/resource/24uj-dj8v.csv?$select=year,issue_date,work_type,building_type,units_added,neighbourhood,latitude,longitude&$limit=1000000`
 *(latitude/longitude added 2026-07-15 for the 100 m detail grid —
 `load_permits.export_dev_grid` → `web/data/dev_grid.json`; see the
-geocoding-lag quirk below.)*
+missing-coordinates quirk below.)*
 **Download:** `scripts/download_data.py` → `data/raw/building_permits.csv` (gitignored)
 **Format:** CSV via the SODA resource endpoint, **slim `$select`** — only the 6
 filter/join/numerator columns (the full schema is 34 cols; we skip
@@ -972,7 +972,7 @@ DERIVED as `range(2009, PERMIT_YEARS[-1] + 1)` — the annual January bump of
 **"Since 2009"** button (gated on the `_long` columns) — a **first-class window**:
 it drives both the hood choropleth AND its own 100 m detail grid (`export_dev_grid`
 emits `units_long`/`permits_long` cells + `coverage["long"]`, added 2026-07-22).
-The geocoding lag is on the NEWEST permits, not the oldest — **2009–2023 sit at
+The geocoding gap is widest on the NEWEST permits, not the oldest — **2009–2023 sit at
 95–98% geocoded, 2025 at ~72%** — so the long window is the *best*-covered of the
 three grids (84% of units on the grid, vs 79% / 71% for 5yr / 3yr). ⚠️ **Those
 percentages are by PERMIT count.** By units, 2009–2023 run 80–93%: the old
@@ -1024,10 +1024,9 @@ the data disproved it (`.venv/bin/python` count by year).
 - **`occupancy_granted_date`** exists in the full schema (a completed-builds
   variant) but is only populated for residential finalized ≥ Jan 1 2022 /
   non-residential ≥ Jan 1 2024 — useless for historical totals, not fetched.
-- **Geocoding lags on the newest permits** (`latitude`/`longitude`, probed
+- **Many permits have no coordinates, the newest most of all** (`latitude`/`longitude`, probed
   2026-07-14): among in-window new-construction rows, nulls are ~1–2%/yr for
-  2021–2023 but 994 permits in 2024 and 3,564 in 2025 — a lag, not a
-  structural hole (nearly all null-coord rows still carry `neighbourhood`, so
+  2021–2023 but 994 permits in 2024 and 3,564 in 2025 (nearly all null-coord rows still carry `neighbourhood`, so
   hood aggregation is unaffected). The 100 m detail grid
   (`export_dev_grid`) therefore bins **geocoded permits only** — 5yr window at
   build time: 47,125 of 59,697 units (~21% not yet mapped; 3yr ~29%) — and

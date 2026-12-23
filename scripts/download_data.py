@@ -207,8 +207,8 @@ SOURCES = {
         # the row count, so both truncation guards still apply. UPPERCASE
         # `neighbourhood` matches our neighbourhood_name format.
         # latitude/longitude (added 2026-07-15) feed the 100 m dev-grid
-        # detail layer (load_permits.export_dev_grid); recent permits lag
-        # geocoding — nulls are reported, never silently dropped (DATA.md §10).
+        # detail layer (load_permits.export_dev_grid); some permits have
+        # no coordinates — reported, never silently dropped (DATA.md §10).
         # construction_value (added 2026-08-18) is the industrial detail grid's
         # height: industrial has no units_added analogue, so count alone drew a
         # dot map (89% of 100 m cells held exactly one permit). It is the
