@@ -33,11 +33,14 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 
 ## Token Efficiency
 - **Never `Read` raw `.geojson`/`.csv` data files** — the zoning GeoJSON alone is ~2.3M tokens. Inspect with a small python summary. See `docs/TOKEN_EFFICIENCY.md`.
-- Keep the 3 newest handoffs **per role** (main, `-report`) at top level and archive that role's older ones; `tests/test_loaded_path.py` fails on a 4th, and on archiving the wrong end.
+- Keep the 3 newest handoffs **per role** (main, `-report`, `-web`) at top level and archive that role's older ones; `tests/test_loaded_path.py` fails on a 4th, and on archiving the wrong end.
 
 ## Parallel sessions (trial from 2026-10-02)
-- **`edmonton-tax-viz`** (this checkout) owns the **pipeline and the app**. **`edmonton-tax-viz-report`** (worktree at `~/edmonton-tax-viz-report`) owns **Peter's questions, the report and the notebooks**; it shares `.venv`, `data/raw`, `notebooks/standalone/*_data` and auto-memory by symlink, so a raw-data write in one is seen by both.
-- They coordinate only through PRs to master; expect small conflicts in `TODO.md` and `session-summary/`. The report session's handoff names end `-report`, and it cuts a fresh branch for each PR.
+- One session per set of files; a session that needs another's files asks its owner with `SendMessage`.
+- **`edmonton-tax-viz`** (main checkout) owns the **pipeline and checks**: `src/`, `main.py`, `scripts/`, `tests/`, `.github/`, `data/`. **`edmonton-tax-viz-web`** (worktree at `~/edmonton-tax-viz-web`, 2026-12-23) owns **the app and its wording**: `web/index.html`, `web/styles.css`, `docs/COPY_DECISIONS.md`, `docs/CONTROLS_MATRIX.md`, plus the verify scripts and tests its own change needs. Only one session edits `web/index.html`. **`edmonton-tax-viz-report`** (worktree at `~/edmonton-tax-viz-report`) owns **Peter's questions, the report and the notebooks**; it shares `.venv`, `data/raw`, `notebooks/standalone/*_data` and auto-memory by symlink, so a raw-data write in one is seen by all. Web shares `.venv`, `data/raw`, `tools/profiling/node_modules` and auto-memory the same way.
+- They coordinate through PRs to master; expect small conflicts in `TODO.md`, `docs/DECISIONS.md` and `session-summary/`, and rerun `python tools/codemap.py` rather than merging `docs/CODEMAP.md` by hand. Handoff names end `-report` or `-web`, and each worktree cuts a fresh branch for each PR.
+- **Before adding a TODO item, `git fetch` and merge master, then `python tools/todo_ids.py --next`.** Two sessions can still pick the same ID; `tests/test_todo_ids.py` goes red on the second, which renumbers.
+- **Browser verify scripts run one at a time across all sessions**: check `ps aux | grep -c "[c]hrome"` first.
 - Known limitation: after the branches cross-merge, `scripts/handoff_gap.py` can name the other session's commits or let its newer handoff hide yours, and it doesn't check `notebooks/`.
 
 ## Session Management
