@@ -414,10 +414,10 @@ The camera flip re-renders the blurb through `currentBlurb()` (from `syncMode`),
 | service | P1 | P3 |
 |---|---|---|
 | Roads | `**Road metres per acre**: how much city-maintained collector and local road each neighbourhood has per acre of land.` | — |
-| Roads cost | `**Road operating cost per acre**: modelled yearly upkeep of collector and local roads at our rates: $5,970 per lane-km of maintenance (from the City's 2017 roads-maintenance budget) plus $3,350 of snow and ice.` (**2026-12-23, T-14, in PR, awaiting Peter:** was "(the City's 2017 roads-maintenance budget)", which read as a City rate; "at our rates" covers the snow half too, also our division) | `Operating only, so a floor: rebuilding is the lifecycle layer, and one lane is charged per street.` |
+| Roads cost | `**Road operating cost per acre**: modelled yearly upkeep of collector and local roads at our rates: $5,970 per lane-km of maintenance (from the City's 2017 roads-maintenance budget) plus $3,350 of snow and ice.` (**2026-12-23, T-14, in PR, awaiting Peter:** was "(the City's 2017 roads-maintenance budget)", which read as a City rate; "at our rates" covers the snow half too, also our division) | `Operating only, so a floor: rebuilding is the lifecycle layer, with one lane charged per street.` |
 | Roads cost — lifecycle | `**Road lifecycle cost per acre**: modelled yearly cost to run and rebuild collector and local roads, $50 per metre per year: the City's $600,000 upkeep plus $1,900,000 renewal per km over a 50-year life.` | `One citywide rate: not what the City spends here, nor a funding gap. More in Data & Methods.` |
 
-P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*. For Roads it is *"Brighter means more road to maintain; colour is linear. Arterials show neutral grey: every kind of development shares them, so they are left out. Grey neighbourhoods = set-aside land."* (S201 F6 added the last sentence)
+P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*. (Roads cost drops "per acre", 2026-12-23, to stay under B5's 400; P1 says it in bold.) For Roads it is *"Brighter means more road to maintain; colour is linear. Arterials show neutral grey: every kind of development shares them, so they are left out. Grey neighbourhoods = set-aside land."* (S201 F6 added the last sentence)
 
 **Kept, because guards require them:**
 - Every figure `check_cost_copy.py` ties to `city_unit_costs.json`: $5,970, $3,350, 2017, $50/m/yr, $600,000 and $1,900,000.
