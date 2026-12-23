@@ -1078,8 +1078,8 @@
         fmt: v => money0(v) + " / fire event",
         component: p => (under2dp(p.fire_events_per_acre) ? "<0.01"
           : p.fire_events_per_acre.toFixed(2)) + " fire events / acre / yr",
-        blurb: "**City tax per fire event**: what each neighbourhood pays the " +
-               "City, divided by its dispatched fire-department emergency events " +
+        blurb: "**City tax per fire event**: tax at published rates, exempt " +
+               "property included, per dispatched fire-department emergency event " +
                `(${WIN.fire} average). Demand, not response coverage; most are ` +
                "medical calls.",
         unit: "event",
