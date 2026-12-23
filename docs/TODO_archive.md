@@ -25,6 +25,13 @@ Items are verbatim as they were closed, newest-moved first in the order they app
   permits in 119 days. The F4 draft wording keeps "not yet", so it does not
   fix this. Supersedes the wording in the S199 F4 item. Findings §10 D1.
 
+- [x] **T-134. Falsifiers for the two browser gates, in CI.** Done S309: `tools/profiling/falsify-gates.js`, job `gate-falsifiers`. `verify-smoke.js`
+  and `verify-blurbs.js` can be made to always exit 0 with the suite green. Add
+  a `url-state` shard that runs both against deliberately broken pages and
+  requires the named check to go red. Broken inputs that already work, and the
+  wiring to change: `session-summary/2026-12-22-s308.md` §3 and §4. The first
+  half (gate wiring, the notebook runner) is PR #997.
+
 - [x] **T-29. 3. Count tests whose expected value was copied from the code's own output — MEASURED, 0 in pytest (S304).** The
   claim to test: arXiv 2610.11835 found 8-17% of generated regression tests assert the faulty
   behaviour. Measure before changing anything; if the count is material, the remedy is expected

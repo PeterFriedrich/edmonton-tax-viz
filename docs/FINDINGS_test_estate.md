@@ -330,7 +330,7 @@ the mapping was terminal-only until this section.
 | R3 mutation testing (mutmut) | falsifiers are by hand | optional, deferred |
 | A data-derived year | `check_roll_year_against_fir.py` exists; `check_year_alignment.py` treats stale metadata as INCONCLUSIVE on purpose; no "consecutive years not identical" check | gap, not picked |
 | B clamps report touch counts | the one value clamp does (S307) | pick 4, done |
-| C falsifiers for publish gates | Python guards had them; wiring and the notebook runner do since S308; the browser gates don't yet | pick 5, half done |
+| C falsifiers for publish gates | Python guards had them; wiring and the notebook runner do since S308, the two browser gates since S309 | pick 5, done |
 | E | issues done; no weekly contact sheet | gap, not picked |
 
 Peter's order: 1 locator clicks, 2 2D colour-vs-legend, 3 T-29, 4 B, 5 C.
@@ -351,7 +351,7 @@ Peter's order: 1 locator clicks, 2 2D colour-vs-legend, 3 T-29, 4 B, 5 C.
   2026-09-03 raw, all with 41 m² or less recorded. It now logs its count. The
   larger gap was codes the loaders don't map, reported only in the refresh log:
   `scripts/check_source_codes.py` files an issue for a new one (`docs/RUNBOOK.md` §0j).
-- **Pick 5 (C), half done** (S308, 2026-12-22). "None in CI" was wrong: forcing
+- **Pick 5 (C), done** (S308–S309, 2026-12-22 → 12-23). "None in CI" was wrong: forcing
   each of 12 Python guards (`download_data.py` included) to exit 0 already turned
   its own tests red. What stayed green with the gate disabled: dropping
   `check_suite_share`, `check_colour_clamps` or `check_permit_names` from the
@@ -362,7 +362,9 @@ Peter's order: 1 locator clicks, 2 2D colour-vs-legend, 3 T-29, 4 B, 5 C.
   - `verify-blurbs.js`'s landing check could not fail from 2026-10-09 (`273afe3`):
     the page rewrites the blurb at boot, so it compared the code with itself. It
     now reads the served HTML. The two texts matched when this was found.
-  - Still open: `verify-smoke.js` and `verify-blurbs.js` can be made to always
-    exit 0 with the suite green. Peter approved running both against broken pages
-    as another `url-state` shard.
+  - `verify-smoke.js` and `verify-blurbs.js` could be made to always exit 0 with
+    the suite green. `tools/profiling/falsify-gates.js` now serves the built page
+    broken seven ways and requires the named check to go red each time, after a
+    green control per gate. It runs as the `gate-falsifiers` job, inside the
+    required `url-state` check, on every PR that touches `web/` or either gate.
   - Left out: breaking each notebook check on its own, which needs the raw data.

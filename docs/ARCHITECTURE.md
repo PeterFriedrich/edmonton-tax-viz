@@ -1195,7 +1195,8 @@ garbage sweep over every hood × lens.
 ⚠️ **"Locally + before merging" is aspirational for 41 of the 44** — there is no
 runner and no `npm test`. Three are wired into workflows: `verify-smoke.js`
 (`refresh.yml`, `deploy.yml`), `verify-blurbs.js` (`deploy.yml`) and
-`verify-url-state.js` (`tests.yml`). The rest run when someone remembers to type them. The shape is not uniform
+`verify-url-state.js` (`tests.yml`). `falsify-gates.js` (`tests.yml`) breaks the
+built page and requires the first two to go red. The rest run when someone remembers to type them. The shape is not uniform
 either: **32 use the `process.exit(fail ? 1 : 0)` convention and only 26 print
 the `ALL CHECKS PASSED` banner**, the remainder being diagnostic printers that
 always exit 0 (`verify-labels.js`, renamed `probe-labels.js` 2026-09-30). **A batch runner that greps for the banner

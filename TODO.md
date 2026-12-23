@@ -113,7 +113,7 @@ Services carries no sparkline — measured, it does.)_
 - [ ] **Owner runs:** `claude.ai Project → Sync now`, refreshing the whole synced set (`docs/BRIEF.md 'docs/SPEC_*.md' docs/REPORT_CLAIMS.md web/verified/REPORT_FIGURES.md`, per `docs/CLAUDE_WEB.md`); first make sure `web/verified/REPORT_FIGURES.md` is selected, since it was never confirmed added — Claude web otherwise reads a stale brief, specs and claims register (#771, #772) and no live figures · confirm: `the Project's file list shows all four paths with today's sync time, and a Claude web chat quotes this week's date from REPORT_FIGURES.md` · before the next Claude web chat or report check round · since 2026-11-18
 - [ ] **Owner runs:** `conda create -n evidence python=3.12 pandas=3.0 openpyxl matplotlib certifi jupyterlab jupytext ipykernel` on the laptop, then `git pull` — to hand-check the evidence notebooks in notebooks/standalone/ there · confirm: `conda run -n evidence python -c "import pandas, openpyxl, jupytext"` exits 0 on the laptop · when that hand-check starts; not a blocker · since 2026-11-24
 - [ ] **Owner runs:** `send City emails #1, #3, #6 and #9 to opendata@edmonton.ca, one per issue, from /home/opc/research/edmonton-tax-viz/human_verification/city_send_pack_2026-11-24.md` (#4 after re-reading its Ministerial Order and Calgary sources) — the upstream defects in `docs/DATA_ISSUES.md` count as reported only once sent, and nine issues have had zero contact · confirm: `grep -nE '^\| (1|3|6|9) \|' docs/DATA_ISSUES.md` shows a sent date in each row's status cell · release prep, no hard deadline · since 2026-11-24
-- [ ] **Owner runs:** `fill /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv by eye from the signed 2026 mill-rate bylaw` (each rate as printed, with its page; see that folder's README.md), then tell this session — the C3 human check, which blocks release; this session hashes the sheet and compares it with `data/mill_rates.json` · confirm: `awk -F, 'NR>1 && $3=="" && $5==""' /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv | wc -l` prints 0 · release-blocking · since 2026-11-25
+- [ ] **Owner runs:** `fill /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv by eye from the signed 2026 mill-rate bylaw` (the 5 municipal rates, as printed, with the page; the PDF is `pdfs/295439.pdf` in the laptop's clone of `civic-docs-index-data`; see that folder's README.md; cut from 18 on 2026-12-23), then tell the report session — the C3 human check, which blocks release; this session hashes the sheet and compares it with `data/mill_rates.json` · confirm: `awk -F, 'NR>1 && $3=="" && $5==""' /home/opc/research/edmonton-tax-viz/human_verification/c3/c3_blind_entry.csv | wc -l` prints 0 · release-blocking · since 2026-11-25
 
 ### Portfolio case study (OPEN 2026-12-14)
 
@@ -126,6 +126,7 @@ Services carries no sparkline — measured, it does.)_
 - [ ] **T-1. A completeness check for the roll (Money-path checks F1; code PR, Peter's call).** Missing accounts never stop the publish: 1% of accounts dropped at random publishes with no signal at all (MILL WOODS PARK −32%), and the top 1% dropped (−42.9% levy) only opens a revenue-delta issue after publishing. `check_roll_year_against_fir.py` reads residential only, by design. Proposal: also band the non-residential and total taxable base against FIR, set on today's residual (`FINDINGS_levy_as_revenue.md` §0.2, +11.2% on levy). Measure the band against the last 10 refreshes before choosing fail vs warn.
 - [ ] **T-2. Compare mill-rate VALUES in the monthly digest (Money-path checks F2 = published-numbers T1b M4′, open since 2026-09-15; code PR).** A 2026 Residential rate 10% wrong passes every check (worst hood +9.99%, under the delta guard's 10%). `vintage_report.check_mill_rates` compares years only; add the pinned year's five class rates from `pwis-wc4c` vs `data/mill_rates.json`.
 - [ ] **T-3. `verify-smoke.js` zero-readout check can red a correct page (Money-path checks F3; latent; code PR).** UNIVERSITY OF ALBERTA FARM's `rev_frac_exempt` is 0.999997; when it rounds to 1.0 the tooltip's low endpoint is a true computed `$0`, and the check (which only blanks zero *properties*) stops the publish on both builds. Seen under two mutations, not on real data.
+- [ ] **T-135. The 2026 Farmland rate is published, so stop calling it assumed. ⚠️ Only after Peter has filled the C3 blind-entry sheet** (the `Owner runs` line above): the diff shows the rate he is meant to read from the bylaw himself. Bylaw 21442, Schedule A's municipal table, has a Farmland row and it equals ours (checked 2026-12-23 in both text copies; the signed one is OCR). To change: in `data/mill_rates.json` 2026, replace `_assumed` with a `_source` key naming the bylaw; the site note then drops at the next refresh (`generate_status.py` reads `_assumed`; `web/data/status.json` must be regenerated in the same PR, `tests/test_generate_status.py` compares them). In `scripts/vintage_report.py`, the "see the `_assumed` note" line must also cover `_source`; the check itself won't fail, a rate with no `pwis-wc4c` row is only listed. Update `ASSUMPTIONS.md` B1 (2025 stays assumed unless its bylaw is read) and `DATA.md` §4. Found by the report session.
 - [ ] **T-4. Decide whether to use the GitHub wiki for reader docs (Peter's call).** Checked 2026-11-26: the wiki is enabled on this public repo and has no pages (`.wiki.git` does not exist yet). Before choosing it: a wiki is a separate git repo with no PRs and no CI, so `check_doc_citations.py` and the other doc guards can't see it, and pages drift from `docs/` with nothing to notice (this project's standing failure mode). Who may edit is a repo setting; check it before the first page. Options: (a) wiki pages generated one-way from repo docs by a script; (b) keep reader docs in `docs/` or on the Pages site and give the wiki one page of links; (c) turn the wiki off. Candidates for reader pages: `MONEY_PATH_CHECKS.md` once it exists, and the checks page.
 
 ### Change over time before first release (OPEN 2026-11-23, Peter: do after the verification discussion)
@@ -1246,15 +1247,6 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
   Open data has no owner field, so whether either is exempt is unchecked. Next:
   identify the two, look for others like them, then record the blind spot on
   A1/A2.
-
-### Testing pilot pick 5, second half (OPEN 2026-12-22 S308, Peter's yes; `docs/FINDINGS_test_estate.md` §8)
-
-- [ ] **T-134. Falsifiers for the two browser gates, in CI.** `verify-smoke.js`
-  and `verify-blurbs.js` can be made to always exit 0 with the suite green. Add
-  a `url-state` shard that runs both against deliberately broken pages and
-  requires the named check to go red. Broken inputs that already work, and the
-  wiring to change: `session-summary/2026-12-22-s308.md` §3 and §4. The first
-  half (gate wiring, the notebook runner) is PR #997.
 
 ### Cost-side data gaps (OPEN 2026-11-16, S248, `docs/SPEC_cost_gaps.md`)
 
@@ -3801,6 +3793,7 @@ Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — 
 
 - [x] **T-14. SETTLE BEFORE RELEASE (copy, Peter): three sentences credit the City with the operating rate and its unit.** · `docs/TODO_archive.md`
 - [x] **T-15. SETTLE BEFORE RELEASE (copy, Peter): the Development grid blurb's "aren't on the grid yet (the newest permits lag geocoding)".** · `docs/TODO_archive.md`
+- [x] **T-134. Falsifiers for the two browser gates, in CI.** — 2026-12-22 · `docs/TODO_archive.md`
 
 - [x] **T-29. 3. Count tests whose expected value was copied from the code's own output — MEASURED, 0 in pytest (S304).** — 2026-12-15 · `docs/TODO_archive.md`
 
