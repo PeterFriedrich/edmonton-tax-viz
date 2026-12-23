@@ -139,6 +139,9 @@ would carry the signal.
 ### F2. A wrong mill rate still publishes with every check green (C3; T1b M4′ re-confirmed 72 days on)
 
 **Evidence.** M3. `vintage_report.check_mill_rates` still compares years only.
+⚠️ **Corrected 2026-12-23:** its sibling `check_mill_rate_values` (2026-09-17) already
+compared the values with `pwis-wc4c` when this was written, and flags M3. It warns
+monthly and blocks nothing.
 The value comparison T1b proposed on 2026-09-15 was not built. The 10% error
 lands at most at +9.99% in any one hood, so the revenue-delta guard (≥10%)
 misses it by construction, and a smaller error is further below. The merge gate
