@@ -337,12 +337,15 @@ neighbourhoods are grey.
 """)
 
 # %% [markdown]
-# **Standing caveat:** Edmonton publishes no per-parcel exemption status, and
-# the error it causes runs both ways. Some institutional land is on the roll
-# with a computed levy (the major hospitals and the University of Alberta
-# campus are), which may **overstate** what it pays. Some is not on the roll at
-# all (the Legislature), which **understates** its neighbourhood. No flag in the
-# roll marks either. Both are measured instead: institutional-proxy zoning
+# **Standing caveat:** Edmonton publishes no per-parcel exemption status. Some
+# institutional land is on the roll with a computed levy (the major hospitals
+# and the University of Alberta campus are), which may **overstate** what it
+# pays. Some is not on the roll at all (the Legislature). It adds no tax to the
+# map, which is right for land that pays none, but its value is missing from the
+# assessed-value view. So for tax the error runs one way, too high: citywide the
+# modelled levy is above the one the City reported to the province
+# (`docs/FINDINGS_levy_as_revenue.md`). No flag in the roll marks either kind.
+# Both are measured instead: institutional-proxy zoning
 # carrying no taxable account, per neighbourhood, with the University of Alberta
 # area as the worked example (`docs/FINDINGS_exempt_institutional.md`), and the
 # share of levy on exempt-candidate zoning, sized on

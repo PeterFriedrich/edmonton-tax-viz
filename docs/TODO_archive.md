@@ -8,6 +8,16 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-10. "Direction unknown" was stale for the aggregate — CLOSED 2026-12-23.**
+  `02_methods` §3 and claim E2 now say the tax error runs one way, too high, and
+  X11 withdraws the old wording. The tooltip caveat stays as worded: it is true
+  per parcel. As filed:
+  The 2026-08-08 lock predates the FIR anchor by 17 days. Per parcel it still
+  holds, so the tooltip caveat is true as worded. `02_methods` §3 is not: "not
+  on the roll at all … which understates its neighbourhood" is the direction
+  retracted 2026-08-08 (absent land pays nothing, so a paid-tax number is right
+  about it). Notebook source is the report session's.
+
 - [x] **T-21. Does not block: refresh the stale share-of-levy figures in live
   docs** (9.0% → 8.2% median lifecycle; 1.68% → 1.5% operating; 9 → 8 above
   100%). Docs only. Findings §6. **Closed 2026-12-23: misdiagnosed.** The

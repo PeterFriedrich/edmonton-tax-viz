@@ -234,12 +234,6 @@ model reads **+$282.0M, +11.2%** over the levy the City filed for 2026.
   ranks 6 and would be 15; Central McDougall ranks 7 and would be 48. This is
   DECISIONS 2026-08-16 working as designed (both endpoints sit near the colour
   clamp). Re-open only if the top ten should not show them at full height.
-- [ ] **T-10. Decide, not blocking: "direction unknown" is stale for the aggregate.**
-  The 2026-08-08 lock predates the FIR anchor by 17 days. Per parcel it still
-  holds, so the tooltip caveat is true as worded. `02_methods` §3 is not: "not
-  on the roll at all … which understates its neighbourhood" is the direction
-  retracted 2026-08-08 (absent land pays nothing, so a paid-tax number is right
-  about it). Notebook source is the report session's.
 - [ ] **T-11. Docs: `docs/FINDINGS_exempt_institutional.md` still calls on-roll
   institutional land "taxed" and "taxable"** in its method and tables; the
   2026-08-07 correction fixed the opening sentence only. FIR contradicts it
@@ -3797,6 +3791,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-10. "Direction unknown" was stale for the aggregate** — CLOSED 2026-12-23 · `docs/TODO_archive.md`
 
 - [x] **T-21. Does not block: refresh the stale share-of-levy figures in live docs** — CLOSED 2026-12-23 · `docs/TODO_archive.md`
 
