@@ -466,6 +466,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-12-22** — **A code a source starts using that its loader's list doesn't have files a GitHub issue each week; it never fails the build** (Peter, S307, testing pilot pick 4).
 - **2026-12-23** — **Every PR that touches `web/` proves the two browser gates still go red on a broken page** (Peter, S308, testing pilot pick 5; built S309).
 - **2026-12-23** — **Parallel sessions split by the files they edit, not by topic: main has the pipeline and checks, `web` the app and its wording, `report` the report and notebooks** (Peter, S309).
+- **2026-12-23** — **Ten public blurb sentences reworded, copy rows B10–B19** (Peter, S314: "all").
 - **2026-12-23** — **C3, the human mill-rate check that blocks release, is met for 2026 by Peter's by-eye check of the five municipal rates in signed Bylaw 21442, not by the planned blind-entry sheet** (Peter). … Rejected: filling the blind sheet afterwards, since the values had been seen by then.
 
 ## Open work
