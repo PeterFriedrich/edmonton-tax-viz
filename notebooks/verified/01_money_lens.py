@@ -14,8 +14,8 @@
 # %% [markdown]
 # # The Money lens, end to end
 #
-# This is one of the two lenses the **public** build exposes (the other is
-# Development). It answers: *how much assessed value, and how much municipal tax
+# This is one of the lenses on the **public** map; the others are Development,
+# Services and Ratio. It answers: *how much assessed value, and how much municipal tax
 # revenue, does each neighbourhood carry per acre?*
 #
 # ## How to read this notebook
@@ -265,8 +265,8 @@ boundaries[["neighbourhood_name", "area_acres"]].head()
 #
 # `join_and_calculate` left-joins boundaries → assessment and computes
 # `value_per_acre` and `revenue_per_acre`. Every optional service layer is left
-# at `None` here, so this is the Money lens alone; the cost lenses that `/full/`
-# adds are a separate notebook.
+# at `None` here, so this is the Money lens alone. The road costs behind the
+# Services lens have [their own page](04_roads_lens.html).
 #
 # **No silent data drops** is the project's core rule, so the point of this step
 # is not that the join succeeds — it is that anything unmatched is *named*. Watch
@@ -344,8 +344,10 @@ have.nlargest(10, "value_per_acre")[cols]
 #
 # * the **lot-acre denominator** (`lot_acres_eligible`, `parcel_frac`) and its
 #   cardinality guard — the `ineligible_points` drift is an open investigation;
-# * the **Development lens** (building permits) — the public build's other lens;
-# * every **cost lens** that `/full/` adds: services, transport, temporal, ratio;
+# * the other public lenses: **Development** (building permits), **Services**
+#   (its roads are on [the Roads lens page](04_roads_lens.html)) and **Ratio**;
+# * the Money lens's own **change over time**, which reads past years' rolls;
+# * the layers only the specialist build shows;
 # * the **web export** itself — setback, simplification, and the served column
 #   contract, which `scripts/check_served_columns.py` already guards.
 

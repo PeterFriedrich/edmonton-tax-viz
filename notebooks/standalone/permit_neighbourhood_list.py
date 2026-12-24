@@ -34,8 +34,9 @@
 # The list-valued rows do not all mean the same thing, and this is the part that
 # matters most for anyone deciding how to fix it:
 #
-# 1. **A rename carrying both the old and new name** — `OLIVER, WÎHKWÊNTÔWIN`,
-#    the 2024 municipal rename. One neighbourhood, two labels.
+# 1. **A retired neighbourhood listed with a current one** — usually a rename
+#    carrying both names, as in `OLIVER, WÎHKWÊNTÔWIN`, the 2024 municipal
+#    rename. One neighbourhood, two labels.
 # 2. **The same neighbourhood written twice** — `RITCHIE, RITCHIE`. Pure
 #    duplication, carrying no information at all.
 # 3. **A permit genuinely spanning two or more neighbourhoods** —
@@ -55,11 +56,18 @@
 # | pattern in `neighbourhood_numberr` | what it means |
 # |---|---|
 # | the same id repeated (`5642, 5642`) | duplication |
-# | one retired id + one live id (`1150, 1151`) | a rename |
+# | one retired id + one live id (`1150, 1151`) | a retired neighbourhood beside a current one, usually a rename |
 # | two or more **live** ids (`3080, 4350`) | a genuine multi-neighbourhood permit |
 #
-# §3 applies that rule to every affected row. It classifies **all** of them —
-# no row is left ambiguous — which a name-based reading cannot do.
+# §3 applies that rule to every affected row and puts **all** of them in one of
+# the three groups, which a name-based reading cannot do.
+#
+# ⚠️ **The second group is not proof of a rename.** `CHAPPELLE AREA, HERITAGE
+# VALLEY AREA` fits the pattern, but every permit under it that had coordinates
+# (checked 2026-10-05) sits in today's Chappelle, not in Heritage Valley Area, the
+# live id beside it. The City has since respelled most of those rows `CHAPPELLE,
+# HERITAGE VALLEY AREA`, which moves the same permits to the third group. For this
+# group, check the location before using the live id.
 #
 # ⚠️ **What this means for the fix:** "publish a numeric id" is not the ask,
 # because the id is already published. The ask is that the existing id be
@@ -112,7 +120,9 @@ _STAMPED_AT = _dt.datetime.now(_dt.timezone.utc)
 _disp(_Md(
     f"**Snapshot.** Finding first measured **{FIRST_MEASURED}**; this page "
     f"re-executed against live data **{_STAMPED_AT:%Y-%m-%d}** (UTC). "
-    f"Nothing re-runs these on a schedule — re-execute before citing a figure."))
+    f"A monthly check re-runs this notebook and reports whether the finding "
+    f"still holds, but it does not update this page — re-execute before citing "
+    f"a figure."))
 
 CHECKS: list[tuple[bool, str]] = []
 
@@ -224,7 +234,7 @@ def classify(raw_ids: str) -> str:
         return "duplication (same id repeated)"
     live = [i for i in set(ids) if i in live_ids]
     if len(live) == 1:
-        return "rename (one retired id + one live)"
+        return "retired + current (one retired id + one live)"
     if not live:
         return "all ids retired"
     return "genuine straddle (2+ live ids)"
@@ -248,10 +258,11 @@ display(summary)
 print(f"\nrows carrying no id at all: {missing_ids}")
 
 # %% [markdown]
-# **Every affected row classifies, and none is left ambiguous.** That is the
-# argument for the id field: the name alone cannot tell `RITCHIE, RITCHIE`
-# (duplication) from `CANOSSA, NORWESTER INDUSTRIAL` (a real straddle) without
-# a human knowing which pairs are renames.
+# **Every affected row falls in one group.** That is the argument for the id
+# field: the name alone cannot tell `OLIVER, WÎHKWÊNTÔWIN` (a rename) from
+# `CANOSSA, NORWESTER INDUSTRIAL` (two current neighbourhoods) without a human
+# knowing which names are retired. What the ids cannot say is whether the live id
+# in a retired-and-current pair is where the permit is.
 
 # %%
 for k in counts:
@@ -286,13 +297,13 @@ display(Markdown(
 # ⚠️ **In fairness to the City:** the dataset is otherwise well-formed, the
 # affected share is small, and the id field — once single-valued — would make
 # this dataset *easier* to join than most, not harder. Two of the three causes
-# are artifacts that carry no information, so fixing them loses nothing.
+# describe one neighbourhood, so neither needs a list.
 #
 # ## What would close it
 #
 # 1. **Make `neighbourhood_numberr` single-valued**, and the name field with
-#    it. For the duplication and rename cases this is unambiguous — the
-#    classification in §3 is mechanical and needs no judgement.
+#    it. For duplication this is mechanical. For a retired-and-current pair the
+#    live id is usually right, but the permit's location should confirm it.
 # 2. **Give the genuine multi-neighbourhood permit somewhere to go**: either one
 #    row per neighbourhood, or a separate `additional_neighbourhoods` field.
 #    That is the only case that needs a schema decision.
@@ -315,7 +326,7 @@ check(all(r.get("neighbourhood_numberr") and "," in r["neighbourhood_numberr"]
       "`neighbourhood_numberr` is comma-joined on every one of those rows too, "
       "so the id field is not a workaround")
 check(counts["duplication (same id repeated)"] > 0
-      and counts["rename (one retired id + one live)"] > 0
+      and counts["retired + current (one retired id + one live)"] > 0
       and counts["genuine straddle (2+ live ids)"] > 0,
       "all three causes are present, so this cannot be fixed by one rule alone")
 check(missing_ids == 0,

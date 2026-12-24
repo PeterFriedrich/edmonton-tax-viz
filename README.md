@@ -87,7 +87,7 @@ invariants:
   — 2,448 accounts across 188 neighbourhoods are missing from the 2025 slice,
   nearly all of them from 2024 too; 29 addresses lose every account.
 - [What public data can and cannot say about tax-exempt property](https://peterfriedrich.github.io/edmonton-tax-viz/notebooks/exemption-uncertainty.html)
-  — sizing a ~$15B gap, and why public data cannot resolve it.
+  — sizing a ~$16B gap, and why public data cannot resolve it.
 - [Edmonton's open data covers two school authorities, not all of them](https://peterfriedrich.github.io/edmonton-tax-viz/notebooks/school-coverage-gap.html)
 - [Edmonton's building permits put several neighbourhoods in a one-neighbourhood field](https://peterfriedrich.github.io/edmonton-tax-viz/notebooks/permit-neighbourhood-list.html)
   — a comma-joined list in `24uj-dj8v`, in the name and the numeric id alike.

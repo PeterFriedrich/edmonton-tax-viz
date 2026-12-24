@@ -1225,19 +1225,15 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
   call: the Ratio note "too low for comparison" is false for MILL WOODS PARK
   ($11,631 per acre), true for the other 47 grey neighbourhoods (copy row F5).
   Evidence: `docs/FINDINGS_public_build_cold_read.md` findings 1 and 7.
-- [ ] **T-139. Seven stale sentences on the `/verified/` and `/notebooks/` pages
-  (report session).** `docs/FINDINGS_public_build_cold_read.md` findings 2–6, 8
-  and 9. Finding 5's two doc lines (`docs/EVIDENCE_NOTEBOOKS.md`, `docs/STACK.md`)
-  belong to the pipeline session and change with it.
-- [ ] **T-137. The reports page says 2,448 accounts are missing from the 2024
-  slice; that is the 2025 count** (found S316, answering `portfolio`). 2,322 are
-  flagged in 2024; 2,448 is the total absent from 2025, about 2,317 of them in
-  both years (`docs/FINDINGS_upstream_defect_claims.md` F2). `README.md` is fixed.
-  Left: `web/notebooks/index.html` and, if it says the same, the
-  `historical-2024-gap` notebook (report session's files). Also check, not yet
-  done: the July 2026 Downtown figures ("$1.35B", "-24%, not -31%") treated the
-  current roll as 2025, and it was the 2026 roll. See whether any live doc or
-  page still states them for 2025.
+- [ ] **T-139. Two doc lines still say nothing re-runs the evidence notebooks on
+  a schedule** (pipeline session): `docs/EVIDENCE_NOTEBOOKS.md` and
+  `docs/STACK.md`, `docs/FINDINGS_public_build_cold_read.md` finding 5. Match the
+  pages' wording. The report session's part (findings 2–6, 8, 9) is done.
+- [ ] **T-137. Check the July 2026 Downtown figures** ("$1.35B", "-24%, not
+  -31%", pipeline session): they treated the current roll as 2025, and it was the
+  2026 roll. See whether any live doc or page still states them for 2025. The
+  other half, 2,448 given as the 2024 count (it is 2025's; 2024 is 2,322), is
+  fixed in `README.md` and `web/notebooks/index.html`; the notebook was right.
 - [ ] **T-136. Neighbourhood `far` counts buildings with no recorded floor area
   as unbuilt** (ASSUMPTIONS B12, found by T-132). 29 of the 355 neighbourhoods
   Infill scores have over half their lot land in that state, all of them

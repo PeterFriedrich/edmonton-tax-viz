@@ -100,7 +100,9 @@ _STAMPED_AT = _dt.datetime.now(_dt.timezone.utc)
 _disp(_Md(
     f"**Snapshot.** Finding first measured **{FIRST_MEASURED}**; this page "
     f"re-executed against live data **{_STAMPED_AT:%Y-%m-%d}** (UTC). "
-    f"Nothing re-runs these on a schedule — re-execute before citing a figure."))
+    f"A monthly check re-runs this notebook and reports whether the finding "
+    f"still holds, but it does not update this page — re-execute before citing "
+    f"a figure."))
 
 CHECKS: list[tuple[bool, str]] = []
 

@@ -7844,8 +7844,9 @@ neighbourhood while the citywide total barely moves.</p>
 <h2 id="Three-different-things-are-mixed-into-one-field">Three different things are mixed into one field<a class="anchor-link" href="#Three-different-things-are-mixed-into-one-field">¶</a></h2><p>The list-valued rows do not all mean the same thing, and this is the part that
 matters most for anyone deciding how to fix it:</p>
 <ol>
-<li><strong>A rename carrying both the old and new name</strong> — <code>OLIVER, WÎHKWÊNTÔWIN</code>,
-the 2024 municipal rename. One neighbourhood, two labels.</li>
+<li><strong>A retired neighbourhood listed with a current one</strong> — usually a rename
+carrying both names, as in <code>OLIVER, WÎHKWÊNTÔWIN</code>, the 2024 municipal
+rename. One neighbourhood, two labels.</li>
 <li><strong>The same neighbourhood written twice</strong> — <code>RITCHIE, RITCHIE</code>. Pure
 duplication, carrying no information at all.</li>
 <li><strong>A permit genuinely spanning two or more neighbourhoods</strong> —
@@ -7872,7 +7873,7 @@ mechanical rule where name-matching could only guess:</p>
 </tr>
 <tr>
 <td>one retired id + one live id (<code>1150, 1151</code>)</td>
-<td>a rename</td>
+<td>a retired neighbourhood beside a current one, usually a rename</td>
 </tr>
 <tr>
 <td>two or more <strong>live</strong> ids (<code>3080, 4350</code>)</td>
@@ -7880,8 +7881,12 @@ mechanical rule where name-matching could only guess:</p>
 </tr>
 </tbody>
 </table>
-<p>§3 applies that rule to every affected row. It classifies <strong>all</strong> of them —
-no row is left ambiguous — which a name-based reading cannot do.</p>
+<p>§3 applies that rule to every affected row and puts <strong>all</strong> of them in one of
+the three groups, which a name-based reading cannot do.</p>
+<p>⚠️ <strong>The second group is not proof of a rename.</strong> <code>CHAPPELLE AREA, HERITAGE VALLEY AREA</code> fits the pattern, but every permit under it that had coordinates
+(checked 2026-10-05) sits in today's Chappelle, not in Heritage Valley Area, the
+live id beside it. The City has since respelled most of those rows <code>CHAPPELLE, HERITAGE VALLEY AREA</code>, which moves the same permits to the third group. For this
+group, check the location before using the live id.</p>
 <p>⚠️ <strong>What this means for the fix:</strong> "publish a numeric id" is not the ask,
 because the id is already published. The ask is that the existing id be
 <strong>single-valued</strong>, with the genuine multi-neighbourhood case given somewhere
@@ -7937,7 +7942,9 @@ token is needed.</p>
 <span class="n">_disp</span><span class="p">(</span><span class="n">_Md</span><span class="p">(</span>
     <span class="sa">f</span><span class="s2">"**Snapshot.** Finding first measured **</span><span class="si">{</span><span class="n">FIRST_MEASURED</span><span class="si">}</span><span class="s2">**; this page "</span>
     <span class="sa">f</span><span class="s2">"re-executed against live data **</span><span class="si">{</span><span class="n">_STAMPED_AT</span><span class="si">:</span><span class="s2">%Y-%m-%d</span><span class="si">}</span><span class="s2">** (UTC). "</span>
-    <span class="sa">f</span><span class="s2">"Nothing re-runs these on a schedule — re-execute before citing a figure."</span><span class="p">))</span>
+    <span class="sa">f</span><span class="s2">"A monthly check re-runs this notebook and reports whether the finding "</span>
+    <span class="sa">f</span><span class="s2">"still holds, but it does not update this page — re-execute before citing "</span>
+    <span class="sa">f</span><span class="s2">"a figure."</span><span class="p">))</span>
 
 <span class="n">CHECKS</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
 
@@ -7977,13 +7984,13 @@ token is needed.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
-<p><strong>Snapshot.</strong> Finding first measured <strong>2026-09-14</strong>; this page re-executed against live data <strong>2026-11-24</strong> (UTC). Nothing re-runs these on a schedule — re-execute before citing a figure.</p>
+<p><strong>Snapshot.</strong> Finding first measured <strong>2026-09-14</strong>; this page re-executed against live data <strong>2026-12-24</strong> (UTC). A monthly check re-runs this notebook and reports whether the finding still holds, but it does not update this page — re-execute before citing a figure.</p>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>run at: 2026-11-24 04:48 UTC
+<pre>run at: 2026-12-24 06:14 UTC
 </pre>
 </div>
 </div>
@@ -8029,8 +8036,8 @@ token is needed.</p>
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
 <ul>
-<li>rows in <em>General Building Permits</em>: <strong>249,214</strong></li>
-<li>rows whose <code>neighbourhood</code> contains a comma: <strong>547</strong> (<strong>0.22%</strong>)</li>
+<li>rows in <em>General Building Permits</em>: <strong>250,337</strong></li>
+<li>rows whose <code>neighbourhood</code> contains a comma: <strong>548</strong> (<strong>0.22%</strong>)</li>
 </ul>
 </div>
 </div>
@@ -8305,7 +8312,7 @@ otherwise.</p>
         <span class="k">return</span> <span class="s2">"duplication (same id repeated)"</span>
     <span class="n">live</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">live_ids</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">live</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">"rename (one retired id + one live)"</span>
+        <span class="k">return</span> <span class="s2">"retired + current (one retired id + one live)"</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">live</span><span class="p">:</span>
         <span class="k">return</span> <span class="s2">"all ids retired"</span>
     <span class="k">return</span> <span class="s2">"genuine straddle (2+ live ids)"</span>
@@ -8346,7 +8353,7 @@ otherwise.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>affected rows fetched: 547
+<pre>affected rows fetched: 548
 </pre>
 </div>
 </div>
@@ -8381,13 +8388,13 @@ otherwise.</p>
 <tr>
 <th>0</th>
 <td>genuine straddle (2+ live ids)</td>
-<td>256</td>
+<td>257</td>
 <td>565</td>
 <td>76</td>
 </tr>
 <tr>
 <th>1</th>
-<td>rename (one retired id + one live)</td>
+<td>retired + current (one retired id + one live)</td>
 <td>223</td>
 <td>1224</td>
 <td>11</td>
@@ -8421,10 +8428,11 @@ rows carrying no id at all: 0
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Every affected row classifies, and none is left ambiguous.</strong> That is the
-argument for the id field: the name alone cannot tell <code>RITCHIE, RITCHIE</code>
-(duplication) from <code>CANOSSA, NORWESTER INDUSTRIAL</code> (a real straddle) without
-a human knowing which pairs are renames.</p>
+<p><strong>Every affected row falls in one group.</strong> That is the argument for the id
+field: the name alone cannot tell <code>OLIVER, WÎHKWÊNTÔWIN</code> (a rename) from
+<code>CANOSSA, NORWESTER INDUSTRIAL</code> (two current neighbourhoods) without a human
+knowing which names are retired. What the ids cannot say is whether the live id
+in a retired-and-current pair is where the permit is.</p>
 </div>
 </div>
 </div>
@@ -8451,7 +8459,7 @@ a human knowing which pairs are renames.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
-<p><strong>rename (one retired id + one live)</strong> — e.g. <code>CHAPPELLE AREA, HERITAGE VALLEY AREA</code>, <code>CLAREVIEW CAMPUS, CLAREVIEW TOWN CENTRE</code>, <code>CPR WEST, STRATHCONA JUNCTION</code></p>
+<p><strong>retired + current (one retired id + one live)</strong> — e.g. <code>CHAPPELLE AREA, HERITAGE VALLEY AREA</code>, <code>CLAREVIEW CAMPUS, CLAREVIEW TOWN CENTRE</code>, <code>CPR WEST, STRATHCONA JUNCTION</code></p>
 </div>
 </div>
 <div class="jp-OutputArea-child">
@@ -8611,11 +8619,11 @@ does not.</p>
 <p>⚠️ <strong>In fairness to the City:</strong> the dataset is otherwise well-formed, the
 affected share is small, and the id field — once single-valued — would make
 this dataset <em>easier</em> to join than most, not harder. Two of the three causes
-are artifacts that carry no information, so fixing them loses nothing.</p>
+describe one neighbourhood, so neither needs a list.</p>
 <h2 id="What-would-close-it">What would close it<a class="anchor-link" href="#What-would-close-it">¶</a></h2><ol>
 <li><strong>Make <code>neighbourhood_numberr</code> single-valued</strong>, and the name field with
-it. For the duplication and rename cases this is unambiguous — the
-classification in §3 is mechanical and needs no judgement.</li>
+it. For duplication this is mechanical. For a retired-and-current pair the
+live id is usually right, but the permit's location should confirm it.</li>
 <li><strong>Give the genuine multi-neighbourhood permit somewhere to go</strong>: either one
 row per neighbourhood, or a separate <code>additional_neighbourhoods</code> field.
 That is the only case that needs a schema decision.</li>
@@ -8654,7 +8662,7 @@ Do not "fix" them into passing; mark the report RESOLVED instead.</p>
       <span class="s2">"`neighbourhood_numberr` is comma-joined on every one of those rows too, "</span>
       <span class="s2">"so the id field is not a workaround"</span><span class="p">)</span>
 <span class="n">check</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="s2">"duplication (same id repeated)"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span>
-      <span class="ow">and</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"rename (one retired id + one live)"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span>
+      <span class="ow">and</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"retired + current (one retired id + one live)"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span>
       <span class="ow">and</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"genuine straddle (2+ live ids)"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span>
       <span class="s2">"all three causes are present, so this cannot be fixed by one rule alone"</span><span class="p">)</span>
 <span class="n">check</span><span class="p">(</span><span class="n">missing_ids</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span>
@@ -8685,7 +8693,7 @@ Do not "fix" them into passing; mark the report RESOLVED instead.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  [PASS] `neighbourhood` still holds comma-joined lists on 547 rows
+<pre>  [PASS] `neighbourhood` still holds comma-joined lists on 548 rows
   [PASS] `neighbourhood_numberr` is comma-joined on every one of those rows too, so the id field is not a workaround
   [PASS] all three causes are present, so this cannot be fixed by one rule alone
   [PASS] every affected row carries an id, so the id-based classification covers the whole defect rather than a subset
@@ -8703,7 +8711,7 @@ Do not "fix" them into passing; mark the report RESOLVED instead.</p>
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
 <ul>
-<li>✅ <code>neighbourhood</code> still holds comma-joined lists on 547 rows</li>
+<li>✅ <code>neighbourhood</code> still holds comma-joined lists on 548 rows</li>
 </ul>
 </div>
 </div>
@@ -8742,7 +8750,7 @@ Do not "fix" them into passing; mark the report RESOLVED instead.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
-<p><em>Checked against <code>data.edmonton.ca</code> on 2026-11-24 (UTC).</em></p>
+<p><em>Checked against <code>data.edmonton.ca</code> on 2026-12-24 (UTC).</em></p>
 </div>
 </div>
 </div>
