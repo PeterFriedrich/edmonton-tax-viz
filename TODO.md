@@ -933,8 +933,8 @@ pass and **caught by the guard**.
 - ✅ **S1 APPLIED 2026-09-18** — Canadian `modelled` throughout, **17
   occurrences on 16 lines** (`grep -c` counts LINES; one tooltip carried it
   twice, which is why the first count said 16). No element id moved.
-- **C2** — anchor "per acre" in houses (`≈ 5.3 average houses' worth`).
-  Deliberately deferred: the headline is already three lines after N4 + C1.
+- **C2** — anchor "per acre" in houses. Drafted 2026-12-24 with **J1** as one
+  example in the tax-rate pod, not a per-neighbourhood figure; in PR, Peter's call.
 - **F4** — the Development history summary line ignores the window picker.
 - ✅ **FILED AS S3 AND APPLIED 2026-09-18** — `fmtSvcRatio` floors at
   `<0.1%`. Measured: **24 of 1,624 rendered rows were nonzero and printed

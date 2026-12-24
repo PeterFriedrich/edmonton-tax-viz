@@ -243,7 +243,7 @@
        Exactly one row 2 shows at a time; syncMetricButtons owns both. -->
   <div id="toggle" class="panel">
     <div id="metric-row">
-      <button data-metric="revenue" class="active" title="Municipal property-tax revenue per acre — what the land generates at Edmonton's class-differential mill rates. Pick which classes to count below.">Revenue</button>
+      <button data-metric="revenue" class="active" title="Municipal property-tax revenue per acre — what the land generates at the City's published tax rates, which are higher for non-residential property. Pick which classes to count below.">Revenue</button>
       <button data-metric="value" title="Total assessed property value per acre — what the property is worth, not what it pays. Pick current or change-over-time below.">Value</button>
     </div>
     <div id="revcut">
@@ -609,8 +609,9 @@
            and is present on first paint. -->
       <p id="about-build" class="muted"></p>
       <span class="hd">Important caveats</span>
-      <p><b>Revenue is modelled, not billed.</b> It applies Edmonton's
-         class-differential mill rates to assessed value — what the land
+      <p><b>Revenue is modelled, not billed.</b> It applies the
+         City's published tax rates, which are higher for non-residential
+         property, to assessed value — what the land
          <i>generates</i> at those rates, not what any owner was charged.
          <!-- Hand-kept figure: served levy vs the City's 2026 Schedule MR levy
               (docs/FINDINGS_levy_as_revenue.md §0.2: +11.2%).
@@ -9676,9 +9677,15 @@
           const mr = s.municipal_rates;
           if (mr && mr.classes && mr.classes.length) {
             millRates = mr;
-            txt("mill-head", `${s.rate_year} municipal mill rates · ${mr.unit}`);
+            txt("mill-head", `${s.rate_year} city tax ${mr.unit}; education excluded`);
+            // COPY_DECISIONS J1 and C2: the example and the ratio are computed
+            // from the published rates, so they roll with the year.
+            const rateOf = n => mr.classes.find(c => c.name === n).rate;
+            const res = rateOf("Residential");
             const assumed = mr.assumed || [];
-            txt("mill-note", "City tax only; education excluded"
+            txt("mill-note",
+              `A $500,000 house pays $${Math.round(500 * res).toLocaleString()} a year; `
+              + `non-residential ${(rateOf("Non Residential") / res).toFixed(1)}× that`
               + (assumed.length ? ` · ${assumed.join(", ")} rate assumed` : ""));
             syncMillRates();  // the manifest lands after the first applyView
           }
