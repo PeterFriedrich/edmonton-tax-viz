@@ -432,7 +432,10 @@ the genuine multi-hood permit somewhere to go (a repeated row per hood, or an
 informative than the name**, which is this report's actual contribution:
 checking each id for membership in `65fr-66s6` separates the three causes
 mechanically, where names could only guess — **240 genuine straddles / 238
-renames / 69 duplications, with 0 rows unclassified**. Retired ids (`1150`
+renames / 69 duplications, with 0 rows unclassified**. ⚠️ **Corrected
+2026-12-24: the 238 are one retired id beside one current id, usually but not
+always a rename.** `CHAPPELLE AREA, HERITAGE VALLEY AREA` fits the pattern and
+its geocoded permits sit in CHAPPELLE. Retired ids (`1150`
 OLIVER, `2310` GORMAN INDUSTRIAL WEST) are simply absent from the boundary file.
 Minor, and worth one line in the report: the field name has a **typo**,
 `numberr`. ⚠️ Worth pairing with the observation that

@@ -7913,7 +7913,9 @@ the first run takes a few minutes and re-runs are fast. No API token needed.</p>
 <span class="n">_disp</span><span class="p">(</span><span class="n">_Md</span><span class="p">(</span>
     <span class="sa">f</span><span class="s2">"**Snapshot.** Finding first measured **</span><span class="si">{</span><span class="n">FIRST_MEASURED</span><span class="si">}</span><span class="s2">**; this page "</span>
     <span class="sa">f</span><span class="s2">"re-executed against live data **</span><span class="si">{</span><span class="n">_STAMPED_AT</span><span class="si">:</span><span class="s2">%Y-%m-%d</span><span class="si">}</span><span class="s2">** (UTC). "</span>
-    <span class="sa">f</span><span class="s2">"Nothing re-runs these on a schedule — re-execute before citing a figure."</span><span class="p">))</span>
+    <span class="sa">f</span><span class="s2">"A monthly check re-runs this notebook and reports whether the finding "</span>
+    <span class="sa">f</span><span class="s2">"still holds, but it does not update this page — re-execute before citing "</span>
+    <span class="sa">f</span><span class="s2">"a figure."</span><span class="p">))</span>
 
 <span class="n">CHECKS</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
 
@@ -7981,13 +7983,13 @@ the first run takes a few minutes and re-runs are fast. No API token needed.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
-<p><strong>Snapshot.</strong> Finding first measured <strong>2026-08-26</strong>; this page re-executed against live data <strong>2026-11-24</strong> (UTC). Nothing re-runs these on a schedule — re-execute before citing a figure.</p>
+<p><strong>Snapshot.</strong> Finding first measured <strong>2026-08-26</strong>; this page re-executed against live data <strong>2026-12-24</strong> (UTC). A monthly check re-runs this notebook and reports whether the finding still holds, but it does not update this page — re-execute before citing a figure.</p>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>cache: /tmp/tmp.1boXyO9yTx
+<pre>cache: /tmp/nbcache.zx2Knm
 </pre>
 </div>
 </div>
@@ -8312,7 +8314,7 @@ independent control. Each download is verified against the server's own
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>
-  current roll: 439,806 rows, 439,806 distinct
+  current roll: 439,778 rows, 439,778 distinct
 </pre>
 </div>
 </div>

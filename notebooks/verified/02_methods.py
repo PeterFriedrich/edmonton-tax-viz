@@ -313,11 +313,12 @@ its boundary. Known, documented exceptions:
 # ## 3. Grey neighbourhoods: the set-aside layer
 #
 # Some neighbourhoods render neutral grey instead of low-red: those where most
-# of the land is zoned river valley, natural area or parks ("never taxable"), or
-# future-development and agricultural reserve ("not yet"), found by overlaying
+# of the land is zoned river valley, natural area or parks, or
+# future-development and agricultural reserve, found by overlaying
 # the Zoning Bylaw geometry (`fixa-tstc`) on the boundaries. Painting them as
-# "low revenue" would be true arithmetic but a false story; grey says *this
-# land is not on the taxable roll by design*. The rule keys off zoning, so as
+# "low revenue" would be true arithmetic but a false story; grey says *most of
+# this land is not zoned for urban development now*. It does not mean untaxed: their tax
+# is real and stays in every total. The rule keys off zoning, so as
 # fringe land is rezoned and develops it rejoins the colour scale on a later
 # refresh. (`docs/FINDINGS_revenue_scale.md`)
 
@@ -330,10 +331,13 @@ check(
     "the grey flag is exactly the set-aside share at or above the threshold",
     f"{int(set_aside.sum())} flagged",
 )
+grey_levy = served.loc[set_aside, "total_revenue"]
 md(f"""
 The threshold is **{SET_ASIDE_THRESHOLD:.0%}** of the land. This week
 **{figure("M8", "set-aside neighbourhoods (grey, not ranked)", f"{int(set_aside.sum())} of {len(served):,}")}**
-neighbourhoods are grey.
+neighbourhoods are grey. **{int((grey_levy > 0).sum())}** of them carry some
+tax, **${grey_levy.sum() / 1e6:,.1f}M** in total, or
+**{grey_levy.sum() / served['total_revenue'].sum():.1%}** of the levy.
 """)
 
 # %% [markdown]
@@ -451,16 +455,20 @@ This week, in figures:
 # | Input | Edmonton Open Data ID | Notes |
 # |---|---|---|
 # | Property assessments | `q7d6-ambg` | the current roll, live weekly feed |
+# | Past assessments | `qi6a-xuwt` | earlier years, for the change-over-time view |
 # | Property information (lot sizes) | `dkk9-cj3x` | joins to assessments by account |
 # | Neighbourhood boundaries | `65fr-66s6` | |
 # | Tax rates | `pwis-wc4c` | municipal mill rates by class |
 # | Zoning Bylaw geometry | `fixa-tstc` | land-use categories, set-aside layer |
+# | Building permits | `24uj-dj8v` | new homes, for the Development view |
 # | Road network | `9j8t-zm52` | centreline segments |
 # | Fire response events / stations | `7hsn-idqi` / `b4y7-zhnz` | |
 # | Utility tariffs | EPCOR bylaw schedules | year-pinned JSON in `data/` |
 #
 # A weekly GitHub Action re-downloads everything, re-runs the pipeline, runs
-# this page and the Money lens notebook, and redeploys — with guards that hold
+# this page with the [Money lens](01_money_lens.html),
+# [assumptions](03_assumptions.html) and [Roads lens](04_roads_lens.html)
+# pages, and redeploys — with guards that hold
 # the last good data (and show a banner) if the assessment year rolls over or a
 # download is truncated. (`docs/SPEC_deployment.md`)
 

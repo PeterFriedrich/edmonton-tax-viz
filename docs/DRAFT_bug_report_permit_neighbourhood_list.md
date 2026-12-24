@@ -45,7 +45,7 @@ alone cannot do this):
 | pattern in `neighbourhood_numberr` | meaning | rows | units_added |
 |---|---|---|---|
 | same id repeated (`5642, 5642`) | duplication | 69 | 383 |
-| one retired + one live (`1150, 1151`) | a rename | 238 | 1,252 |
+| one retired + one live (`1150, 1151`) | usually a rename, not always (`CHAPPELLE AREA, HERITAGE VALLEY AREA` isn't) | 238 | 1,252 |
 | two or more live ids (`3080, 4350`) | a genuine straddle | 240 | 537 |
 
 ⚠️ **Do not present those unit figures as "units lost".** They are the
@@ -113,14 +113,17 @@ measurement and its own page.
 > **The id field already distinguishes these**, which I thought was worth
 > passing on. Checking each id against the boundary data separates the cases
 > mechanically: two identical ids means duplication; one retired id plus one
-> current id means a rename (`1150` is no longer in the boundary file, `1151`
-> is); two current ids means a real multi-neighbourhood permit. On the rows I
-> looked at this classified every one of them, with none left ambiguous.
+> current id usually means a rename (`1150` is no longer in the boundary file,
+> `1151` is); two current ids means a real multi-neighbourhood permit. Every row
+> I looked at fell into one of the three. The exception to the rename reading is
+> `CHAPPELLE AREA, HERITAGE VALLEY AREA`: the permits with coordinates sit in
+> Chappelle, not in Heritage Valley Area.
 >
 > **What would help most**, in rough order:
 >
 > 1. Making `neighbourhood_numberr` single-valued, and the name field with it.
->    For the rename and duplication cases this looks unambiguous.
+>    For duplications this looks unambiguous; for a retired and a current id
+>    together, the permit's location would confirm which one applies.
 > 2. Somewhere for a genuine multi-neighbourhood permit to go — either one row
 >    per neighbourhood, or a separate `additional_neighbourhoods` field.
 > 3. A very minor one: the field name `neighbourhood_numberr` has a doubled `r`.
