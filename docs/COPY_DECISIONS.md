@@ -34,7 +34,7 @@ twice — once as the layer head, once as the group head. The picker names the
 **measures** (`To run and eventually rebuild`). Different jobs, different words.
 Caught by rendering the panel, not by any guard.
 
-⚠️ **Still open: C2** (anchor "per acre" in houses) and **S1** (`modelled` vs
+⚠️ **Still open then: C2** (drafted 2026-12-24) and **S1** (`modelled` vs
 `modeled` — now VISIBLE in the Services panel's reading line, which prints
 `modeled road lifecycle cost`), plus **F4**. **A new row is owed for
 `fmtSvcRatio`**, which prints a literal `0.0%` for 24 nonzero rows — it reads as
@@ -70,7 +70,7 @@ are documented; none appear at the point of reading.
 | id | fact | where it lives now | proposal | status |
 |---|---|---|---|---|
 | **C1** | Education tax is excluded | `#mill-note`, inside Data & Methods | Put it on the panel headline: *"City portion only — school taxes go to the province."* A resident comparing this to their own bill finds it ~24% short (2.4366 mills residential) with no way to know why | **applied 2026-09-18** |
-| **C2** | Nothing anchors "per acre" | nowhere | `≈ 5.3 average houses' worth of city tax per acre`. Median hood $18,060/acre ÷ $3,431 (a $450k house at 7.6254 mills). **Computable per hood — do not hardcode** | open |
+| **C2** | Nothing anchors "per acre" | nowhere | `≈ 5.3 average houses' worth of city tax per acre`. Median hood $18,060/acre ÷ $3,431 (a $450k house at 7.6254 mills). **Computable per hood — do not hardcode** → §"J1 and C2 drafted" | **drafted 2026-12-24, in PR, Peter's call** |
 | **C3** | Roads are one service among many | `renderServiceCost` note | Say it in the headline, not the note. Without it, "Roads 5.1%" invites the reader to conclude the other 94.9% is surplus | **applied 2026-09-18** |
 
 ---
@@ -82,8 +82,8 @@ Each is a separate call — some are worth *teaching*, some worth replacing.
 
 | id | term | on screen now | proposal | status |
 |---|---|---|---|---|
-| **J1** | mill rate | `…applying Edmonton's class-differential mill rates.` | Teach it once: *"different rates by property type — non-residential pays 3.2× the residential rate"*. The 3.2× (24.2229 vs 7.6254) is the interesting fact the jargon hides | open |
-| **J2** | set-aside | `Set aside — natural / undeveloped land` (legend), `Grey = set-aside land` (blurbs), `Set aside — {category} ({p}% of area)` (hover) | One noun everywhere: `river valley, parks or undeveloped land`, from F5 and the guide. Full table: §"J2 applied". "Set aside" reads as legally reserved; 25 of the 48 neighbourhoods are farmland or future growth | **drafted 2026-12-23, in PR, Peter's call** |
+| **J1** | mill rate | `…applying Edmonton's class-differential mill rates.` | Teach it once: *"different rates by property type — non-residential pays 3.2× the residential rate"*. The 3.2× (24.2229 vs 7.6254, 2025; 3.3× at 2026 rates) is the interesting fact the jargon hides → §"J1 and C2 drafted" | **drafted 2026-12-24, in PR, Peter's call** |
+| **J2** | set-aside | `Set aside — natural / undeveloped land` (legend), `Grey = set-aside land` (blurbs), `Set aside — {category} ({p}% of area)` (hover) | One noun everywhere: `river valley, parks or undeveloped land`, from F5 and the guide. Full table: §"J2 applied". "Set aside" reads as legally reserved; 25 of the 48 neighbourhoods are farmland or future growth | **applied 2026-12-23** (PR #1022) |
 | **J3** | assessment base | `0.08% of Edmonton's total assessment base` | `share of everything Edmonton taxes`. ⚠️ Live on the **public** site | open |
 | **J4** | lifecycle / operating **basis** | `lifecycle basis — upkeep plus eventual rebuilding…` | Drop "basis": `To run and eventually rebuild` / `To run it this year`. The explanatory clauses are already good; only the head noun is accountancy | **applied 2026-09-18** |
 
@@ -526,7 +526,7 @@ mill rates"*) and **J2** (*"set-aside"*, in every public blurb except Services: 
 
 ### J2 applied (2026-12-23) — "set aside" leaves every reader surface
 
-Status: **in PR, Peter's call.** "Set-aside" stays the pipeline's term (`is_set_aside`, the Methods notebook).
+Status: **applied, PR #1022.** "Set-aside" stays the pipeline's term (`is_set_aside`, the Methods notebook).
 
 | surface | now |
 |---|---|
@@ -544,6 +544,26 @@ on 9 neighbourhoods by 5 points or more: RIVER VALLEY WINDERMERE read 100% and i
 **Two sentences trimmed to stay under B5's 400:** the grid's azure note says `{n} azure cells have a quarter or more …
 which may be exempt` (was `are ones with …`, `tax-exempt`; amends BG1 and B13), and Services says `Other layers are
 neutral.` (was `Other checked layers draw neutral.`; amends BS1). The longest public state is 400.
+
+### J1 and C2 drafted (2026-12-24): the tax-rate pod under the Money blurb
+
+Status: **in PR, Peter's call.** Both numbers are computed from `status.json`'s rates, so they roll in January.
+
+| surface | was | now |
+|---|---|---|
+| pod, first line | `2026 municipal mill rates · per $1,000 assessed` | `2026 city tax per $1,000 assessed; education excluded` |
+| pod, last line | `City tax only; education excluded` | `A $500,000 house pays $3,871 a year; non-residential 3.3× that` |
+| Revenue button title | `at Edmonton's class-differential mill rates` | `at the City's published tax rates, which are higher for non-residential property` |
+| Data & Methods caveat | `applies Edmonton's class-differential mill rates` | `applies the City's published tax rates, which are higher for non-residential property,` |
+
+"Mill rate" is then gone from the app.
+
+**C2 is one citywide example, not a figure per neighbourhood.** The row asked for `≈ N average houses' worth` on each
+one. The Ratio panel's headline is already three lines, and what the Money hover carries is Peter's call
+(2026-09-11), so the example sits beside the rates and adds no line. $500,000 is a round example, not a claim about
+the average. It is close to typical: the median assessment of a residential account with no suite number, alone at
+its coordinates, on a 150 to 2,000 m² lot is $479,500 (2026 roll, 250,116 accounts), and CTV reports the City's
+typical detached home as $492,500.
 
 ---
 

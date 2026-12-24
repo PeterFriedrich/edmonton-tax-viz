@@ -77,6 +77,14 @@ const [url] = process.argv.slice(2);
   check('pod shows on the money view revenue cut', (await box(page, 'millrates')).vis);
   check('head names the rate year', text.head.includes(String(manifest.rate_year)), text.head);
   check('head names the unit', text.head.includes(mr.unit), text.head);
+  // COPY_DECISIONS J1 / C2: both are derived, so they must match the manifest.
+  const rate = n => mr.classes.find(c => c.name === n).rate;
+  const ratio = (rate('Non Residential') / rate('Residential')).toFixed(1);
+  check('note says how much more non-residential pays',
+    text.note.includes(`non-residential ${ratio}× that`), text.note);
+  const house = '$' + Math.round(500000 * rate('Residential') / 1000).toLocaleString('en-US');
+  check('note prices a $500,000 house at the residential rate',
+    text.note.includes(`A $500,000 house pays ${house} a year`), text.note);
   // Every published rate, to the published precision — the whole point of
   // reading them from the manifest instead of typing them into the page.
   for (const c of mr.classes) {
@@ -85,7 +93,7 @@ const [url] = process.argv.slice(2);
   // Both caveats are required to be VISIBLE, not buried in a title attribute:
   // every figure on this site is the municipal levy, and 2025 Farmland is an
   // assumption the source never published.
-  check('note states the education levy is excluded', /education excluded/i.test(text.note), text.note);
+  check('head states the education levy is excluded', /education excluded/i.test(text.head), text.head);
   check('note flags the assumed class(es)',
     !mr.assumed.length || mr.assumed.every(c => text.note.includes(c)), text.note);
 
