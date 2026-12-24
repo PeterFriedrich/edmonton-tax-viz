@@ -884,7 +884,8 @@ Triage by which step failed, in the run log:
 - **"Commit regenerated data + heartbeat if changed"** — since 2026-11-30 the
   refresh lands its data through a PR, not a push to `master`. The step pushes
   a `bot/refresh-<date>-<run id>` branch, opens a PR with `HEARTBEAT_TOKEN`,
-  waits up to 40 min for the required `test` and `url-state` checks, and merges
+  waits up to 40 min for the required `test` and `url-state` checks, and for
+  `pr-body` (which skips a `bot/` branch), and merges
   it. **Every failure leaves the PR open** with the data in it, and the deploy
   does not run. The `::error::` line names the case:
   - **`HEARTBEAT_TOKEN is not set`**: see §3. A PR opened with `github.token`
