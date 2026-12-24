@@ -442,10 +442,10 @@ jobs:
             --body "Weekly data refresh from run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Merged by the run once the required checks pass.")
           echo "Opened $url"
 
-          # The contexts branch protection requires. Kept in step with
-          # tests.yml's job names by tests/test_ci_workflows.py; checks can take
+          # The contexts branch protection requires. Kept in step with the job
+          # names in tests.yml and pr-body.yml by tests/test_ci_workflows.py; checks can take
           # ~3 minutes to appear at all, so "missing" means wait, not fail.
-          required="test url-state"
+          required="test url-state pr-body"
           deadline=$((SECONDS + 2400))
           while :; do
             checks=$(gh pr checks "$url" --json name,bucket 2>/dev/null) || checks="${checks:-[]}"

@@ -1,0 +1,39 @@
+name: PR description
+
+# A high-risk PR reports its /code-review (docs/CHANGE_PIPELINE.md step 2.2).
+#
+# Its own workflow, not a step in tests.yml, because it must re-run when the
+# description is edited (`edited` below), and there that would re-run the
+# URL-state shards and gate-falsifiers too.
+#
+# The refresh PR gets this check as well (its `bot/` branch passes) and
+# refresh.yml waits for it by the job id `pr-body`: don't rename the job.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-body-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-body:
+    # `edited` also fires on a closed PR, where there is nothing left to gate.
+    if: github.event.pull_request.state == 'open'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 2  # HEAD is the merge commit; HEAD^1 is the base
+
+      # The description is free text from the PR, so it goes in through `env`,
+      # never inside `run`. Standard library only: no setup-python, no pip.
+      - name: Check the PR's risk and review lines
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: python3 scripts/check_pr_body.py --base HEAD^1
