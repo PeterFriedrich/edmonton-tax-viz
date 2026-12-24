@@ -70,7 +70,7 @@ are documented; none appear at the point of reading.
 | id | fact | where it lives now | proposal | status |
 |---|---|---|---|---|
 | **C1** | Education tax is excluded | `#mill-note`, inside Data & Methods | Put it on the panel headline: *"City portion only — school taxes go to the province."* A resident comparing this to their own bill finds it ~24% short (2.4366 mills residential) with no way to know why | **applied 2026-09-18** |
-| **C2** | Nothing anchors "per acre" | nowhere | `≈ 5.3 average houses' worth of city tax per acre`. Median hood $18,060/acre ÷ $3,431 (a $450k house at 7.6254 mills). **Computable per hood — do not hardcode** → §"J1 and C2 drafted" | **drafted 2026-12-24, in PR, Peter's call** |
+| **C2** | Nothing anchors "per acre" | nowhere | `≈ 5.3 average houses' worth of city tax per acre`. Median hood $18,060/acre ÷ $3,431 (a $450k house at 7.6254 mills). **Computable per hood — do not hardcode** → §"J1 and C2 drafted" | **applied 2026-12-24** (PR #1029) |
 | **C3** | Roads are one service among many | `renderServiceCost` note | Say it in the headline, not the note. Without it, "Roads 5.1%" invites the reader to conclude the other 94.9% is surplus | **applied 2026-09-18** |
 
 ---
@@ -82,7 +82,7 @@ Each is a separate call — some are worth *teaching*, some worth replacing.
 
 | id | term | on screen now | proposal | status |
 |---|---|---|---|---|
-| **J1** | mill rate | `…applying Edmonton's class-differential mill rates.` | Teach it once: *"different rates by property type — non-residential pays 3.2× the residential rate"*. The 3.2× (24.2229 vs 7.6254, 2025; 3.3× at 2026 rates) is the interesting fact the jargon hides → §"J1 and C2 drafted" | **drafted 2026-12-24, in PR, Peter's call** |
+| **J1** | mill rate | `…applying Edmonton's class-differential mill rates.` | Teach it once: *"different rates by property type — non-residential pays 3.2× the residential rate"*. The 3.2× (24.2229 vs 7.6254, 2025; 3.3× at 2026 rates) is the interesting fact the jargon hides → §"J1 and C2 drafted" | **applied 2026-12-24** (PR #1029) |
 | **J2** | set-aside | `Set aside — natural / undeveloped land` (legend), `Grey = set-aside land` (blurbs), `Set aside — {category} ({p}% of area)` (hover) | One noun everywhere: `river valley, parks or undeveloped land`, from F5 and the guide. Full table: §"J2 applied". "Set aside" reads as legally reserved; 25 of the 48 neighbourhoods are farmland or future growth | **applied 2026-12-23** (PR #1022) |
 | **J3** | assessment base | `0.08% of Edmonton's total assessment base` | `share of everything Edmonton taxes`. ⚠️ Live on the **public** site | open |
 | **J4** | lifecycle / operating **basis** | `lifecycle basis — upkeep plus eventual rebuilding…` | Drop "basis": `To run and eventually rebuild` / `To run it this year`. The explanatory clauses are already good; only the head noun is accountancy | **applied 2026-09-18** |
@@ -547,7 +547,7 @@ neutral.` (was `Other checked layers draw neutral.`; amends BS1). The longest pu
 
 ### J1 and C2 drafted (2026-12-24): the tax-rate pod under the Money blurb
 
-Status: **in PR, Peter's call.** Both numbers are computed from `status.json`'s rates, so they roll in January.
+Status: **applied, PR #1029.** Both numbers are computed from `status.json`'s rates, so they roll in January.
 
 | surface | was | now |
 |---|---|---|
