@@ -139,7 +139,9 @@ _STAMPED_AT = _dt.datetime.now(_dt.timezone.utc)
 _disp(_Md(
     f"**Snapshot.** Finding first measured **{FIRST_MEASURED}**; this page "
     f"re-executed against live data **{_STAMPED_AT:%Y-%m-%d}** (UTC). "
-    f"Nothing re-runs these on a schedule — re-execute before citing a figure."))
+    f"A monthly check re-runs this notebook and reports whether the finding "
+    f"still holds, but it does not update this page — re-execute before citing "
+    f"a figure."))
 
 CHECKS: list[tuple[bool, str]] = []
 
@@ -520,10 +522,12 @@ ax.spines["bottom"].set_color(GRID)
 ax.tick_params(colors=INK_MUTED, length=0)
 plt.tight_layout()
 show(fig, "Bar chart of how far each assessment class's roll value exceeds what "
-          "Edmonton filed as taxable. Residential is close to matching at about 1 "
-          "percent, while apartments and non-residential each stand about 21 percent "
-          "above the filed base, concentrating the unexplained value in the two classes "
-          "where institutional and non-profit property sits.")
+          "Edmonton filed as taxable. Residential is close to matching at about "
+          f"{gaps['gap_pct']['residential']:.0f} percent, while apartments stand "
+          f"{gaps['gap_pct']['other']:.0f} percent and non-residential "
+          f"{gaps['gap_pct']['non_residential']:.0f} percent above the filed base, "
+          "concentrating the unexplained value in the two classes where institutional "
+          "and non-profit property sits.")
 
 # %% [markdown]
 # ---
@@ -650,10 +654,11 @@ ax.spines["bottom"].set_color(GRID)
 ax.tick_params(colors=INK_MUTED, length=0)
 plt.tight_layout()
 show(fig, "Bar chart of how much of each class's gap sits on exempt-candidate "
-          "zoning. Non-residential reaches 96 percent, close to the marked line where "
-          "zoning would fully account for the gap. Apartments reach only 13 percent and "
-          "residential 10 percent, so for those two classes zoning locates almost none "
-          "of the exempt value.")
+          f"zoning. Non-residential reaches {sub['explained_pct']['non_residential']:.0f} "
+          "percent, close to the marked line where zoning would fully account for the "
+          f"gap. Apartments reach only {sub['explained_pct']['other']:.0f} percent and "
+          f"residential {sub['explained_pct']['residential']:.0f} percent, so for those "
+          "two classes zoning locates almost none of the exempt value.")
 
 # %% [markdown]
 # ---
@@ -675,18 +680,20 @@ print(f"non-res value on candidate zoning:        ${nr['on_candidate']:,.0f}")
 print(f"shortfall:                                ${short:,.0f}  "
       f"({100 * short / nr['gap']:.1f}% of the gap)")
 
-# %% [markdown]
-# The candidate set is *smaller* than the gap. So even granting the most
-# generous reading — that every square metre of those five zones is exempt —
-# there is still property being exempted somewhere else.
-#
-# And the reverse is true simultaneously: those zones certainly contain taxed
-# property (a privately-run facility on `UF`, a commercial operation on `PU`).
-# Both errors are present at once, in unknown proportion, and **they partially
-# cancel** — so the 95.5% agreement above is compatible with a large number of
-# individual misclassifications in both directions.
-#
-# A single aggregate cannot separate two errors that offset each other.
+# %%
+_disp(_Md(f"""
+The candidate set is *smaller* than the gap. So even granting the most
+generous reading — that every square metre of those five zones is exempt —
+there is still property being exempted somewhere else.
+
+And the reverse is true simultaneously: those zones certainly contain taxed
+property (a privately-run facility on `UF`, a commercial operation on `PU`).
+Both errors are present at once, in unknown proportion, and **they partially
+cancel** — so the {nr['explained_pct']:.1f}% agreement above is compatible with
+a large number of individual misclassifications in both directions.
+
+A single aggregate cannot separate two errors that offset each other.
+"""))
 
 # %% [markdown]
 # ### 5.2 For apartments, zoning is the wrong instrument entirely

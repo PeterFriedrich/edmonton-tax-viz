@@ -29,7 +29,7 @@ per-report data description was a prose caption in `web/notebooks/index.html`.
 |---|---|---|---|---|
 | Roll year metadata | issue **1** | **ACTIVE** | 9 of 9 | 2026-12-24 |
 | Historical 2024 gap | issue **3** | **ACTIVE** | 6 of 6 | 2026-12-24 |
-| Exemption uncertainty | issue **4** | **ACTIVE** | 12 of 12 | 2026-09-23 |
+| Exemption uncertainty | issue **4** | **ACTIVE** | 12 of 12 | 2026-12-24 |
 | School coverage gap | issue **5** | **ACTIVE** | 5 of 5 | 2026-12-24 |
 | Permit neighbourhood list | issue **6** | **ACTIVE** | 5 of 5 | 2026-12-24 |
 

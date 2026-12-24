@@ -1225,13 +1225,10 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
   call: the Ratio note "too low for comparison" is false for MILL WOODS PARK
   ($11,631 per acre), true for the other 47 grey neighbourhoods (copy row F5).
   Evidence: `docs/FINDINGS_public_build_cold_read.md` findings 1 and 7.
-- [ ] **T-139. The exemption page's prose says "95.5% agreement"; its own table
-  prints 96.7%** (report session). `docs/FINDINGS_public_build_cold_read.md`
-  finding 8, plus finding 5's schedule line on that page. Both need the page
-  re-run, which moves its other figures: Peter's call, in its own PR. Findings
-  2–4, 6, 9 and the other four schedule lines are fixed. Finding 5's two doc
-  lines (`docs/EVIDENCE_NOTEBOOKS.md`, `docs/STACK.md`) belong to the pipeline
-  session.
+- [ ] **T-139. Two doc lines still say nothing re-runs the evidence notebooks on
+  a schedule** (pipeline session): `docs/EVIDENCE_NOTEBOOKS.md` and
+  `docs/STACK.md`, `docs/FINDINGS_public_build_cold_read.md` finding 5. Match the
+  pages' wording. The report session's part (findings 2–6, 8, 9) is done.
 - [ ] **T-137. Check the July 2026 Downtown figures** ("$1.35B", "-24%, not
   -31%", pipeline session): they treated the current roll as 2025, and it was the
   2026 roll. See whether any live doc or page still states them for 2025. The
