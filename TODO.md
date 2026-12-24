@@ -1219,9 +1219,9 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
 
 ### Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/archive/2026-12-18-s305.md` §2)
 
-- [ ] **T-138. Two app sentences from the public cold read (web session).** (a) The
-  "Since 2019" button title says a seventh of neighbourhoods changed direction; it
-  is about a tenth now (35 of 360). Compute it or drop the figure. (b) Peter's
+- [ ] **T-138. Two app sentences from the public cold read (web session).** (a) ✅ The
+  "Since 2019" button title said a seventh of neighbourhoods changed direction; it
+  is about a tenth now (35 of 360), and the figure is dropped (2026-12-24). (b) Peter's
   call: the Ratio note "too low for comparison" is false for MILL WOODS PARK
   ($11,631 per acre), true for the other 47 grey neighbourhoods (copy row F5).
   Evidence: `docs/FINDINGS_public_build_cold_read.md` findings 1 and 7.
