@@ -470,6 +470,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-12-23** — **C3, the human mill-rate check that blocks release, is met for 2026 by Peter's by-eye check of the five municipal rates in signed Bylaw 21442, not by the planned blind-entry sheet** (Peter). … Rejected: filling the blind sheet afterwards, since the values had been seen by then.
 - **2026-12-23** — **The specialist Ratio "per fire event" blurb takes B14's wording: "tax at published rates, exempt property included", not "what each neighbourhood pays the City"** (Peter, copy row B20).
 - **2026-12-23** — **"Set aside" leaves every reader surface of the app; the noun is "river valley, parks or undeveloped land"** (Peter took up copy row J2; wording confirmed by the merge).
+- **2026-12-24** — **CI fails a high-risk PR whose description doesn't report its `/code-review`: a level, then a finding count** (Peter).
 
 ## Open work
 
