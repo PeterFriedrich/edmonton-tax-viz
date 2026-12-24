@@ -270,11 +270,11 @@ def test_the_refresh_pr_is_opened_and_merged_with_the_pat():
 
 def test_the_refresh_waits_on_exactly_the_required_jobs():
     """The names are branch protection's required contexts. Each must be a
-    job's own reporting name in tests.yml, or the wait never sees it pass."""
+    job's own reporting name, or the wait never sees it pass."""
     run = _commit_step()
     required = re.search(r'^\s*required="([^"]+)"', run, re.M).group(1).split()
-    assert required == ["test", "url-state"]
-    jobs = _load("tests.yml")["jobs"]
+    assert required == ["test", "url-state", "pr-body"]
+    jobs = _load("tests.yml")["jobs"] | _load("pr-body.yml")["jobs"]
     for name in required:
         assert name in jobs and "name" not in jobs[name], name
 
