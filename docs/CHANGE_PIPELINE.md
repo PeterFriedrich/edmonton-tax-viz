@@ -99,7 +99,8 @@ which hold by habit) is in §"This project's fit" below.
    the fix or mutate the check, confirm its test goes red, then restore it. A
    test that passes either way guards nothing.
 7. **Review the diff** (the 2026-10-19 trial closed 2026-11-04; kept as habit,
-   required only on a high-risk PR, see 2.2). Run `/code-review`
+   required on a high-risk PR, where CI checks that the description reports
+   it, see 2.2). Run `/code-review`
    on a diff that touches code, at the level below. Fix or resolve each finding
    with a reason. Docs-only diffs skip this step.
    - `medium`: a change to a published number, a data contract, `src/` or
@@ -154,6 +155,12 @@ which hold by habit) is in §"This project's fit" below.
    - `Code review:` (with 1.7) the level, the finding count, and what
      happened to them ("medium, 4 findings: 2 fixed, 1 intended, 1
      pre-existing, now a TODO item").
+     CI (`scripts/check_pr_body.py`, the `pr-body` check) fails a PR with a
+     changed file other than `.md` and no `Risk:` line, and a high-risk one
+     whose review line has no level and count; "not run" fails whatever the
+     reason. It reads the claim, not whether the review ran or the tier is
+     right. To fix a red one, edit the description; "Re-run jobs" replays the
+     old text.
    - `Tested:` what ran and what it returned (step 1.5), and old → new for any
      published number that moved. Then "not covered: …", naming what no test
      or guard checked ("not covered: the served page; only the JSON was
@@ -185,7 +192,7 @@ which hold by habit) is in §"This project's fit" below.
    in the claude.ai Project."
 4. **CI must be green**: `tests.yml` runs pytest and the guards, plus the
    URL-state Playwright shards on `web/` PRs. `master` requires the `test` and
-   `url-state` checks. Don't merge around a red check; fix it.
+   `url-state` checks; `pr-body.yml` checks the description (2.2). Don't merge around a red check; fix it.
 5. **Push proactively; don't watch the PR on a timer.** No `/loop`,
    `ScheduleWakeup` or trigger to re-check it. Check it at your next real turn.
 
@@ -289,17 +296,17 @@ row held only by habit says so.
 | | Verify, and show the output | adopted: pytest and guards in `tests.yml` too; the local Playwright scripts for `web/` are habit, and nothing names which to run |
 | | A moved published number shown old → new, with why | adopted: served data by `check_revenue_deltas.py` / `check_value_anchors.py`; copy and report figures by habit |
 | | Break each new or changed guard on purpose | adopted: habit (memories), no mechanism |
-| | Review the diff with `/code-review` | habit; required on high risk. Trial ran #760–#776 + 2 controls, closed 2026-11-04 |
+| | Review the diff with `/code-review` | habit; required on high risk, where `check_pr_body.py` checks the claim. Trial ran #760–#776 + 2 controls, closed 2026-11-04 |
 | | Fix the class, not the line | habit |
 | | Pre-existing findings go to `TODO.md` or a ledger, not this PR | adopted: habit |
 | | `/security-review` on this repo's risky paths (list them) | adopted: step 1.7 lists them; habit |
 | | A kind of finding seen twice is fixed at the source | adopted: habit |
 | | Commit each working unit | adopted: `CLAUDE.md`; habit |
 | The PR | A fresh branch from `origin/master` per PR | adopted: `.githooks/pre-push` blocks a merged branch |
-| | `Code review:` line in the description | habit, with 1.7 |
+| | `Code review:` line in the description | adopted: `scripts/check_pr_body.py` in `pr-body.yml` on high risk; habit below that |
 | | The description carries `Tested:` and `Undo:` | adopted for code PRs (Peter, 2026-10-21); docs PRs skip; habit |
 | | A bug-fix PR names its cause | adopted for code PRs (`Cause:` … `missed by:`); habit |
-| | `Risk:` tier set by this repo's path list (list them) | adopted as a label (step 2.2 lists the paths); self-merge by tier no: Peter merges code PRs |
+| | `Risk:` tier set by this repo's path list (list them) | adopted as a label (step 2.2 lists the paths; `check_pr_body.py` requires the line, not the right tier); self-merge by tier no: Peter merges code PRs |
 | | Sync note for claude.ai-synced files | adopted: `CLAUDE.md`; habit. The synced set differs from the template's (`REPORT_CLAIMS.md` in; `ARCHITECTURE.md`, `DATA.md` out) |
 | | CI green, and `master` requires the `test` check | adopted: `master` requires `test` and `url-state` |
 | | No timed PR check-ins | adopted: `CLAUDE.md`; habit |
