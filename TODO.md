@@ -1219,6 +1219,16 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
 
 ### Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/archive/2026-12-18-s305.md` §2)
 
+- [ ] **T-138. Two app sentences from the public cold read (web session).** (a) The
+  "Since 2019" button title says a seventh of neighbourhoods changed direction; it
+  is about a tenth now (35 of 360). Compute it or drop the figure. (b) Peter's
+  call: the Ratio note "too low for comparison" is false for MILL WOODS PARK
+  ($11,631 per acre), true for the other 47 grey neighbourhoods (copy row F5).
+  Evidence: `docs/FINDINGS_public_build_cold_read.md` findings 1 and 7.
+- [ ] **T-139. Seven stale sentences on the `/verified/` and `/notebooks/` pages
+  (report session).** `docs/FINDINGS_public_build_cold_read.md` findings 2–6, 8
+  and 9. Finding 5's two doc lines (`docs/EVIDENCE_NOTEBOOKS.md`, `docs/STACK.md`)
+  belong to the pipeline session and change with it.
 - [ ] **T-137. The reports page says 2,448 accounts are missing from the 2024
   slice; that is the 2025 count** (found S316, answering `portfolio`). 2,322 are
   flagged in 2024; 2,448 is the total absent from 2025, about 2,317 of them in

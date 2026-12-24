@@ -470,6 +470,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-12-23** — **C3, the human mill-rate check that blocks release, is met for 2026 by Peter's by-eye check of the five municipal rates in signed Bylaw 21442, not by the planned blind-entry sheet** (Peter). … Rejected: filling the blind sheet afterwards, since the values had been seen by then.
 - **2026-12-23** — **The specialist Ratio "per fire event" blurb takes B14's wording: "tax at published rates, exempt property included", not "what each neighbourhood pays the City"** (Peter, copy row B20).
 - **2026-12-23** — **"Set aside" leaves every reader surface of the app; the noun is "river valley, parks or undeveloped land"** (Peter took up copy row J2; wording confirmed by the merge).
+- **2026-12-24** — **"Mill rate" leaves the app: the tax-rate lines say what a $500,000 house pays and that non-residential pays 3.3× that** (copy rows J1 and C2; wording confirmed by the merge). … Rejected: a "houses' worth of tax" figure on each neighbourhood, which would add a line to the Ratio headline or the Money hover.
 - **2026-12-24** — **CI fails a high-risk PR whose description doesn't report its `/code-review`: a level, then a finding count** (Peter).
 
 ## Open work
@@ -608,6 +609,8 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **T-63. One backticked `§2.2` citation will go red** once the template's P1 fix is ported. Fix it in the same PR.
 
 **Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/archive/2026-12-18-s305.md` §2)**
+- **T-138. Two app sentences from the public cold read (web session).** (a) The "Since 2019" button title says a seventh of neighbourhoods changed direction; it is about a tenth now (35 of 360). Compute it or drop the figure. (b) Peter's call: the Ratio note "too low for …
+- **T-139. Seven stale sentences on the `/verified/` and `/notebooks/` pages (report session).** `docs/FINDINGS_public_build_cold_read.md` findings 2–6, 8 and 9. Finding 5's two doc lines (`docs/EVIDENCE_NOTEBOOKS.md`, `docs/STACK.md`) belong to the pipeline session and change …
 - **T-137. The reports page says 2,448 accounts are missing from the 2024 slice; that is the 2025 count** (found S316, answering `portfolio`). 2,322 are flagged in 2024; 2,448 is the total absent from 2025, about 2,317 of them in both years …
 - **T-136. Neighbourhood `far` counts buildings with no recorded floor area as unbuilt** (ASSUMPTIONS B12, found by T-132). 29 of the 355 neighbourhoods Infill scores have over half their lot land in that state, all of them non-residential, so none can show as an opportunity; but …
 - **T-133. Exempt-looking accounts outside `EXEMPT_CANDIDATE_ZONES`: Peter's call on the band.** Measured 2026-12-23 (`docs/FINDINGS_exempt_outside_zones.md`), blind spot recorded on A1/A2. `11495566` is CapitalCare Norwood; `11226083` is Covenant's Kameyosek health centre, part …
