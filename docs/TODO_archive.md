@@ -8,6 +8,12 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-7. Set up the claude.ai Project and press Sync (Peter).** CLOSED
+  2026-12-24: sessions no longer track or prompt for the Sync
+  (`docs/CLAUDE_WEB.md` §"When to mention Sync"). Was: the brief merged in
+  #625; create a private Project, add the repo from GitHub, select the synced
+  files, press **Sync**, and review `docs/SCOPE.md`.
+
 - [x] **T-10. "Direction unknown" was stale for the aggregate — CLOSED 2026-12-23.**
   `02_methods` §3 and claim E2 now say the tax error runs one way, too high, and
   X11 withdraws the old wording. The tooltip caveat stays as worded: it is true
