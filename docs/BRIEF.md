@@ -425,7 +425,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-11-20** — **The two value grids' columns are pinned by the served-column guard, not left to the front end's fallback** (Peter, S255: "yeah sure" to pinning; TODO "Pin the grid columns", found by `/code-review` …
 - **2026-11-20** — **A `web/` PR runs the verify scripts for its change class, never the whole suite** (Peter, S257: "yeah sure"). … Rejected: the whole suite per PR (1 real catch in 14 out-of-area reds over 4 sweeps); a symbol-only selector (missed `blurbs` on #852 and everything on `2f69cca`).
 - **2026-11-20** — **The full verify sweep runs on GitHub Actions, non-blocking, and its output is one `verify-sweep` issue** (Peter, S259: "yeah go" to the plan).
-- **2026-11-20** — **A regenerated `docs/BRIEF.md` rides in the handoff PR and is self-merged; it no longer gets a PR of its own** (Peter, S260: "1. … Rejected: a separate brief PR per handoff (two piled up unmerged, #854 and #861); regenerating only before a web chat (the brief would usually be stale when used).
+- **2026-11-20** — ⚠️ **PARTLY AMENDED 2026-12-24 — nothing prompts for a Sync any more; the self-merge rule stands.** … Rejected: a separate brief PR per handoff (two piled up unmerged, #854 and #861); regenerating only before a web chat (the brief would usually be stale when used).
 - **2026-11-23** — **The About sentence calls exempt land the likely main cause of the 11% levy gap, not the established one** (Peter: "okay soften i guess").
 - **2026-11-29** — **Open TODO items carry stable IDs (`T-<n>`), ported by hand from the template** (Peter: "yeah sure", S265; template #105).
 - **2026-11-30** — **Zone permitted scale is the zone's BASE limit: no FAR bonuses, no use-specific heights, and an unentered code is unknown, never a default** (S266, T-123 step 1, under Peter's "start on step 1"; his … … Rejected: bonus-inclusive FAR (it would rank every zone by a project choice).
@@ -472,11 +472,11 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-12-23** — **"Set aside" leaves every reader surface of the app; the noun is "river valley, parks or undeveloped land"** (Peter took up copy row J2; wording confirmed by the merge).
 - **2026-12-24** — **"Mill rate" leaves the app: the tax-rate lines say what a $500,000 house pays and that non-residential pays 3.3× that** (copy rows J1 and C2; wording confirmed by the merge). … Rejected: a "houses' worth of tax" figure on each neighbourhood, which would add a line to the Ratio headline or the Money hover.
 - **2026-12-24** — **CI fails a high-risk PR whose description doesn't report its `/code-review`: a level, then a finding count** (Peter).
+- **2026-12-24** — **Sessions mention the claude.ai Project's Sync only when Peter raises a Claude web research or report round, or asks about it** (Peter; ported from the template's PR #166).
 
 ## Open work
 
 **Waiting on the owner**
-- **Owner runs:** `claude.ai Project → Sync now`, refreshing the whole synced set (`docs/BRIEF.md 'docs/SPEC_*.md' docs/REPORT_CLAIMS.md web/verified/REPORT_FIGURES.md`, per `docs/CLAUDE_WEB.md`); first make sure `web/verified/REPORT_FIGURES.md` is selected, since it was never …
 - **Owner runs:** `conda create -n evidence python=3.12 pandas=3.0 openpyxl matplotlib certifi jupyterlab jupytext ipykernel` on the laptop, then `git pull` — to hand-check the evidence notebooks in notebooks/standalone/ there · confirm: `conda run -n evidence python -c "import …
 - **Owner runs:** `send City emails #1, #3, #6 and #9 to opendata@edmonton.ca, one per issue, from /home/opc/research/edmonton-tax-viz/human_verification/city_send_pack_2026-11-24.md` (#4 after re-reading its Ministerial Order and Calgary sources) — the upstream defects in …
 
@@ -493,7 +493,6 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 **Change over time before first release (OPEN 2026-11-23, Peter: do after the verification discussion)**
 - **T-5. Hide the public Change over time lens for the first release, then bring it back.** The math is sound. It measures share of the assessment base, so it reads as decline: 295 of the 360 neighbourhoods it rates lost share since 2012 (median -1.7%/yr). The Methods page does …
 - **T-6. Add a visible note for Virginia Park (#818).** Account `9977123` ($67.5M) is absent from the City's roll, and the hood's value reads $164.7M in 2023 and $113.7M in 2026. Hiding the lens does not remove this from the hood panel's history chart.
-- **T-7. Set up the claude.ai Project and press Sync (Peter).** The brief merged in #625. Create a private Project, add the repo from GitHub, select `docs/BRIEF.md` + `docs/SPEC_*.md`, press **Sync**, and review `docs/SCOPE.md`. After that, `/handoff`'s sync check prompts for each …
 
 **Levy-as-revenue audit follow-ons (OPEN 2026-11-10, docs/FINDINGS_levy_as_revenue.md)**
 - **T-8. `dev_grid.json` is not pinned.** It is columnar and read by `columns.indexOf` like the value grids, so a dropped column hides its Development layer on a green publish. Needs its own pinned list (different schema). Found by `/code-review` on the grid pin, pre-existing.
@@ -609,9 +608,8 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **T-63. One backticked `§2.2` citation will go red** once the template's P1 fix is ported. Fix it in the same PR.
 
 **Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/archive/2026-12-18-s305.md` §2)**
-- **T-138. Two app sentences from the public cold read (web session).** (a) The "Since 2019" button title says a seventh of neighbourhoods changed direction; it is about a tenth now (35 of 360). Compute it or drop the figure. (b) Peter's call: the Ratio note "too low for …
-- **T-139. Seven stale sentences on the `/verified/` and `/notebooks/` pages (report session).** `docs/FINDINGS_public_build_cold_read.md` findings 2–6, 8 and 9. Finding 5's two doc lines (`docs/EVIDENCE_NOTEBOOKS.md`, `docs/STACK.md`) belong to the pipeline session and change …
-- **T-137. The reports page says 2,448 accounts are missing from the 2024 slice; that is the 2025 count** (found S316, answering `portfolio`). 2,322 are flagged in 2024; 2,448 is the total absent from 2025, about 2,317 of them in both years …
+- **T-138. Two app sentences from the public cold read (web session).** (a) ✅ The "Since 2019" button title said a seventh of neighbourhoods changed direction; it is about a tenth now (35 of 360), and the figure is dropped (2026-12-24). (b) Peter's call: the Ratio note "too low …
+- **T-137. Check the July 2026 Downtown figures** ("$1.35B", "-24%, not -31%", pipeline session): they treated the current roll as 2025, and it was the 2026 roll. See whether any live doc or page still states them for 2025. The other half, 2,448 given as the 2024 count (it is …
 - **T-136. Neighbourhood `far` counts buildings with no recorded floor area as unbuilt** (ASSUMPTIONS B12, found by T-132). 29 of the 355 neighbourhoods Infill scores have over half their lot land in that state, all of them non-residential, so none can show as an opportunity; but …
 - **T-133. Exempt-looking accounts outside `EXEMPT_CANDIDATE_ZONES`: Peter's call on the band.** Measured 2026-12-23 (`docs/FINDINGS_exempt_outside_zones.md`), blind spot recorded on A1/A2. `11495566` is CapitalCare Norwood; `11226083` is Covenant's Kameyosek health centre, part …
 
@@ -714,7 +712,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - `docs/DATA_ISSUES.md` — defects in data we don't control, and **whether the publisher has been told**
 - `docs/EVIDENCE_NOTEBOOKS.md` — the standalone notebooks behind `DATA_ISSUES.md`, the datasets each stands on, and why their helper block is duplicated
 - `docs/REMOTE_VM.md` — **read FIRST in a Claude Code web/remote VM session** (repo at `/home/user/...`, empty `data/raw/`)
-- `docs/CLAUDE_WEB.md` — **read before a Claude web research chat**: the generated brief (`scripts/make_brief.py` → `docs/BRIEF.md`, regenerated by `/handoff`), Project sync, the reply format, report rounds
+- `docs/CLAUDE_WEB.md` — **read when Peter raises Claude web research, or asks what to sync** (answer with repo paths, one per line): the generated brief (`scripts/make_brief.py` → `docs/BRIEF.md`, regenerated by `/handoff`), Project sync, the reply format, report rounds
 - `docs/REPORT_CLAIMS.md` — claims register for the written report (a Google Doc, never copied here)
 - `docs/CHANGE_PIPELINE.md` — the path a change takes, before the PR through roll-back, and when to stop and ask
 - `session-summary/` — handoffs

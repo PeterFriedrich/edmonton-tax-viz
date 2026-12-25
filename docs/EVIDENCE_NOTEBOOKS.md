@@ -7,7 +7,8 @@ what each one claims, which data it stands on, and where it is published.
 `notebooks/verified/` — pipeline notebooks that run inside `refresh.yml` and
 gate the weekly publish. **These are different artifacts with an opposite
 purpose:** they are public-facing evidence for the defects in
-`docs/DATA_ISSUES.md`, they run on demand, and nothing regenerates them.
+`docs/DATA_ISSUES.md`, a monthly check re-runs them (below), and nothing
+regenerates the published pages.
 
 **Why this file exists:** the reverse lookup was impossible. "Which reports
 break if `q7d6-ambg` changes?" required opening all four, because the only
@@ -110,9 +111,10 @@ now print in `check()`, the idiom the five evidence notebooks already used.
 cannot see it.**
 
 ⚠️ **"Re-verified" is the date the committed HTML was last executed, not a
-freshness guarantee.** Nothing re-runs these on a schedule — chosen deliberately
-(`DECISIONS.md` 2026-08-26). All four were re-executed 2026-08-29 and every
-invariant still passed, so no finding here has yet been overtaken.
+freshness guarantee.** The monthly check re-runs each notebook and reports
+whether the finding still holds, but it does not update the page: re-execute
+before citing a figure. The pages are snapshots by decision (`DECISIONS.md`
+2026-08-29, amended 2026-09-23).
 
 ---
 

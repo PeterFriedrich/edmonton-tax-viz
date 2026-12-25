@@ -164,8 +164,9 @@ Doc integrity has its own guard: `scripts/check_doc_citations.py`.
 - **`notebooks/verified/`** — gate the weekly publish; run in `refresh.yml`.
   See `docs/VERIFICATION.md`.
 - **`notebooks/standalone/`** — the published evidence reports behind
-  `docs/DATA_ISSUES.md`. See `docs/EVIDENCE_NOTEBOOKS.md`. ⚠️ Nothing re-runs
-  these on a schedule, by decision (`DECISIONS.md` 2026-08-29).
+  `docs/DATA_ISSUES.md`. See `docs/EVIDENCE_NOTEBOOKS.md`. A monthly
+  check (`evidence-recheck.yml`, §7) re-runs them and reports whether each
+  finding still holds; it does not update the published pages.
 
 ---
 
