@@ -137,9 +137,8 @@ which hold by habit) is in §"This project's fit" below.
 1. **Branch fresh from `origin/master` for every PR.** Peter merges within
    minutes, and a branch whose PR merged is dead (`.githooks/pre-push` blocks
    pushing to it).
-2. **A code PR's description opens with these lines**, after the Sync note if
-   2.3 applies. A docs-only PR skips them (Peter, 2026-10-21: terse bodies for
-   docs and editorial changes).
+2. **A code PR's description opens with these lines.** A docs-only PR
+   skips them (Peter, 2026-10-21: terse bodies for docs and editorial changes).
    - `Risk:` the tier, set by the paths the diff touches, not by judgment: the
      highest tier any path reaches, and that path ("high (`src/load_roads.py`)").
      - **high:** `.github/workflows/`, `scripts/build_site.py`, `src/` (every
@@ -167,8 +166,8 @@ which hold by habit) is in §"This project's fit" below.
      checked"), or "not covered: nothing known".
    - `Undo:` "revert", or "revert, then …" when a revert alone leaves
      something behind: served data that only a refresh run rebuilds
-     (`docs/RUNBOOK.md` §4), a deploy or auto-commit a workflow already made,
-     a claude.ai Project to re-sync.
+     (`docs/RUNBOOK.md` §4), or a deploy or auto-commit a workflow already
+     made.
    - `Cause:` a bug fix only: the cause in one line, apart from the symptom,
      then the step that should have caught it: "missed by: step 1.5", or
      "missed by: none (found by <audit>)" when no step was meant to. Don't
@@ -186,14 +185,10 @@ which hold by habit) is in §"This project's fit" below.
    The tier is a label only: Peter still merges every code PR (step 3.1).
    Self-merge of low-tier PRs is the template's trial (TODO M); not adopted
    here.
-3. **A PR that changes a claude.ai-synced file** (`docs/BRIEF.md`,
-   `docs/SPEC_*.md`, `docs/REPORT_CLAIMS.md` here; the list is in
-   `docs/CLAUDE_WEB.md` §"The synced set") opens with "After merge: press Sync
-   in the claude.ai Project."
-4. **CI must be green**: `tests.yml` runs pytest and the guards, plus the
+3. **CI must be green**: `tests.yml` runs pytest and the guards, plus the
    URL-state Playwright shards on `web/` PRs. `master` requires the `test` and
    `url-state` checks; `pr-body.yml` checks the description (2.2). Don't merge around a red check; fix it.
-5. **Push proactively; don't watch the PR on a timer.** No `/loop`,
+4. **Push proactively; don't watch the PR on a timer.** No `/loop`,
    `ScheduleWakeup` or trigger to re-check it. Check it at your next real turn.
 
 ## 3. Merging
@@ -202,8 +197,8 @@ which hold by habit) is in §"This project's fit" below.
    `notebooks/`, `.github/`). Docs-only PRs, handoffs included, are
    self-merged with `gh pr merge --merge`, by his standing instruction. A
    regenerated `docs/BRIEF.md` doesn't stop a self-merge (`CLAUDE.md`
-   override, 2026-11-20); any other synced file (`SPEC_*.md`,
-   `REPORT_CLAIMS.md`) does.
+   override, 2026-11-20); any other claude.ai-synced file
+   (`SPEC_*.md`, `REPORT_CLAIMS.md`) does.
 2. **A push after Peter has looked says so.** If you push to a PR he has
    already looked at or approved, comment on the PR before he merges: "new
    commit since you looked: <what it changes>". His look covered the commit
@@ -307,7 +302,6 @@ row held only by habit says so.
 | | The description carries `Tested:` and `Undo:` | adopted for code PRs (Peter, 2026-10-21); docs PRs skip; habit |
 | | A bug-fix PR names its cause | adopted for code PRs (`Cause:` … `missed by:`); habit |
 | | `Risk:` tier set by this repo's path list (list them) | adopted as a label (step 2.2 lists the paths; `check_pr_body.py` requires the line, not the right tier); self-merge by tier no: Peter merges code PRs |
-| | Sync note for claude.ai-synced files | adopted: `CLAUDE.md`; habit. The synced set differs from the template's (`REPORT_CLAIMS.md` in; `ARCHITECTURE.md`, `DATA.md` out) |
 | | CI green, and `master` requires the `test` check | adopted: `master` requires `test` and `url-state` |
 | | No timed PR check-ins | adopted: `CLAUDE.md`; habit |
 | Merging | The owner merges | adopted, with an exception: docs-only PRs are self-merged (Peter's standing instruction) |

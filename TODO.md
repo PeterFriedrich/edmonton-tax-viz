@@ -110,7 +110,6 @@ Services carries no sparkline — measured, it does.)_
 
 ### Waiting on the owner
 
-- [ ] **Owner runs:** `claude.ai Project → Sync now`, refreshing the whole synced set (`docs/BRIEF.md 'docs/SPEC_*.md' docs/REPORT_CLAIMS.md web/verified/REPORT_FIGURES.md`, per `docs/CLAUDE_WEB.md`); first make sure `web/verified/REPORT_FIGURES.md` is selected, since it was never confirmed added — Claude web otherwise reads a stale brief, specs and claims register (#771, #772) and no live figures · confirm: `the Project's file list shows all four paths with today's sync time, and a Claude web chat quotes this week's date from REPORT_FIGURES.md` · before the next Claude web chat or report check round · since 2026-11-18
 - [ ] **Owner runs:** `conda create -n evidence python=3.12 pandas=3.0 openpyxl matplotlib certifi jupyterlab jupytext ipykernel` on the laptop, then `git pull` — to hand-check the evidence notebooks in notebooks/standalone/ there · confirm: `conda run -n evidence python -c "import pandas, openpyxl, jupytext"` exits 0 on the laptop · when that hand-check starts; not a blocker · since 2026-11-24
 - [ ] **Owner runs:** `send City emails #1, #3, #6 and #9 to opendata@edmonton.ca, one per issue, from /home/opc/research/edmonton-tax-viz/human_verification/city_send_pack_2026-11-24.md` (#4 after re-reading its Ministerial Order and Calgary sources) — the upstream defects in `docs/DATA_ISSUES.md` count as reported only once sent, and nine issues have had zero contact · confirm: `grep -nE '^\| (1|3|6|9) \|' docs/DATA_ISSUES.md` shows a sent date in each row's status cell · release prep, no hard deadline · since 2026-11-24
 
@@ -214,11 +213,6 @@ because the refresh was dispatched by hand. ⚠️ `ineligible_points` had drift
 to its band ceiling **exactly** (84/84) and would have red the next weekly
 publish on its own, unrelated to any of this — re-pinned.)_
 
-- [ ] **T-7. Set up the claude.ai Project and press Sync (Peter).** The brief
-  merged in #625. Create a private Project, add the repo from GitHub, select
-  `docs/BRIEF.md` + `docs/SPEC_*.md`, press **Sync**, and review
-  `docs/SCOPE.md`. After that, `/handoff`'s sync check prompts for each re-sync
-  (`docs/CLAUDE_WEB.md`).
 ### Levy-as-revenue audit follow-ons (OPEN 2026-11-10, docs/FINDINGS_levy_as_revenue.md)
 
 Fable 5.2 ran `docs/FABLE_AUDIT_levy_as_revenue.md`. No level is UNSOUND. The
@@ -3797,6 +3791,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-7. Set up the claude.ai Project and press Sync (Peter).** — CLOSED 2026-12-24 · `docs/TODO_archive.md`
 
 - [x] **T-10. "Direction unknown" was stale for the aggregate** — CLOSED 2026-12-23 · `docs/TODO_archive.md`
 
