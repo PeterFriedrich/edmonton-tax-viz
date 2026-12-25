@@ -404,15 +404,15 @@ were the audits' own errors, and 10 audits started from a false premise.
 | 11-26 S264 | A 10%-wrong 2026 mill rate passes every check; `check_mill_rates` compares years only, and the worst hood move (+9.99%) sits under the delta guard (F2; re-confirms 09-15 T1b M4′) | guard-blind | latent | scoped | open (TODO) |
 | 11-26 S264 | `verify-smoke.js` zero-readout check fails a correct page when UNIVERSITY OF ALBERTA FARM's `rev_frac_exempt` (0.999997) rounds to 1.0: a computed `$0` endpoint survives its zero-blanking (F3) | guard-noisy | latent | side | open (TODO) |
 | 11-26 S264 | Audit's own instrument: M11's patch never applied in the first pass; a re-run loop passed script names as args (rc=2); F1 quoted residuals from a log read without filenames; F3 first drafted as a wrong readout | audit-error | no | scoped | fixed |
-| 12-24 S322 | "Since 2019" button title: "a seventh" of neighbourhoods changed direction; now about a tenth (35 of 360), the 14% used the withdrawn 2025 | claim | yes | scoped | open (T-138) |
-| 12-24 S322 | `02_methods` §3 says grey land is "not on the taxable roll by design"; all 48 carry tax, $18.4M | claim | yes | scoped | open (T-139) |
-| 12-24 S322 | `01_money_lens` says the public build has two lenses; it has four | claim | yes | scoped | open (T-139) |
-| 12-24 S322 | Reports index dates and check counts lag all five evidence pages | claim | yes | scoped | open (T-139) |
-| 12-24 S322 | Evidence pages say nothing re-runs them on a schedule; a monthly recheck has since 2026-09-21 | claim | yes | scoped | open (T-139) |
-| 12-24 S322 | `02_methods` §7 omits permits and the historical roll from its sources and names two of the four weekly pages | claim | yes | scoped | open (T-139) |
+| 12-24 S322 | "Since 2019" button title: "a seventh" of neighbourhoods changed direction; now about a tenth (35 of 360), the 14% used the withdrawn 2025 | claim | yes | scoped | fixed 2026-12-24 (T-138 a, #1033) |
+| 12-24 S322 | `02_methods` §3 says grey land is "not on the taxable roll by design"; all 48 carry tax, $18.4M | claim | yes | scoped | fixed 2026-12-25 (T-139) |
+| 12-24 S322 | `01_money_lens` says the public build has two lenses; it has four | claim | yes | scoped | fixed 2026-12-25 (T-139) |
+| 12-24 S322 | Reports index dates and check counts lag all five evidence pages | claim | yes | scoped | fixed 2026-12-25 (T-139) |
+| 12-24 S322 | Evidence pages say nothing re-runs them on a schedule; a monthly recheck has since 2026-09-21 | claim | yes | scoped | fixed 2026-12-25 (T-139) |
+| 12-24 S322 | `02_methods` §7 omits permits and the historical roll from its sources and names two of the four weekly pages | claim | yes | scoped | fixed 2026-12-25 (T-139) |
 | 12-24 S322 | Ratio panel says grey land's tax is "too low for comparison"; false for MILL WOODS PARK ($11,631 per acre), true for the other 47 | claim | yes | scoped | open (T-138) |
-| 12-24 S322 | Exemption page's prose says 95.5%, its own table 96.7% | claim | yes | scoped | open (T-139) |
-| 12-24 S322 | Permit page's "retired id + live id = rename" rule misreads `CHAPPELLE AREA, HERITAGE VALLEY AREA` | claim | yes | scoped | open (T-139) |
+| 12-24 S322 | Exemption page's prose says 95.5%, its own table 96.7% | claim | yes | scoped | fixed 2026-12-25 (T-139) |
+| 12-24 S322 | Permit page's "retired id + live id = rename" rule misreads `CHAPPELLE AREA, HERITAGE VALLEY AREA` | claim | yes | scoped | fixed 2026-12-25 (T-139) |
 | 12-24 S322 | Audit's own instrument: 16 comparison misses were wrong expected formats; two blurbs captured stale because the harness wrote `state` directly; the 2,448 error drafted as new was T-137 | audit-error | no | scoped | fixed |
 
 ## Queued — briefed, not yet run

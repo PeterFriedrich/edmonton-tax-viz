@@ -8,6 +8,11 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-139. Two doc lines still said nothing re-runs the evidence notebooks on
+  a schedule** — CLOSED 2026-12-25, both corrected (pipeline session): `docs/EVIDENCE_NOTEBOOKS.md` and
+  `docs/STACK.md`, `docs/FINDINGS_public_build_cold_read.md` finding 5. They
+  now match the pages' wording. The report session did findings 2–6, 8 and 9.
+
 - [x] **T-7. Set up the claude.ai Project and press Sync (Peter).** CLOSED
   2026-12-24: sessions no longer track or prompt for the Sync
   (`docs/CLAUDE_WEB.md` §"When to mention Sync"). Was: the brief merged in

@@ -1219,10 +1219,6 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
   call: the Ratio note "too low for comparison" is false for MILL WOODS PARK
   ($11,631 per acre), true for the other 47 grey neighbourhoods (copy row F5).
   Evidence: `docs/FINDINGS_public_build_cold_read.md` findings 1 and 7.
-- [ ] **T-139. Two doc lines still say nothing re-runs the evidence notebooks on
-  a schedule** (pipeline session): `docs/EVIDENCE_NOTEBOOKS.md` and
-  `docs/STACK.md`, `docs/FINDINGS_public_build_cold_read.md` finding 5. Match the
-  pages' wording. The report session's part (findings 2–6, 8, 9) is done.
 - [ ] **T-137. Check the July 2026 Downtown figures** ("$1.35B", "-24%, not
   -31%", pipeline session): they treated the current roll as 2025, and it was the
   2026 roll. See whether any live doc or page still states them for 2025. The
@@ -3791,6 +3787,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-139. Two doc lines still said nothing re-runs the evidence notebooks on a schedule** — CLOSED 2026-12-25 · `docs/TODO_archive.md`
 
 - [x] **T-7. Set up the claude.ai Project and press Sync (Peter).** — CLOSED 2026-12-24 · `docs/TODO_archive.md`
 
