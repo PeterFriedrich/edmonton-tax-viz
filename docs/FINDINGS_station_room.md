@@ -53,7 +53,9 @@ the tables below are the authority after a re-run.
 - **Downtown can't be ranked, nor Davies.** Near Central, Corona, Bay
   Enterprise, MacEwan, 102 St and Davies, 0–1 cells have known scale: the land
   is in zones outside the scale table's 10 standard ones (DATA.md §22), so it is
-  grey on the map and absent here. That is missing data, not "nothing permitted".
+  grey on the map and absent here. That is a gap in our
+  table, not "nothing permitted": the bylaw prints limits for the eight downtown
+  zones (T-140; `FINDINGS_permitted_scale.md` F2).
 - **Small samples.** 10–45 known cells per ranked station, 100 m each.
 - **The catchment definition moves counts.** Measuring from cell centres instead
   of the properties' median walk put 578 cells within 600 m against the band's
