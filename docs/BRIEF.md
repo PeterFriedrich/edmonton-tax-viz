@@ -615,6 +615,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 
 **Cost-side data gaps (OPEN 2026-11-16, S248, `docs/SPEC_cost_gaps.md`)**
 - **T-64. Read the two road-cost council documents** (fetched 2026-11-24 by `civic-docs-index`; text in its private repo at `/home/opc/civic-docs-index/data/raw/private/text/`, never copy it into this public repo): `164273.txt` (*Completed NRP Projects 2009–2022*, complete). …
+- **T-140. Read the 11 cost-side council PDFs when they arrive.** Queued 2026-12-29 in `civic-docs-index` `docs/WANTED.md`; Peter downloads them on the laptop, then that session sends the text paths to `-web` and `-report`. Chosen by title, so none is known to hold its fact …
 - **T-65. Peter's call: which of §5's prompts to run** in the claude.ai Project (P1–P5 draft report passages; P6–P10 search for missing facts). File each reply before mining it.
 - **T-66. Ingest the §3 cost-gap datasets.** Not started, no decision taken: ingesting any dataset in §3 (snow priority routes `8pdx-hfxi`, parks `gdd9-eqv9`, trees `eecg-fc54`, 2021 census `xgkv-ii9t`). Each is a new module, so propose first.
 
