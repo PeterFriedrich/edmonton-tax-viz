@@ -1213,6 +1213,17 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
 
 ### Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/archive/2026-12-18-s305.md` §2)
 
+- [ ] **T-140. Permitted scale: downtown zones and a bylaw watch (pipeline session;
+  plan first, needs Peter's yes).** (a) Enter HDR, CMU, RMU, UW, AED, HA, CCA and
+  JAMSC in `data/zone_permitted_scale.json`; known cells within 600 m of LRT would
+  go from 300 to about 403 of 550. CMU, HA and CCA also need a street boundary.
+  (b) Check `zoningbylaw.edmonton.ca/amendments` for a new bylaw and file an issue;
+  nothing looks today. Evidence: `docs/FINDINGS_permitted_scale.md` F2, F6.
+- [ ] **T-141. Permitted-scale wording (web session).** The height blurb names Direct
+  Control and special areas as the grey; they are 18% of it (F1). No lens says the
+  Mixed Use FAR leaves homes out at 10% inclusive units (F5). Peter's call: should
+  Room to build say how much of it is estimate (F3, F4)? Same findings doc; copy
+  rows BH1, BF1, BRB1.
 - [ ] **T-138. Two app sentences from the public cold read (web session).** (a) ✅ The
   "Since 2019" button title said a seventh of neighbourhoods changed direction; it
   is about a tenth now (35 of 360), and the figure is dropped (2026-12-24). (b) Peter's
