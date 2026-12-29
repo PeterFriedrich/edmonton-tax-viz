@@ -1213,7 +1213,7 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
 
 ### Assumption follow-ons from the WEM benchmark (OPEN 2026-12-22 S307, Peter's yes; evidence in `session-summary/archive/2026-12-18-s305.md` §2)
 
-- [ ] **T-140. Permitted scale: downtown zones and a bylaw watch (pipeline session;
+- [ ] **T-142. Permitted scale: downtown zones and a bylaw watch (pipeline session;
   plan first, needs Peter's yes).** (a) Enter HDR, CMU, RMU, UW, AED, HA, CCA and
   JAMSC in `data/zone_permitted_scale.json`; known cells within 600 m of LRT would
   go from 300 to about 403 of 550. CMU, HA and CCA also need a street boundary.

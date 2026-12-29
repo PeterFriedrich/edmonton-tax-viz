@@ -97,7 +97,7 @@ both.
 
 ## 4. Remedies and owners
 
-- **Pipeline session (T-140):** enter the downtown zones (F2) and watch the
+- **Pipeline session (T-142):** enter the downtown zones (F2) and watch the
   amendments page (F6). Both need Peter's yes: a data-contract change and a new
   weekly check.
 - **Web session (T-141):** the grey sentence (F1), the MU exemption (F5), and
