@@ -291,8 +291,10 @@ accounts on other zoning.
 named accounts on other zoning, and Rogers Place is capped by agreement, not
 exempt. So the caveat names no land type and doesn't say "exempt".
 - Tooltips (Money, Deviation, Glass, Ratio): *"N% of {cut word}revenue is on land
-  that may not be taxed in full"*, then *"the City does not publish tax status by
-  property"*. The cut is named as above.
+  that may not be taxed in full"*, then *"the City does not publish which
+  properties are exempt"* (reworded later the same day; it was *"…tax status by
+  property"*, which reads as false because the roll gives every property a Tax
+  Class). The cut is named as above.
 - Glass azure sentence: BG1 P3. Ratio azure sentence: BR1 P3.
 - Deviation blurb: *"N neighbourhoods show an outlined range, not a bar — the roll
   does not say whether all of their land is taxed in full."*
