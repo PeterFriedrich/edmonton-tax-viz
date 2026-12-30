@@ -260,7 +260,8 @@ function check(name, ok, detail) {
     band.uofaFill[3] === 0, JSON.stringify(band.uofaFill));
   check('the two shells straddle the ratio', band.bandElev[0] < band.bandElev[1],
     JSON.stringify(band.bandElev));
-  check('blurb explains the azure', /azure/.test(band.blurb));
+  check('blurb explains the azure (F6 wording)',
+    /azure prisms: a quarter or more of their tax is on land that may not be taxed in full, so only the lower prism is certain\./.test(band.blurb));
 
   // 11. A banded hood must not print a single number, and an ordinary one must.
   const bandTips = await page.evaluate(() => {
@@ -271,8 +272,8 @@ function check(name, ok, detail) {
   check('banded tooltip prints a RANGE', / to .*road metre/.test(bandTips.uofa),
     bandTips.uofa.slice(0, 150));
   check('banded tooltip carries the provenance caveat',
-    /institutionally-zoned land/.test(bandTips.uofa) &&
-    /does not publish which of it is tax-exempt/.test(bandTips.uofa));
+    /on land that may not be taxed in full/.test(bandTips.uofa) &&
+    /does not publish tax status by property/.test(bandTips.uofa));
   // ⚠️ The revenue row moves WITH the headline. A point revenue under a range
   //    headline would have the tooltip contradict itself in two lines.
   check('banded revenue row is a range too', / to .*revenue \/ acre/.test(bandTips.uofa));

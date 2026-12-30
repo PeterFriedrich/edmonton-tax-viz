@@ -1521,7 +1521,7 @@
       // was dropped to make room (Peter, 2026-11-20).
       return "\n\n" + n.toLocaleString() + " azure cell" + (n === 1 ? " has" : "s have") +
         ` a quarter or more of ${n === 1 ? "its" : "their"} ${exemptCutWord(state.metric)}` +
-        "revenue on institutionally-zoned land, which may be exempt: only " +
+        "revenue on land that may not be taxed in full: only " +
         "the solid part is certain.";
     };
     // Ratio's azure needs the same sentence as Glass's, for the same reason
@@ -1533,8 +1533,8 @@
       const n = state.data.features.filter(f => instBandedRatio(f.properties)).length;
       if (!n) return "";
       return `\n\n${n} neighbourhood${n === 1 ? " shows" : "s show"} two azure ` +
-        "prisms: a quarter or more of their tax is on institutional land " +
-        "that may be exempt, so only the lower prism is certain.";
+        "prisms: a quarter or more of their tax is on land that may not be " +
+        "taxed in full, so only the lower prism is certain.";
     };
     // Ratio blurb (COPY_DECISIONS BR1, B8 shape): the denominator's P1, a
     // reading line that follows the camera (B3), and the azure note as P3.
@@ -4151,9 +4151,9 @@
         "true to scale, floored at " + fmtDeviation(s.floor) + " against a " +
         fmtDeviation(s.peak) + " peak. " +
         (banded
-          ? banded + " institutional neighbourhood" + (banded === 1 ? "" : "s") +
-            " show an outlined range, not a bar — the roll does not say whether " +
-            "that land is levied. "
+          ? banded + (banded === 1 ? " neighbourhood shows" : " neighbourhoods show") +
+            " an outlined range, not a bar — the roll does not say whether all of " +
+            (banded === 1 ? "its" : "their") + " land is taxed in full. "
           : "") +
         "Not a cost-of-service comparison — it " +
         "says nothing about what serving a neighbourhood costs.";
@@ -6925,7 +6925,7 @@
         if (b) {
           const sp = deviationBandSpan(b);
           return `<span class="muted">${fmtDeviation(sp.lo)} to ` +
-            `${fmtDeviation(sp.hi)} — institutional, unknown</span>`;
+            `${fmtDeviation(sp.hi)} — may not be taxed in full</span>`;
         }
         const d = deviationOf(p);
         if (d == null)
@@ -7045,9 +7045,9 @@
         // must not describe the same doubt in different terms.
         if (exemptFrac(p) >= EXEMPT_UNCERTAIN_MIN) {
           rows.push(`<span class="muted">${Math.round(exemptFrac(p) * 100)}% of ` +
-                    `revenue is on institutionally-zoned land</span>`);
-          rows.push(`<span class="muted">the City does not publish which of ` +
-                    `it is tax-exempt</span>`);
+                    `revenue is on land that may not be taxed in full</span>`);
+          rows.push(`<span class="muted">the City does not publish tax ` +
+                    `status by property</span>`);
         }
         return { className: "tip", html: name + rows.join("<br/>") };
       }
@@ -7136,7 +7136,7 @@
             `<b>${fmtDeviation(sp.lo)} to ${fmtDeviation(sp.hi)}</b>` +
             ` / developed acre<br/>` +
             `<span class="muted">${Math.round(exemptFrac(p, state.labCut) * 100)}% of its ` +
-            `${exemptCutWord(state.labCut)}revenue is on institutionally-zoned land</span><br/>` +
+            `${exemptCutWord(state.labCut)}revenue is on land that may not be taxed in full</span><br/>` +
             `<span class="muted">Alberta law exempts many such properties; the ` +
             `roll does not say which — so this hood's value is unknown</span>` };
         }
@@ -7168,9 +7168,9 @@
         const caveat = instCaveatOnly(p)
           ? `<span class="muted">${Math.round(exemptFrac(p, state.labCut) * 100)}% of `
             + (state.labCut === "revenue_per_acre" ? "" : "its ")
-            + `${exemptCutWord(state.labCut)}revenue is on institutionally-zoned land</span><br/>`
-            + `<span class="muted">the City does not publish which of it is `
-            + `tax-exempt</span><br/>`
+            + `${exemptCutWord(state.labCut)}revenue is on land that may not be taxed in full</span><br/>`
+            + `<span class="muted">the City does not publish tax status `
+            + `by property</span><br/>`
           : "";
         return { className: "tip", html: name +
           `<b>${fmtDeviation(d)}</b> / developed acre<br/>` +
@@ -7267,16 +7267,16 @@
       // is not uncertain in this way and a caveat under it would claim a doubt
       // the data does not carry.
       //
-      // ⚠️ "ZONED" IS LOAD-BEARING. The row above is an assessment-CLASS share
-      // and this is a ZONING share; without the word they read as
-      // contradictory, because they do not partition the same thing —
-      // EVERGREEN is 89% residential and 41% institutional, summing to 130%.
+      // ⚠️ DON'T NAME A LAND TYPE HERE ("institutional", "zoned"). The share
+      // also counts named accounts on other zoning (T-133), and beside the
+      // assessment-CLASS row above a second type reads as a contradiction:
+      // EVERGREEN is 89% residential and 41% this, summing to 130%.
       if (isRevenue(state.metric) && exemptFrac(p, state.metric) >= EXEMPT_UNCERTAIN_MIN) {
         html += `<br/><span class="muted">${Math.round(exemptFrac(p, state.metric) * 100)}% of `
               + (state.metric === "revenue_per_acre" ? "" : "its ")
-              + `${exemptCutWord(state.metric)}revenue is on institutionally-zoned land</span>`
-              + `<br/><span class="muted">the City does not publish which of `
-              + `it is tax-exempt</span>`;
+              + `${exemptCutWord(state.metric)}revenue is on land that may not be taxed in full</span>`
+              + `<br/><span class="muted">the City does not publish tax `
+              + `status by property</span>`;
       }
       // ⚠️ THE TWO ROWS STILL SPLIT ON BUILD, and the reason is no longer the
       // 2026-07-28 one. Both were pulled together because the lens explaining

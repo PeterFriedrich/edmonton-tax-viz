@@ -234,6 +234,10 @@ const check = (name, ok, detail = '') => {
                const f = state.data.features.find(x => deviationBand(x.properties));
                return f ? main.props.getFillColor(f) : null;
              })(),
+             bandedRow: (() => {
+               const f = state.data.features.find(f => deviationBand(f.properties));
+               return f ? primaryRow(f.properties) : '';
+             })(),
              bandedTip: (() => {
                const f = state.data.features.find(x => deviationBand(x.properties));
                return f ? viewTooltip({ object: f }).html : '';
@@ -368,13 +372,17 @@ const check = (name, ok, detail = '') => {
     band.drawn < band.shareTier && band.drawn > 0, `${band.drawn} of ${band.shareTier}`);
   check('every share-tier hood it drops still gets the WORDS',
     band.caveatOnly === band.shareTier - band.drawn, `${band.caveatOnly} caveat-only`);
-  check('a caveat-only hood names the zoning share and the unpublished status',
-    /institutionally-zoned land/.test(band.caveatTip)
-    && /does not publish which of it is tax-exempt/.test(band.caveatTip));
-  // COPY_DECISIONS F6: one noun on every surface. The banded row said
-  // "…revenue is institutional land" until 2026-11-20.
-  check('a banded hood\'s row says "is on institutionally-zoned land" (F6)',
-    /% of its revenue is on institutionally-zoned land/.test(band.bandedTip));
+  check('a caveat-only hood names the share and the unpublished status',
+    /on land that may not be taxed in full/.test(band.caveatTip)
+    && /does not publish tax status by property/.test(band.caveatTip));
+  // COPY_DECISIONS F6: one phrase on every surface.
+  check('a banded hood\'s row says "is on land that may not be taxed in full" (F6)',
+    /% of its revenue is on land that may not be taxed in full/.test(band.bandedTip));
+  check('the banded one-line reading says "may not be taxed in full" (F6)',
+    / to .* — may not be taxed in full</.test(band.bandedRow), band.bandedRow);
+  check('the blurb explains the outlined range (F6)',
+    /\d+ (neighbourhoods show|neighbourhood shows) an outlined range, not a bar — the roll does not say whether all of (their|its) land is taxed in full\./
+      .test(st.blurb), st.blurb);
   // Δt >= 0.25 contains every zero-crossing band today. A crossing band with
   // both endpoints near zero would flip the lens's above/below claim while
   // moving nothing visible; none exists, and this is how we hear about the

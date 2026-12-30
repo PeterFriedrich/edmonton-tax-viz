@@ -283,10 +283,23 @@ land"*), and the Glass azure sentence names the cut too (BG1 P3).
 The second line, *"the City does not publish which of it is tax-exempt"*, stays
 on every cut. All three surfaces change together (Money, Deviation and Glass
 tooltips share the string by design).
-**Open, not decided: option B.** Say what the land is: *"…on land zoned for
-schools, parks or public use"*. Most of the 165 non-residential caveats are `PS`
-school and park sites, which "institutionally-zoned" doesn't suggest to a
-resident. It would change Total too, so it's its own call.
+~~**Open, not decided: option B.** Say what the land is: *"…on land zoned for
+schools, parks or public use"*.~~ Closed 2026-12-30: false once T-133 counts
+accounts on other zoning.
+
+**Superseded 2026-12-30 (Peter, S331, for T-133):** the share now also counts
+named accounts on other zoning, and Rogers Place is capped by agreement, not
+exempt. So the caveat names no land type and doesn't say "exempt".
+- Tooltips (Money, Deviation, Glass, Ratio): *"N% of {cut word}revenue is on land
+  that may not be taxed in full"*, then *"the City does not publish tax status by
+  property"*. The cut is named as above.
+- Glass azure sentence: BG1 P3. Ratio azure sentence: BR1 P3.
+- Deviation blurb: *"N neighbourhoods show an outlined range, not a bar — the roll
+  does not say whether all of their land is taxed in full."*
+- Deviation one-line reading: *"$X to $Y — may not be taxed in full"*
+- Unchanged: the second line on Deviation's outlined neighbourhoods, *"Alberta law
+  exempts many such properties; the roll does not say which — so this hood's
+  value is unknown"*.
 
 ## Group B — the public title blurbs (inventory, 2026-09-23 S193)
 
@@ -403,7 +416,7 @@ The camera flip re-renders the blurb through `currentBlurb()` (from `syncMode`),
 | P1, ground | `**{legend label} in {cell} m grid cells**: each property's tax is counted in the square it sits in.` (Value: "each property's value …"; 2026-12-23, B15; was "property points binned to squares". Value's legend label is now "Assessed value per acre") |
 | P1, lot | `**{legend label, per lot acre} in {cell} m grid cells**, over the parcel acres each cell's properties own.` |
 | P2 | `Taller, brighter spikes` (2D: `Brighter cells`) `mean more per acre; colour is square-root scaled to show the low end. Grey = set-aside land.` (2026-11-20, Peter: "Hover the plane for neighbourhood numbers." dropped to fit P3's cut word under B5's 400) (2026-12-23, B16; was "are higher") |
-| P3, revenue cuts with azure cells | `{n} azure cells are ones with a quarter or more of their {cut word}revenue on institutionally-zoned land, which may be tax-exempt: only the solid part is certain.` (2026-11-20, Peter: names the cut per F6, and says 25%, the `GLASS_EXEMPT_MIN` bar; was "mostly institutional land, where the roll doesn't say if tax is levied") (2026-12-23, B13; was "which the roll may not levy") |
+| P3, revenue cuts with azure cells | `{n} azure cells are ones with a quarter or more of their {cut word}revenue on land that may not be taxed in full: only the solid part is certain.` (2026-12-30, F6) (2026-11-20, Peter: names the cut per F6, and says 25%, the `GLASS_EXEMPT_MIN` bar; was "mostly institutional land, where the roll doesn't say if tax is levied") (2026-12-23, B13; was "which the roll may not levy") |
 
 **Dropped:**
 - *"each cell's total divided by its ground acres"*: "per acre" in the bold term says it.
@@ -448,7 +461,7 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 |---|---|
 | P1, roads | `**City tax per road metre**: tax at published rates, exempt property included, per metre of collector and local road.` (2026-12-23, B14; was "what each neighbourhood pays the City, divided by its metres …") |
 | P2 | `Taller, brighter prisms mean` (2D: `Brighter means`) `more tax per metre; colour is log-scaled. Grey = set-aside land, or too little road to measure.` |
-| P3 (azure) | `{n} neighbourhoods show two azure prisms: a quarter or more of their tax is on institutional land that may be exempt, so only the lower prism is certain.` (2026-12-23, B13) |
+| P3 (azure) | `{n} neighbourhoods show two azure prisms: a quarter or more of their tax is on land that may not be taxed in full, so only the lower prism is certain.` (2026-12-30, F6; was B13's "institutional land that may be exempt") |
 
 **Dropped:**
 - *"Ghost prisms"*: the reader sees they are translucent.
@@ -505,7 +518,7 @@ All 150 public states read again, as text a resident meets (`verify-blurbs.js --
 | **B10** | Services: Roads, P2 | `Brighter means more road to maintain` | Colour is metres **per acre**. By served data, 30% of neighbourhood pairs rank the opposite way by total metres: WINDERMERE has the most road and is 197th of 355 on this map | `Brighter means more road per acre to maintain` | **applied 2026-12-23** |
 | **B11** | Roads cost, P3 | `Operating only, so a floor: rebuilding is the lifecycle layer, with one lane charged per street.` | Reads as if the *lifecycle* layer charges one lane. It is this layer that does | `Operating only, so a floor: one lane charged per street; rebuilding is in the lifecycle layer.` | **applied 2026-12-23** |
 | **B12** | Development grid, P1 (the default Development state) | `New homes per acre` / `New residential permits per acre` | P2 and the legend say per 100 m cell, and that is what draws | `New homes per 100 m cell` / `New residential permits per 100 m cell` | **applied 2026-12-23** |
-| **B13** | Money grid P3, Ratio P3 | `which the roll may not levy` | The roll lists property; the City levies. Amends wording Peter approved in BG1 and BR1 | grid: `which may be tax-exempt`; Ratio: `institutional land that may be exempt` | **applied 2026-12-23** |
+| **B13** | Money grid P3, Ratio P3 | `which the roll may not levy` | The roll lists property; the City levies. Amends wording Peter approved in BG1 and BR1 | grid: `which may be tax-exempt`; Ratio: `institutional land that may be exempt` | **applied 2026-12-23**; both superseded by F6, 2026-12-30 |
 | **B14** | Ratio, P1 | `what each neighbourhood pays the City, divided by its metres of collector and local road` | Money dropped this unqualified claim on Total (BM1, 2026-11-13); Ratio uses the same numerator. 8.0% of the modelled tax is on institutional zoning, and 135 neighbourhoods carry 5–25% with no azure to flag it | `tax at published rates, exempt property included, per metre of collector and local road` (fits only with B13) | **applied 2026-12-23** |
 
 **True, but hard to read**
