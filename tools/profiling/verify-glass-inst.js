@@ -138,7 +138,7 @@ const check = (name, ok, detail) => {
     blurb.isGlass && blurb.text.includes(`${blurb.n.toLocaleString()} azure cells`)
     && blurb.n === r.expected, `n=${blurb.n}`);
   check('Total blurb says the 25% bar, not "mostly" (BG1 P3)',
-    blurb.text.includes('a quarter or more of their revenue on institutionally-zoned land'));
+    blurb.text.includes('a quarter or more of their revenue on land that may not be taxed in full: only the solid part is certain.'));
 
   // --- the split cuts use THEIR OWN share (per-cut PR 2, 2026-11-20) ---------
   // Recomputed from the column NAME, not from gridExemptCol(), so a regression
@@ -180,7 +180,7 @@ const check = (name, ok, detail) => {
     // names the cut. Literal, not exemptCutWord(), so that helper can't pass itself.
     const word = { res_revenue_per_acre: 'residential', nonres_revenue_per_acre: 'non-residential' }[cut];
     check(`${cut}: blurb names the cut ("of their ${word} revenue")`,
-      c.blurbText.includes(`of their ${word} revenue on institutionally-zoned land`));
+      c.blurbText.includes(`of their ${word} revenue on land that may not be taxed in full`));
   }
   await page.evaluate(() => applyMetric('revenue_per_acre'));
 

@@ -843,8 +843,9 @@ One small tools/tests PR, Peter merges. Neither touches a published number.
   - ✅ Done 2026-12-30: 17 named accounts, this one included, join the "may be exempt" band
     (`data/exempt_candidate_accounts.json`, `docs/DECISIONS.md` 2026-12-30). No levy changed.
     Never list an account as exempt, or without a source that names it.
-  - **Web session, before the refresh that carries the list:** the caveat says
-    "institutionally-zoned land", which is false for the listed accounts (copy row F6; Peter's wording).
+  - ✅ The caveat says "land that may not be taxed in full" (#1067, copy row F6). Open, Peter: its
+    second line, "the City does not publish tax status by property", can read as false because the
+    roll publishes a Tax Class; proposed "the City does not publish which properties are exempt".
   - After that refresh: claims E2 and E4 in `docs/REPORT_CLAIMS.md` get new figures.
   - **Folded in 2026-12-30: T-97**, whose one open question is the same: should the model treat AJ/PU/UI/UF land differently? The roll doesn't state exemption status. Describe the $125.4M a year as gross modelled, never "revenue lost" (`docs/DECISIONS.md` 2026-08-08), and don't use the GIPOT figure without a primary source.
 
