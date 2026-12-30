@@ -118,12 +118,12 @@ git ls-files | grep -vE '\.(geojson|png|csv)$' | xargs wc -l | sort -n | tail -3
 
 5. **Navigate `web/index.html` by SYMBOL.** For one symbol,
    `grep -nE "(function|const) NAME\b" web/index.html`, then read that slice.
-   Before changing a symbol, run `python tools/codemap.py NAME`: its range, what
-   it uses, and every line that uses it, by the function it sits in, comments
-   left out. `--section TEXT` lists one section. For the whole file, run it with
-   no arguments, then read `docs/CODEMAP.md`: every top-level symbol with its line range and a
+   For structure, run `python tools/codemap.py` (well under a second) and then
+   read `docs/CODEMAP.md`: every top-level symbol with its line range and a
    one-line purpose, grouped by the file's own `// --- section ---` banners,
-   plus every element id and a reference graph.
+   plus every element id and how often the most-used symbols are referenced. It
+   doesn't name callers: use `grep -nw NAME web/index.html`, or a short script
+   on a JavaScript parser.
    **Run it right before reading; the output is gitignored** (2026-12-30, T-143).
    The committed copy was stale at 29 of 172 master landings, because its hook
    fired only on `Edit`/`Write`, and Opus 5.6 used it in 2 of 24 front-end

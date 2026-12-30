@@ -8,6 +8,15 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-144. Test whether `python tools/codemap.py NAME` beats grep, and drop the lookups if it doesn't.** — CLOSED 2026-12-30 S329
+  Fresh sessions, the same 5–6 "what depends on X" questions, with and without the command; score
+  correct callers and the text read. The true callers come from a JavaScript parser, not from the tool.
+  **Run 2026-12-30 (S329): the lookup didn't win.** Four Opus 5.6 runs, two a side, six questions drawn at
+  random: no errors on either side. The lookup runs read 15,705 and 16,691 characters of tool output, the
+  others 6,241 and 8,038. The lookup runs re-checked its answers with grep; the others wrote their own
+  script on Node's built-in JavaScript parser. By the rule fixed before the runs, the lookups go. Limits: four
+  runs, one batch of questions, one model. Removed on Peter's yes; the corrected graph stays.
+
 - [x] **T-139. Two doc lines still said nothing re-runs the evidence notebooks on
   a schedule** — CLOSED 2026-12-25, both corrected (pipeline session): `docs/EVIDENCE_NOTEBOOKS.md` and
   `docs/STACK.md`, `docs/FINDINGS_public_build_cold_read.md` finding 5. They

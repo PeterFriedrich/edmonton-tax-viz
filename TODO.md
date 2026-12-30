@@ -651,14 +651,6 @@ items 2 and 3 to its CLAUDE.md skeleton as Code Style lines (its TODO G and H, t
 - [ ] **T-143. Remove the `PostToolUse` hook that runs `tools/codemap.py`** from the project's Claude settings
   (Peter: sessions are blocked from that file). Harmless until then: it writes a gitignored file.
   The rest is done: the map is generated on demand, not committed (`docs/DECISIONS.md` 2026-12-30).
-- [ ] **T-144. Test whether `python tools/codemap.py NAME` beats grep, and drop the lookups if it doesn't.**
-  Fresh sessions, the same 5–6 "what depends on X" questions, with and without the command; score
-  correct callers and the text read. The true callers come from a JavaScript parser, not from the tool.
-  **Run 2026-12-30 (S329): the lookup didn't win.** Four Opus 5.6 runs, two a side, six questions drawn at
-  random: no errors on either side. The lookup runs read 15,705 and 16,691 characters of tool output, the
-  others 6,241 and 8,038. The lookup runs re-checked its answers with grep; the others wrote their own
-  script on Node's built-in JavaScript parser. By the rule fixed before the runs, the lookups go. Limits: four
-  runs, one batch of questions, one model. Open: Peter's yes to removing them.
 
 ### Smoke gate reads no panel text (OPEN 2026-10-05 S215, `docs/FINDINGS_s187_remedies.md` F1)
 - ✅ **F1 fixed S216:** §C now runs the same scan over the Ratio, Services (every
@@ -3814,6 +3806,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-144. Test whether `python tools/codemap.py NAME` beats grep, and drop the lookups if it doesn't.** — CLOSED 2026-12-30 · `docs/TODO_archive.md`
 
 - [x] **T-139. Two doc lines still said nothing re-runs the evidence notebooks on a schedule** — CLOSED 2026-12-25 · `docs/TODO_archive.md`
 
