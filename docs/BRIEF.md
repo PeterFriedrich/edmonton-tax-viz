@@ -548,6 +548,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 
 **Code map hook (OPEN 2026-12-30 S328)**
 - **T-143. Remove the `PostToolUse` hook that runs `tools/codemap.py`** from the project's Claude settings (Peter: sessions are blocked from that file). Harmless until then: it writes a gitignored file. The rest is done: the map is generated on demand, not committed …
+- **T-144. Test whether `python tools/codemap.py NAME` beats grep, and drop the lookups if it doesn't.** Fresh sessions, the same 5–6 "what depends on X" questions, with and without the command; score correct callers and the text read. The true callers come from a JavaScript …
 
 **Smoke gate reads no panel text (OPEN 2026-10-05 S215, `docs/FINDINGS_s187_remedies.md` F1)**
 
