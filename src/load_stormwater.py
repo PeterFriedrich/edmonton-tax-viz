@@ -26,9 +26,9 @@ exempt land dominates.
   assessment roll year, same rule as mill rates).
 
 Zone resolution order (each path's count reported, no silent drops):
-row's own ``zoning`` column → modal zone among rows at the same point →
-point-in-polygon against the ``fixa-tstc`` zoning polygons → unresolved
-(excluded + reported). Never use the stale historical layer ``67p2-r285``
+row's own ``zoning`` column (an ``OLD_BYLAW_CODES`` value counts as blank) →
+modal zone among rows at the same point → point-in-polygon against the
+``fixa-tstc`` zoning polygons → unresolved (excluded + reported). Never use the stale historical layer ``67p2-r285``
 (old bylaw codes — DATA.md §5 / SPEC_utilities.md).
 """
 
@@ -138,6 +138,12 @@ ZONE_RUNOFF = {
     "DC/INDES": _R_DC,
 }
 
+# Codes from the replaced Zoning Bylaw 12800 that some roll rows still carry.
+# They are stale, not new zones: each point takes its current zone from the
+# usual fallbacks (other rows at the point, then the fixa-tstc polygon).
+# Hand-listed; an unlisted code still warns and is excluded.
+OLD_BYLAW_CODES = frozenset({"CSC", "IL", "RA7A", "RMH", "RSL", "US"})
+
 # Annualization factor by the rate's published unit.
 _ANNUAL_FACTOR = {"m2_day": 365.0, "m2_month": 12.0}
 
@@ -242,6 +248,15 @@ def load_stormwater(
     })
     df["lot_size"] = pd.to_numeric(df["lot_size"], errors="coerce")
     df["zone"] = _base_zone(df["zoning"])
+    old_bylaw = df["zone"].isin(OLD_BYLAW_CODES)
+    if old_bylaw.any():
+        logger.warning(
+            "%d rows carry old-bylaw zone codes — zone read from the point or "
+            "the zoning polygon instead: %s",
+            int(old_bylaw.sum()),
+            ", ".join(f"{z}: {n}" for z, n in df.loc[old_bylaw, "zone"].value_counts().items()),
+        )
+        df["zone"] = df["zone"].mask(old_bylaw)
     df["neighbourhood_name"] = (
         df["neighbourhood_name"].astype("string").str.strip().str.upper()
         .replace(NAME_CORRECTIONS)

@@ -7186,7 +7186,7 @@
           return { className: "tip", html: name +
             `<span class="muted">no assessment history</span>` };
         // ONE LINE ONLY. tooltipFor appends the sparkline and its own
-        // "first% -> last% of city base, <first>–<last>" footer to every view, so a
+        // "first% -> last% of city assessed value, <first>–<last>" footer to every view, so a
         // second endpoint row here would print the same numbers twice — the
         // duplication the panel-mode reduction exists to avoid.
         //
@@ -7197,11 +7197,11 @@
         // against the sparkline underneath rather than mysterious.
         if (c.reason === "no-baseline")
           return { className: "tip", html: name +
-            `<span class="muted">No ${c.from} baseline — held no ` +
-            `assessed value that year</span>` };
+            `<span class="muted">No ${c.from} baseline — its share ` +
+            `that year rounds to zero</span>` };
         if (c.reason === "no-endpoint")
           return { className: "tip", html: name +
-            `<span class="muted">Holds no assessed value in ` +
+            `<span class="muted">Its share rounds to zero in ` +
             `${c.to} — off the scale</span>` };
         return { className: "tip", html: name +
           `${fmtChg(c.rate)} of its share <span class="muted">(${c.years} yr)</span>` };
@@ -7491,7 +7491,7 @@
                           : missing.join(", ")} n/a)`;
       return { ...tip, html: tip.html + sparklineSvg(t)
         + `<span class="muted">${fmtPct(t.share[0])} → ${fmtPct(t.share[i])} `
-        + `of city base, ${t.years[0]}–${t.years[i]}`
+        + `of city assessed value, ${t.years[0]}–${t.years[i]}`
         + gapLabel + ` · click to pin</span>` };
     }
 

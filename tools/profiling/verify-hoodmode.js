@@ -257,7 +257,7 @@ const [url] = process.argv.slice(2);
         const t = tooltipFor({ object: f });
         if (!t) continue;
         n++;
-        if (/of city base/.test(t.html)) hist++;
+        if (/of city assessed value/.test(t.html)) hist++;
         if (/click to compare with service costs/.test(t.html)) invite++;
         if (/click for costs, ranked/.test(t.html)) ranked++;
       }

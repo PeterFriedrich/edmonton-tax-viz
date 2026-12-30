@@ -157,7 +157,7 @@ const [url] = process.argv.slice(2);
     tip.gaps.length === 1 && tip.gaps[0] === 2,
     `runs=[${tip.runs}] want [${runsWant}] gaps=[${tip.gaps}]`);
   // Endpoints derived: the 2012 end is frozen, the live end tracks the roll.
-  const tipRow = /([\d.]+)% → ([\d.]+)% of city base, (\d{4})–(\d{4})/.exec(tip.html);
+  const tipRow = /([\d.]+)% → ([\d.]+)% of city assessed value, (\d{4})–(\d{4})/.exec(tip.html);
   check('tooltip row names the denominator + endpoints',
     !!tipRow && near(parseFloat(tipRow[1]), loaded.first) &&
     near(parseFloat(tipRow[2]), loaded.last) &&

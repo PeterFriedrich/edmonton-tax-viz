@@ -451,9 +451,11 @@ keep them.
    `RESIDENTIAL_BUILDING_TYPES`, or its units stay out of the housing counts and
    nothing warns again. Use `KNOWN_*` only when the current treatment is right. If
    the change moves a published number, show old and new in the PR. A new runoff zone
-   needs its coefficient from the bylaw table.
+   needs its coefficient from the bylaw table. ⚠️ **First check the code is in
+   `fixa-tstc`.** If it isn't, it's a leftover from the old bylaw (12800): add it
+   to `OLD_BYLAW_CODES`, and the lot takes its current zone.
 3. If leaving it unmapped is the right answer, add it to the baseline with its
-   reason. `CSC` and `RSL` are there: old-bylaw zones on one roll row each.
+   reason. It is empty as of 2026-12-30.
 4. Close the issue when the PR lands. While it's open, the refresh files again
    only for a code no open `source-codes` issue lists.
 
