@@ -196,6 +196,8 @@ CATEGORIES = ("never", "notyet", "inst", "res", "com", "ind", "mix", "dc", "othe
 # `UF`/`PU` include privately-owned facilities (data/DATA.md), and Edmonton
 # publishes no per-parcel exemption status at all. This set exists to size an
 # UNCERTAINTY, never to assert that a parcel is untaxed.
+# Institutions on other zoning are listed by account instead
+# (data/exempt_candidate_accounts.json, revenue_by_zone.exempt_candidate_mask).
 EXEMPT_CANDIDATE_ZONES = ("AJ", "UF", "UI", "PU", "PS")
 
 # never + notyet make up the set-aside share.

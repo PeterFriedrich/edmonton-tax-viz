@@ -65,6 +65,7 @@ from revenue_by_zone import (
     citywide_levy,
     exempt_candidate_levies,
     exempt_share_by_neighbourhood,
+    load_exempt_candidate_accounts,
     property_zone_codes,
     revenue_by_zone,
 )
@@ -106,6 +107,7 @@ MILL_RATES_JSON = ROOT / "data/mill_rates.json"
 STORMWATER_RATES_JSON = ROOT / "data/stormwater_rates.json"
 WATER_RATES_JSON = ROOT / "data/water_rates.json"
 FRANCHISE_RATES_JSON = ROOT / "data/franchise_rates.json"
+EXEMPT_ACCOUNTS_JSON = ROOT / "data/exempt_candidate_accounts.json"
 # V2 service-cost composite unit costs (SPEC_utilities decision 3) — manual,
 # reviewed input like the mill rates: sourced by hand, committed, NOT part of
 # the weekly refresh. Needs both the roads and fire lenses at join time.
@@ -308,7 +310,10 @@ def run(
             # Also the per-class twins the Residential and Non-residential
             # cuts gate on (docs/PROPOSAL_per_cut_exempt_share.md).
             assessment = assessment.assign(
-                **exempt_candidate_levies(assessment, zone_codes),
+                **exempt_candidate_levies(
+                    assessment, zone_codes,
+                    load_exempt_candidate_accounts(EXEMPT_ACCOUNTS_JSON),
+                ),
             )
             # Permitted height / FAR per property (T-123); the grid weights it
             # by lot area. Same join as above, so it cannot drift from it.

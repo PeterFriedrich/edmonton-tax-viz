@@ -23,7 +23,7 @@ this table stops existing. Section citations to `.md` files are checked by
 
 | # | Lens (as 03 names it) | Premise | Status | Size | Build | Evidence |
 |---|---|---|---|---|---|---|
-| A1 | Money (non-residential) | levy on exempt-candidate zoning is counted as paid. ⚠️ The size is a lower bound: the zone set misses institutions on other zoning, and Rogers Place | ACCEPTED | 03 | public | FINDINGS_blurb_claims.md §6; FINDINGS_exempt_outside_zones.md |
+| A1 | Money (non-residential) | levy that may be exempt is counted as paid: exempt-candidate zoning plus 17 named accounts (`data/exempt_candidate_accounts.json`). ⚠️ The size is still a lower bound: the list was picked by hand from large accounts with permits | ACCEPTED | 03 | public | FINDINGS_blurb_claims.md §6; FINDINGS_exempt_outside_zones.md |
 | A2 | Money (total) | the same premise, against the total levy, with the same lower-bound warning | ACCEPTED | 03 | public | FINDINGS_exempt_institutional.md; FINDINGS_exempt_outside_zones.md |
 | A3 | Money / Glass | zone shares come from the bylaw map; the roll's own zoning field is often blank | ACCEPTED | 03 | public | FINDINGS_blurb_claims.md §6 |
 | A4 | Money (lot acres) | the lot-acre denominator leaves out roads and unparcelled land | ACCEPTED | 03 | public | Methods §1 (`notebooks/verified/02_methods.py`) |
