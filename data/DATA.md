@@ -1241,7 +1241,9 @@ status-code check alone will call a dead City URL live. Check the title.
 - **`cost_roads_life_per_acre` (2026-09-02) is the $50/m/yr roads term**, and
   since the roads+fire composite was retired (2026-09-05) it is **the lifecycle
   road cost** rather than a component of one. It is the **same metres as
-  `cost_roads_ops_per_acre` on the other basis** (~5.4× apart) — the two are
+  `cost_roads_ops_per_acre` on the other basis**, and per a different unit
+  (centreline-km against lane-km; about 3.0× apart on one unit,
+  `docs/REPORT_CLAIMS.md` X3) — the two are
   alternatives and must never be summed or compared as if either were all-in.
   Two road cost numbers now ship and they do not combine. Median $1,629/acre/yr
   vs $304 operating; 9 hoods where roads alone exceed the levy (**all nine are
@@ -1257,9 +1259,9 @@ status-code check alone will call a dead City URL live. Check the title.
   program (§17, $65,671,000, budgeted separately from snow) is **$5,970/km —
   4.65× the $1,285/km** the rate had been built on. **Peter's call: substitute
   it.** `roadway_ops` is now **$9.32/m/yr** ($5,970 + $3,350 snow), which lands
-  at **1.29×** the lifecycle O&M half — the two sources do not disagree about
-  roads. ⚠️ **1.29× is the figure that needs no escalation assumption; prefer
-  it.** Vintage-correcting would give ~1.1× (1.06× on a FY2025 endpoint, 1.11×
+  at **1.29×** the lifecycle O&M half as shipped. ⚠️ **That ratio is not
+  evidence that the two sources agree**: it divides a per-lane-km rate by a
+  per-centreline-km one (demoted 2026-09-08, next bullet). Vintage-correcting would give ~1.1× (1.06× on a FY2025 endpoint, 1.11×
   on FY2026) but applies branch-level growth to a program-level figure, so the
   rate ships **unescalated**.
   ⚠️ **What the substitution cost, and why the basis is still a FLOOR:** $5,970
@@ -1291,7 +1293,7 @@ status-code check alone will call a dead City URL live. Check the title.
   direction known; the arterial blend runs the other way but is bounded (net
   ≥ 1.06× for an arterial-to-local cost ratio ≤ 3). **Nothing changed** — the
   unit is Peter's call (`TODO.md`); the choropleth is invariant to a uniform
-  scalar, the legend/panel/copy are not. ⚠️ **The bullet above's "1.29× — the
+  scalar, the legend/panel/copy are not. ⚠️ **The bullet above's former "1.29× — the
   two sources do not disagree about roads" compared $/lane-km to $/centreline-km
   and is DEMOTED** (`DECISIONS.md` 2026-09-08): per centreline metre the
   operating rate is ~$16.8–20.4/m against the $12 lifecycle O&M half — a real
@@ -1370,7 +1372,8 @@ The same file also carries `roadway_ops`, `bikeway_ops` and `transit_ets`, on a
   fourth allocation is ever proposed.
 - ⚠️ **THIS FILE HOLDS TWO INCOMPATIBLE BASES.** `roadway_om_renewal` is
   **$50/m/yr lifecycle**; `roadway_ops` is **$9.32/m/yr operating** — the SAME
-  metres, **~5.4× apart** (10.8× before the 2026-09-06 re-scope), and both ship
+  metres, per different units (centreline-km against lane-km; about 3.0× apart
+  on one unit, `docs/REPORT_CLAIMS.md` X3), and both ship
   to the served GeoJSON. Never sum or
   compare them. The `_ops` column suffix exists solely to keep them apart; a
   test pins them distinct. See the file's own `_two_bases` field.
