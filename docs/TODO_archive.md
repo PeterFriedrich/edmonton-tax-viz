@@ -8,6 +8,10 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-143. Remove the `PostToolUse` hook that runs `tools/codemap.py`** from the project's Claude settings.
+  Removed 2026-12-30 by Peter.
+  The rest is done: the map is generated on demand, not committed (`docs/DECISIONS.md` 2026-12-30).
+
 - [x] **T-144. Test whether `python tools/codemap.py NAME` beats grep, and drop the lookups if it doesn't.** — CLOSED 2026-12-30 S329
   Fresh sessions, the same 5–6 "what depends on X" questions, with and without the command; score
   correct callers and the text read. The true callers come from a JavaScript parser, not from the tool.
