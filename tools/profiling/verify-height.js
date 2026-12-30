@@ -154,7 +154,7 @@ function check(name, ok, detail) {
     JSON.stringify({ lrt: c.lrtRow, lrt800: c.lrt800Row, school: c.schoolRow }));
   check('height: title', /Height the Zoning Permits/.test(c.title), c.title);
   check('height: blurb names the measured thing and the grey', /height its zoning permits/.test(c.blurb) &&
-    /Grey = the limit is known for less than half the cell/.test(c.blurb) && !/Showing the/.test(c.blurb), c.blurb);
+    /Grey = the limit is known for less than half the cell \(city-wide, mostly industrial, rural and park land\)/.test(c.blurb) && !/Showing the/.test(c.blurb), c.blurb);
   check('height: blurb within the 400-character budget', c.blurb.length <= 400, `${c.blurb.length}`);
   check('height: URL state', c.hash === 'view=development&mode=height', c.hash);
 
@@ -279,6 +279,7 @@ function check(name, ok, detail) {
     check('floor area: title', /Floor Area the Zoning Permits/.test(c.title), c.title);
     check('floor area: blurb names the measured thing, the estimate and the grey',
       /floor area its zoning permits/.test(c.blurb) && /estimated/.test(c.blurb) &&
+      /Mixed Use can exempt homes/.test(c.blurb) &&
       /Grey = the limit is known for less than half the cell/.test(c.blurb), c.blurb);
     check('floor area: blurb within 400 characters', c.blurb.length <= 400, `${c.blurb.length}`);
     check('floor area: URL state', c.hash === 'view=development&mode=floorarea', c.hash);

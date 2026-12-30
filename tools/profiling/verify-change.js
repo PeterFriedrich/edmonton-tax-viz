@@ -200,7 +200,7 @@ const [url] = process.argv.slice(2);
   // No hood fell to zero on some rolls, and then there is no hover to read.
   if (served.noEnd === 0) console.log('SKIP  fell-to-zero hover: no such hood in this roll');
   else check('the fell-to-zero hover states its own reason',
-    new RegExp(`Holds none of the assessment base in ${raw.lastYear}`)
+    new RegExp(`Holds no assessed value in ${raw.lastYear}`)
       .test(holes.sampleEndTip), holes.sampleEndTip);
   const legendAside = await page.evaluate(() =>
     document.querySelector('#legend .aside span:last-child').textContent);

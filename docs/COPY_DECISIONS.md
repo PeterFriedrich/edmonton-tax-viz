@@ -84,7 +84,7 @@ Each is a separate call — some are worth *teaching*, some worth replacing.
 |---|---|---|---|---|
 | **J1** | mill rate | `…applying Edmonton's class-differential mill rates.` | Teach it once: *"different rates by property type — non-residential pays 3.2× the residential rate"*. The 3.2× (24.2229 vs 7.6254, 2025; 3.3× at 2026 rates) is the interesting fact the jargon hides → §"J1 and C2 drafted" | **applied 2026-12-24** (PR #1029) |
 | **J2** | set-aside | `Set aside — natural / undeveloped land` (legend), `Grey = set-aside land` (blurbs), `Set aside — {category} ({p}% of area)` (hover) | One noun everywhere: `river valley, parks or undeveloped land`, from F5 and the guide. Full table: §"J2 applied". "Set aside" reads as legally reserved; 25 of the 48 neighbourhoods are farmland or future growth | **applied 2026-12-23** (PR #1022) |
-| **J3** | assessment base | `0.08% of Edmonton's total assessment base` | `share of everything Edmonton taxes`. ⚠️ Live on the **public** site | open |
+| **J3** | assessment base | `0.08% of Edmonton's total assessment base` | `assessed value`, on every app surface (button title, history panel, Change hovers and legend), as BC1 already says. The first proposal, `share of everything Edmonton taxes`, is false: the roll includes exempt property (ASSUMPTIONS A1) | **applied 2026-12-30**, in PR |
 | **J4** | lifecycle / operating **basis** | `lifecycle basis — upkeep plus eventual rebuilding…` | Drop "basis": `To run and eventually rebuild` / `To run it this year`. The explanatory clauses are already good; only the head noun is accountancy | **applied 2026-09-18** |
 
 ---
@@ -228,7 +228,9 @@ It would duplicate the existing (and public-default) road-metre map at different
 units. A `Per service $` denominator also already existed and was **retired
 2026-09-05** with its composite column.
 
-### F4 — the Development history panel's summary line ignores the window picker
+### F4 — the Development history panel's summary line ignores the window picker — **APPLIED 2026-12-30**, in PR
+
+**Option (a):** `N in 2023–2025` under 3 yr, `N in 2021–2025` under 5 yr, and no clause under Since 2009, which is the headline's own range. The chart is unchanged. `verify-development.js` checks all three.
 
 `#devwindow` (3 yr / 5 yr / Since 2009) reaches every readout except the pinned
 panel (`docs/FINDINGS_controls_state_space.md` T2). **The wiring is right by
@@ -460,9 +462,11 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 | part | text |
 |---|---|
 | P1 | `Each 100 m cell is coloured by the **height its zoning permits**: the zone's base limit in the 2024 Zoning Bylaw, averaged over the cell's lots.` |
-| P2 | `Colour steps up at 10, 12, 16, 23 and 45 m. Grey = the limit is known for less than half the cell (Direct Control and special areas are not entered). Floor-area and hotel bonuses are not counted.` |
+| P2 | `Colour steps up at 10, 12, 16, 23 and 45 m. Grey = the limit is known for less than half the cell (city-wide, mostly industrial, rural and park land). Floor-area and hotel bonuses are not counted.` |
 | P3 (band on) | `Showing the {n} cells within {600\|800} m of an LRT station by road.` |
 | P3 (band on, future ticked) | `Showing {n} cells within {600\|800} m of open or future LRT by road.` ("the" drops: the phrase is 4 characters longer and the 800 m state sits at 398 of 400) |
+
+**Grey sentence replaced 2026-12-30** (T-141, in PR): Direct Control and special areas were 18% of the grey cells; industrial, rural or future urban, and parks or river valley are 74% (`docs/FINDINGS_permitted_scale.md` F1). "City-wide" because near stations the main cause is downtown zones (F2).
 
 **Decided (Peter, 2026-12-01, S272):** the modifier row under the LRT bands reads `Count stations under construction`, and P3's future state as above. Its tooltip names the three lines and says the locations are placed by hand.
 
@@ -471,7 +475,8 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 | part | text |
 |---|---|
 | P1 | `Each 100 m cell is coloured by the **floor area its zoning permits** as a multiple of the lot (FAR), averaged over its lots.` |
-| P2 | `Small-scale zones set no FAR limit, so theirs is estimated as site coverage × storeys. General Commercial shows its 3.5 total (homes capped at 2.0). Grey = the limit is known for less than half the cell.` |
+| P2 | `Small-scale zones set no FAR limit; theirs is estimated as site coverage × storeys. General Commercial's 3.5 caps homes at 2.0; Mixed Use can exempt homes. Grey = the limit is known for less than half the cell.` |
+| P2, 2026-12-30 | the Mixed Use clause is new (T-141, in PR): MU and MUN leave homes out of the FAR when 10% meet the inclusive or family design rules (`docs/FINDINGS_permitted_scale.md` F5) |
 | P3 (band on) | as BH1 |
 | button | `Permitted floor area` |
 | legend | label `Floor area the zoning permits`; classes `Up to 1.5× the lot` · `Up to 2×` · `Up to 2.5×` · `Up to 3.5×` · `Up to 5×` · `Over 5×` · `Limit not known` |
