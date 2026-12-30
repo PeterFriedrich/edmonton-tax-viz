@@ -253,7 +253,7 @@
     </div>
     <div id="moneymode">
       <button data-moneymode="current" class="active" title="The map as it stands — each neighbourhood's own per-acre figure, not set against anything else">Current</button>
-      <button data-moneymode="change" title="How fast each neighbourhood's share of Edmonton's total assessment base moved over the chosen window — teal gained share, orange lost it. Grey neighbourhoods held no share in the first year, so there is nothing to measure against. Pick the window in Options">Change over time</button>
+      <button data-moneymode="change" title="How fast each neighbourhood's share of Edmonton's total assessed value moved over the chosen window — teal gained share, orange lost it. Grey neighbourhoods held no share in the first year, so there is nothing to measure against. Pick the window in Options">Change over time</button>
     </div>
   </div>
 
@@ -1579,8 +1579,8 @@
         "permits**: the zone's base limit in the 2024 Zoning Bylaw, averaged over " +
         "the cell's lots.";
       const read = "Colour steps up at 10, 12, 16, 23 and 45 m. Grey = the limit is " +
-        "known for less than half the cell (Direct Control and special areas are " +
-        "not entered). Floor-area and hotel bonuses are not counted.";
+        "known for less than half the cell (city-wide, mostly industrial, rural and " +
+        "park land). Floor-area and hotel bonuses are not counted.";
       if (!(gridData && amenityActive())) return lead + "\n\n" + read;
       const kept = heightCells().length;
       // "the " drops with the future-stations phrase, which is 4 characters
@@ -1593,9 +1593,9 @@
     const floorAreaBlurb = () => {
       const lead = `Each ${CELL.cellGlass} cell is coloured by the **floor area its zoning ` +
         "permits** as a multiple of the lot (FAR), averaged over its lots.";
-      const read = "Small-scale zones set no FAR limit, so theirs is estimated as site " +
-        "coverage × storeys. General Commercial shows its 3.5 total (homes capped " +
-        "at 2.0). Grey = the limit is known for less than half the cell.";
+      const read = "Small-scale zones set no FAR limit; theirs is estimated as site " +
+        "coverage × storeys. General Commercial's 3.5 caps homes at 2.0; Mixed " +
+        "Use can exempt homes. Grey = the limit is known for less than half the cell.";
       if (!(gridData && amenityActive())) return lead + "\n\n" + read;
       return lead + "\n\n" + read + "\n\nShowing " + (lrtFuture() ? "" : "the ") +
         heightCells().length.toLocaleString() + " cells within " + amenityWhichPhrase() + " by road.";
@@ -5854,7 +5854,7 @@
                  + `<text x="${W}" y="${H + 12}" style="fill:var(--ink-3)" font-size="9.5" `
                  + `text-anchor="end">${ys[ys.length - 1]}</text>`;
       return `<svg width="${W}" height="${H + 15}" viewBox="0 0 ${W} ${H + 15}" `
-           + `role="img" aria-label="Share of Edmonton's assessment base, `
+           + `role="img" aria-label="Share of Edmonton's assessed value, `
            + `${ys[0]} to ${ys[ys.length - 1]}">`
            + ylab + xlab
            + `<g transform="translate(${GUT},0)">${bands}${line}`
@@ -6032,7 +6032,11 @@
       document.getElementById("temporal-chart").innerHTML =
         t.total ? devHistChartSvg(t) : "";
       const peak = t.vals.indexOf(Math.max(...t.vals));
-      const recent5 = t.vals.slice(-5).reduce((a, b) => a + b, 0);
+      // The picked window's own sum. "Since 2009" is the headline's range, so it
+      // gets no clause (COPY_DECISIONS F4). The chart never re-scopes.
+      const win = { "5yr": WINDOWS.permits, "3yr": WINDOWS.permitsRecent }[state.devWindow];
+      const recent = win ? t.vals.reduce((a, v, j) =>
+        a + (ys[j] >= win[0] && ys[j] <= win[1] ? v : 0), 0) : 0;
       if (!t.total) {
         // The all-zero hood. Words, not an empty chart — and it is a finding,
         // not a gap, so it must not read like missing data.
@@ -6046,7 +6050,8 @@
           `<b>${t.total.toLocaleString()} new ${devHistNoun(key, t.total)}</b>`
           + `${devHistVerb(key)}, ${ys[0]}–${ys[i]}<br/>`
           + `<span class="muted">peak ${t.vals[peak].toLocaleString()} in `
-          + `${ys[peak]} · ${recent5.toLocaleString()} in the last 5 years · `
+          + `${ys[peak]} · `
+          + (win ? `${recent.toLocaleString()} in ${DEV_WINDOW_LABEL[state.devWindow]} · ` : "")
           + `active in ${t.nonzero} of ${ys.length} years</span>`;
       }
       // ⚠️ States the two things that make this series narrower than it looks,
@@ -6432,9 +6437,9 @@
       // public reporting quotes the commercial share, so publishing only the
       // total-base figure makes a correct number look wrong beside an article.
       document.getElementById("temporal-read").innerHTML =
-        `<b>${t.years[i]}: ${fmtPct(t.share[i])}</b> of Edmonton's total assessment `
-        + `base · ${fmtBig(t.value[i])} assessed<br/>`
-        + `<b>${fmtPct(t.commercial[i])}</b> of the commercial base<br/>`
+        `<b>${t.years[i]}: ${fmtPct(t.share[i])}</b> of Edmonton's total assessed `
+        + `value · ${fmtBig(t.value[i])} assessed<br/>`
+        + `<b>${fmtPct(t.commercial[i])}</b> of the city's commercial assessed value<br/>`
         + `<span class="muted">peak share ${fmtPct(t.share[peak])} in ${t.years[peak]} · `
         + `${t.years[0]} ${fmtPct(t.share[0])}</span>`;
       // States the reason for the hole rather than leaving a mystery gap, and
@@ -7181,7 +7186,7 @@
           return { className: "tip", html: name +
             `<span class="muted">no assessment history</span>` };
         // ONE LINE ONLY. tooltipFor appends the sparkline and its own
-        // "first% -> last% of city base, <first>–<last>" footer to every view, so a
+        // "first% -> last% of city assessed value, <first>–<last>" footer to every view, so a
         // second endpoint row here would print the same numbers twice — the
         // duplication the panel-mode reduction exists to avoid.
         //
@@ -7192,11 +7197,11 @@
         // against the sparkline underneath rather than mysterious.
         if (c.reason === "no-baseline")
           return { className: "tip", html: name +
-            `<span class="muted">No ${c.from} baseline — held none of the ` +
-            `assessment base that year</span>` };
+            `<span class="muted">No ${c.from} baseline — its share ` +
+            `that year rounds to zero</span>` };
         if (c.reason === "no-endpoint")
           return { className: "tip", html: name +
-            `<span class="muted">Holds none of the assessment base in ` +
+            `<span class="muted">Its share rounds to zero in ` +
             `${c.to} — off the scale</span>` };
         return { className: "tip", html: name +
           `${fmtChg(c.rate)} of its share <span class="muted">(${c.years} yr)</span>` };
@@ -7486,7 +7491,7 @@
                           : missing.join(", ")} n/a)`;
       return { ...tip, html: tip.html + sparklineSvg(t)
         + `<span class="muted">${fmtPct(t.share[0])} → ${fmtPct(t.share[i])} `
-        + `of city base, ${t.years[0]}–${t.years[i]}`
+        + `of city assessed value, ${t.years[0]}–${t.years[i]}`
         + gapLabel + ` · click to pin</span>` };
     }
 
@@ -8084,7 +8089,7 @@
         // story the map is told to carry.
         const s = chgStats();
         document.getElementById("legend-label").textContent =
-          `Average annual change in share of Edmonton's assessment base (${CHG_WINDOW_LABEL[state.chgWindow]})`;
+          `Average annual change in share of Edmonton's assessed value (${CHG_WINDOW_LABEL[state.chgWindow]})`;
         document.getElementById("legend-min").textContent = "← " + fmtChg(-s.clampNeg);
         document.getElementById("legend-max").textContent = fmtChg(s.clampPos) + " →";
         label.textContent = `No ${CHG_WINDOWS[state.chgWindow]} baseline — off-scale`;

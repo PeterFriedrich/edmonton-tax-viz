@@ -1219,8 +1219,9 @@ Reported by the `template` session and not yet re-measured here. The citation-sc
   go from 300 to about 403 of 550. CMU, HA and CCA also need a street boundary.
   (b) Check `zoningbylaw.edmonton.ca/amendments` for a new bylaw and file an issue;
   nothing looks today. Evidence: `docs/FINDINGS_permitted_scale.md` F2, F6.
-- [ ] **T-141. Permitted-scale wording (web session).** The height blurb names Direct
-  Control and special areas as the grey; they are 18% of it (F1). No lens says the
+- [ ] **T-141. Permitted-scale wording (web session).** ✅ The first two are done
+  (2026-12-30: BH1, BF1); only Peter's call is left. The height blurb named Direct
+  Control and special areas as the grey; they are 18% of it (F1). No lens said the
   Mixed Use FAR leaves homes out at 10% inclusive units (F5). Peter's call: should
   Room to build say how much of it is estimate (F3, F4)? Same findings doc; copy
   rows BH1, BF1, BRB1.

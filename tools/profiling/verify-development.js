@@ -433,6 +433,28 @@ const check = (name, cond) => { (cond ? pass++ : fail++); console.log(`${cond ? 
     check('grid off: blurb back to base', off.blurbBase);
   }
 
+  // The pinned history's summary line follows the window picker (COPY_DECISIONS
+  // F4). Expected sums come from the served file's own years, not the app's.
+  const hist = await page.evaluate(() => {
+    const name = Object.keys(devHistoryData.hoods).reduce((a, b) =>
+      devHistoryData.hoods[b][0].reduce((x, y) => x + y, 0) >
+      devHistoryData.hoods[a][0].reduce((x, y) => x + y, 0) ? b : a);
+    openTemporal(name);
+    const ys = devHistoryData.years, v = devHistoryData.hoods[name][0], out = {};
+    for (const [w, n] of [['3yr', 3], ['5yr', 5], ['long', 0]]) {
+      document.querySelector(`#devwindow button[data-devwindow="${w}"]`).click();
+      const last = ys[ys.length - 1];
+      out[w] = { read: document.getElementById('temporal-read').textContent,
+        want: n && `${v.filter((_, i) => ys[i] > last - n).reduce((a, b) => a + b, 0).toLocaleString()} in ${last - n + 1}–${last} · ` };
+    }
+    closeTemporal();
+    return out;
+  });
+  for (const w of ['3yr', '5yr'])
+    check(`history panel: ${w} line gives that window's sum (${hist[w].want})`, hist[w].read.includes(hist[w].want));
+  check('history panel: Since 2009 adds no second window',
+    /peak [\d,]+ in \d{4} · active in/.test(hist.long.read) && !/last 5 years/.test(hist.long.read));
+
   // Round-trip back to money restores the aside row and hides the toggle.
   await click('#views button[data-view="money"]');
   await page.waitForTimeout(1500);

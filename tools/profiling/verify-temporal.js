@@ -157,7 +157,7 @@ const [url] = process.argv.slice(2);
     tip.gaps.length === 1 && tip.gaps[0] === 2,
     `runs=[${tip.runs}] want [${runsWant}] gaps=[${tip.gaps}]`);
   // Endpoints derived: the 2012 end is frozen, the live end tracks the roll.
-  const tipRow = /([\d.]+)% → ([\d.]+)% of city base, (\d{4})–(\d{4})/.exec(tip.html);
+  const tipRow = /([\d.]+)% → ([\d.]+)% of city assessed value, (\d{4})–(\d{4})/.exec(tip.html);
   check('tooltip row names the denominator + endpoints',
     !!tipRow && near(parseFloat(tipRow[1]), loaded.first) &&
     near(parseFloat(tipRow[2]), loaded.last) &&
@@ -244,12 +244,12 @@ const [url] = process.argv.slice(2);
   // Headline, commercial share and value are all the LIVE year — derived. The
   // year is asserted alongside the number so an off-by-one on the last index
   // cannot pass by landing on a neighbouring year's share.
-  const headline = new RegExp(`${loaded.liveYear}: ([\\d.]+)% of Edmonton's total assessment base`)
+  const headline = new RegExp(`${loaded.liveYear}: ([\\d.]+)% of Edmonton's total assessed value`)
     .exec(panel.read);
   check('read-out names the TOTAL base', !!headline && near(parseFloat(headline[1]), loaded.last),
     headline ? headline[0] : panel.read);
   check('read-out names the COMMERCIAL base',
-    near(num(panel.read, /([\d.]+)% of the commercial base/), loaded.liveComm),
+    near(num(panel.read, /([\d.]+)% of the city's commercial assessed value/), loaded.liveComm),
     panel.read);
   // Downtown's base is billions, so fmtBig's B branch is the one in play; if the
   // unit ever changes this fails loudly rather than silently matching nothing.
