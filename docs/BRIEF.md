@@ -547,9 +547,6 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **T-30. Commit the transcript instrument** as `tools/transcript_effort.py` with a classifier test (now at `research/edmonton-tax-viz/dev_velocity_instrument/`). New module: Peter.
 - **T-31. Cross-model read** of the findings, aimed at §11 (a)–(d).
 
-**Code map hook (OPEN 2026-12-30 S328)**
-- **T-143. Remove the `PostToolUse` hook that runs `tools/codemap.py`** from the project's Claude settings (Peter: sessions are blocked from that file). Harmless until then: it writes a gitignored file. The rest is done: the map is generated on demand, not committed …
-
 **Smoke gate reads no panel text (OPEN 2026-10-05 S215, `docs/FINDINGS_s187_remedies.md` F1)**
 
 **A `fable-session` credit-discipline skill — evaluated, corrections pending (OPEN 2026-09-04)**
