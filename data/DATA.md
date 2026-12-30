@@ -398,10 +398,13 @@ Sources checked 2026-08-08: [City of Edmonton — Grants in Lieu of Taxes](https
   - The null `zoning` rows are almost all condo units at points where another
     row carries the zone: per POINT, only 4,509 of 287,163 lack any zone, and
     the `fixa-tstc` fallback resolves 4,508 of those (1 unresolved citywide).
-  - **Three legacy old-bylaw codes linger** (1 point each): `US`, `CSC`, `RSL`
-    (`US` had left the live roll by 2026-12-22; the other two remain)
-    — Bylaw 12800 vocabulary that never appears in `fixa-tstc`. Excluded +
-    reported by `load_stormwater` (`ZONE_RUNOFF` covers current codes only).
+  - **Six legacy old-bylaw codes on 14 rows** (2026-12-30): `RA7A` 8, `RMH` 2,
+    `US`, `IL`, `CSC`, `RSL` 1 each — Bylaw 12800 vocabulary that never appears
+    in `fixa-tstc`. They come and go: `US` was gone on 2026-12-22 and back on
+    2026-12-28, and most of these rows had a blank zone before. `load_stormwater`
+    treats them as blank (`OLD_BYLAW_CODES`), so the lot takes its current zone
+    from the other rows at the point or the polygon. Until 2026-12-30 it left
+    those lots out.
   - **`Neighbourhood` contains two non-boundary names:** the known `OLIVER`
     straggler (1 row, zero lot) and `SPUR LINES` (1 row, 62.5 ha of IM-zoned
     rail-spur land, no boundary polygon) — both dropped + flagged at the

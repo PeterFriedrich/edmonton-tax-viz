@@ -82,7 +82,8 @@ like mill rates) + `STORM_COLUMNS` merge in `join_and_calculate`
 19 new tests (182 green). Real-data run (2025 rate): **287,103 of 287,163
 points modeled** — zone from own column 282,654, spatial fallback 4,508,
 1 unresolved; 56 lot-ineligible + 3 on legacy zone codes (US/CSC/RSL,
-DATA.md §2) excluded + reported. **Citywide modeled $240.4M/yr on 577 km²
+DATA.md §2) excluded + reported (since 2026-12-30 those take their current
+zone from the point or the polygon). **Citywide modeled $240.4M/yr on 577 km²
 eligible lot area.** Ranking sanity passes: industrial hoods top
 ($2.7–2.9k/acre), river valley / ravines / golf bottom ($0–140/acre),
 residential between (Riverdale $842, Westmount $1,537, Downtown $1,645).
