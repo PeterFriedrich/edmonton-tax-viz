@@ -476,6 +476,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-12-30** — **An old-bylaw (12800) zone code on a roll row counts as blank in the stormwater model: the lot takes its current zone from the other rows at its point, then the zoning polygon** (#1040). … Rejected: giving them runoff coefficients (it would model a zone the lot no longer has), and the `source_codes_unmapped` baseline (it silences a code whatever the size of the next lot that carries …
 - **2026-12-30** — **"Assessment base" leaves the app for "assessed value", and the Development history line gives the picked window's sum, with no second window under Since 2009** (copy rows J3 and F4; wording …
 - **2026-12-30** — **`docs/CODEMAP.md` is generated on demand and no longer committed: grep for one symbol, run `python tools/codemap.py` right before reading it for structure** (Peter, S328, T-143). … Rejected: a skill (it is one command), and deleting the generator (the 2026-09-05 one-file decision used its graph).
+- **2026-12-30** — **`tools/codemap.py` has no per-symbol or per-section lookup; it only writes the whole map** (Peter, S329, T-144).
 
 ## Open work
 
@@ -548,7 +549,6 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 
 **Code map hook (OPEN 2026-12-30 S328)**
 - **T-143. Remove the `PostToolUse` hook that runs `tools/codemap.py`** from the project's Claude settings (Peter: sessions are blocked from that file). Harmless until then: it writes a gitignored file. The rest is done: the map is generated on demand, not committed …
-- **T-144. Test whether `python tools/codemap.py NAME` beats grep, and drop the lookups if it doesn't.** Fresh sessions, the same 5–6 "what depends on X" questions, with and without the command; score correct callers and the text read. The true callers come from a JavaScript …
 
 **Smoke gate reads no panel text (OPEN 2026-10-05 S215, `docs/FINDINGS_s187_remedies.md` F1)**
 
