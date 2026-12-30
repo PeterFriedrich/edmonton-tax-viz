@@ -1108,3 +1108,47 @@ def test_refresh_heartbeat_unreadable_is_unknown_and_named(tmp_path, monkeypatch
     monkeypatch.setattr(vr, "STATUS_JSON", _write(tmp_path, "st.json", payload))
     status, name, _ = vr.check_refresh_heartbeat(today=dt.date(2026, 11, 2))
     assert (status, name) == (vr.UNKNOWN, "Weekly refresh")
+
+
+# --- check_exempt_accounts ---------------------------------------------------
+
+def _roll_reply(monkeypatch, tmp_path, listed, found):
+    p = tmp_path / "accounts.json"
+    p.write_text(json.dumps({"accounts": {a: {} for a in listed}}))
+    monkeypatch.setattr(vr, "EXEMPT_ACCOUNTS_JSON", p)
+
+    class Reply:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return [{"account_number": a} for a in found]
+
+    monkeypatch.setattr(vr.requests, "get", lambda *a, **k: Reply())
+
+
+def test_exempt_accounts_names_the_one_that_left(monkeypatch, tmp_path):
+    _roll_reply(monkeypatch, tmp_path, ["11", "22"], ["11"])
+    status, _, detail = vr.check_exempt_accounts()
+    assert status == vr.ACTION and "22" in detail and "11," not in detail
+
+
+def test_exempt_accounts_ok_when_all_present(monkeypatch, tmp_path):
+    _roll_reply(monkeypatch, tmp_path, ["11", "22"], ["22", "11"])
+    assert vr.check_exempt_accounts()[0] == vr.OK
+
+
+def test_exempt_accounts_empty_reply_is_unknown(monkeypatch, tmp_path):
+    _roll_reply(monkeypatch, tmp_path, ["11", "22"], [])
+    assert vr.check_exempt_accounts()[0] == vr.UNKNOWN
+
+
+def test_exempt_accounts_unreachable_is_unknown(monkeypatch):
+    def boom(*a, **k):
+        raise OSError("down")
+    monkeypatch.setattr(vr.requests, "get", boom)
+    assert vr.check_exempt_accounts()[0] == vr.UNKNOWN
+
+
+def test_exempt_accounts_is_in_the_digest():
+    assert vr.check_exempt_accounts in vr.CHECKS

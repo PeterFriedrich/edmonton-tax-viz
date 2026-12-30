@@ -1,4 +1,6 @@
+import json
 import logging
+from pathlib import Path
 import sys
 
 import geopandas as gpd
@@ -12,7 +14,9 @@ from revenue_by_zone import (
     UNZONED,
     citywide_levy,
     exempt_candidate_levies,
+    exempt_candidate_mask,
     exempt_share_by_neighbourhood,
+    load_exempt_candidate_accounts,
     property_zone_categories,
     revenue_by_zone,
     top_zones,
@@ -177,13 +181,14 @@ def _class_frame():
     # same levies, same zones, same total share (0.5). A class-blind share
     # reads 0.5 on both cuts of both hoods and fails every assertion below.
     df = pd.DataFrame({
+        "account_number": [1, 2, 3, 4],
         "neighbourhood_name": ["X", "X", "Y", "Y"],
         "levy":        [1000.0, 1000.0, 1000.0, 1000.0],
         "res_levy":    [0.0,    1000.0, 1000.0, 0.0],
         "nonres_levy": [1000.0, 0.0,    0.0,    1000.0],
     })
     codes = pd.Series(["PU", "RSF", "PU", "RSF"])
-    return df.assign(**exempt_candidate_levies(df, codes))
+    return df.assign(**exempt_candidate_levies(df, codes, frozenset()))
 
 
 def test_exempt_candidate_levies_masks_each_class_levy():
@@ -195,7 +200,7 @@ def test_exempt_candidate_levies_masks_each_class_levy():
 
 def test_exempt_candidate_levies_skips_an_absent_class():
     df = _class_frame().drop(columns=["res_levy"])
-    out = exempt_candidate_levies(df, pd.Series(["PU", "RSF", "PU", "RSF"]))
+    out = exempt_candidate_levies(df, pd.Series(["PU", "RSF", "PU", "RSF"]), frozenset())
     assert list(out.columns) == ["exempt_levy", "exempt_nonres_levy"]
 
 
@@ -267,3 +272,41 @@ def test_citywide_levy_raises_when_a_property_has_no_category():
     cats = property_zone_categories(a, _zoning()).iloc[:1]  # second row lost
     with pytest.raises(ValueError, match="lost its category"):
         citywide_levy(a, cats)
+
+
+# --- listed accounts (data/exempt_candidate_accounts.json, T-133) -----------
+
+EXEMPT_ACCOUNTS = Path(__file__).resolve().parent.parent / "data/exempt_candidate_accounts.json"
+
+
+def test_listed_account_joins_the_band_off_candidate_zoning():
+    df = _class_frame().drop(columns=["exempt_levy", "exempt_res_levy", "exempt_nonres_levy"])
+    codes = pd.Series(["PU", "DC2", "PU", "DC2"])
+    # Accounts 2 and 4 share a zone; only 4 is listed, so only 4 may move.
+    out = exempt_candidate_levies(df, codes, frozenset({4}))
+    assert list(out["exempt_levy"]) == [1000.0, 0.0, 1000.0, 1000.0]
+    assert list(out["exempt_nonres_levy"]) == [1000.0, 0.0, 0.0, 1000.0]
+
+
+def test_listing_an_account_leaves_the_levy_alone():
+    df = _class_frame()
+    codes = pd.Series(["PU", "DC2", "PU", "DC2"])
+    before = df[["levy", "res_levy", "nonres_levy"]].copy()
+    out = exempt_candidate_levies(df, codes, frozenset({4}))
+    pd.testing.assert_frame_equal(df[["levy", "res_levy", "nonres_levy"]], before)
+    assert not set(out.columns) & {"levy", "res_levy", "nonres_levy"}
+
+
+def test_listed_account_missing_from_the_roll_is_named(caplog):
+    with caplog.at_level(logging.WARNING):
+        exempt_candidate_mask(_class_frame(), pd.Series(["PU"] * 4), frozenset({4, 987654}))
+    assert "987654" in caplog.text and "[987654]" in caplog.text
+
+
+def test_every_listed_account_carries_a_source():
+    raw = json.loads(EXEMPT_ACCOUNTS.read_text(encoding="utf-8"))["accounts"]
+    assert load_exempt_candidate_accounts(EXEMPT_ACCOUNTS) == {int(a) for a in raw}
+    assert raw
+    for acct, row in raw.items():
+        for key in ("address", "named_in_source", "source"):
+            assert row.get(key), f"{acct} has no {key}"

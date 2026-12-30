@@ -836,15 +836,16 @@ One small tools/tests PR, Peter merges. Neither touches a published number.
   gap passes a share of the land; (c) leave the land out of the denominator.
   Peter's call; (b) or (c) changes a served number.
   - **Folded in 2026-12-30: T-47**, the FAR coverage audit; this item measured it. The fix is not a `fmtFar` floor (`docs/FINDINGS_readout_floors.md` §5).
-- [ ] **T-133. Exempt-looking accounts outside `EXEMPT_CANDIDATE_ZONES`: Peter's
-  call on the band.** Measured 2026-12-23 (`docs/FINDINGS_exempt_outside_zones.md`),
-  blind spot recorded on A1/A2. `11495566` is CapitalCare Norwood; `11226083` is
-  Covenant's Kameyosek health centre, part of it let to shops and clinics. 14
-  more named institutions sit outside the band, and so does Rogers Place, where
-  we model $15.6M of levy and the City states a $250,000 cap. Options: (a) leave
-  the band; (b) add a sourced list of named accounts (recommended); (c) correct
-  Rogers Place separately, after checking how its capped and uncapped space is
-  split. (b) and (c) change served numbers.
+- [ ] **T-133. Rogers Place: correct the levy, or leave it marked uncertain (Peter).** We model
+  $15.6M a year on account `10827005`; the City states a $250,000 cap on the arena's own
+  operations, which excludes third-party space, parking, gambling and some retail. Unknown: how
+  the assessor splits capped from uncapped space. Ask the City before changing a number.
+  - ✅ Done 2026-12-30: 17 named accounts, this one included, join the "may be exempt" band
+    (`data/exempt_candidate_accounts.json`, `docs/DECISIONS.md` 2026-12-30). No levy changed.
+    Never list an account as exempt, or without a source that names it.
+  - **Web session, before the refresh that carries the list:** the caveat says
+    "institutionally-zoned land", which is false for the listed accounts (copy row F6; Peter's wording).
+  - After that refresh: claims E2 and E4 in `docs/REPORT_CLAIMS.md` get new figures.
   - **Folded in 2026-12-30: T-97**, whose one open question is the same: should the model treat AJ/PU/UI/UF land differently? The roll doesn't state exemption status. Describe the $125.4M a year as gross modelled, never "revenue lost" (`docs/DECISIONS.md` 2026-08-08), and don't use the GIPOT figure without a primary source.
 
 ### Cost-side data gaps (OPEN 2026-11-16, S248, `docs/SPEC_cost_gaps.md`)

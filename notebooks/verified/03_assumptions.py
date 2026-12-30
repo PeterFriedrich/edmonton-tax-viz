@@ -121,8 +121,8 @@ print(f"executed:              {datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC}")
 import geopandas as gpd  # noqa: E402
 from load_assessment import load_assessment  # noqa: E402
 from apply_tax_rates import apply_tax_rates  # noqa: E402
-from revenue_by_zone import property_zone_codes  # noqa: E402
-from load_zoning import EXEMPT_CANDIDATE_ZONES  # noqa: E402
+from revenue_by_zone import (  # noqa: E402
+    exempt_candidate_mask, load_exempt_candidate_accounts, property_zone_codes)
 
 roll = apply_tax_rates(load_assessment(str(main.ASSESSMENT_CSV)),
                        main.MILL_RATES_JSON, main.ASSESSMENT_YEAR)
@@ -139,23 +139,25 @@ print(f"properties: {len(roll):,}   levy ${LEVY / 1e9:,.2f}B   non-res ${NONRES 
 #
 # **Exempt-candidate land is counted as billed.** The roll computes a levy for
 # parcels on zoning where many properties are tax-exempt (`AJ`, `UF`, `UI`,
-# `PU`, `PS`). Edmonton publishes no per-parcel exemption status, so the map
+# `PU`, `PS`), and for a short list of named accounts on other zoning
+# (`data/exempt_candidate_accounts.json`). Edmonton publishes no per-parcel exemption status, so the map
 # cannot tell which of those dollars are real. Where they aren't, the figure
 # is overstated. The map bands the hoods where this is large
 # (`docs/FINDINGS_exempt_institutional.md`,
 # `docs/FINDINGS_blurb_claims.md` §6).
 
 # %%
-cand = roll["zone"].isin(EXEMPT_CANDIDATE_ZONES)
+listed = load_exempt_candidate_accounts(main.EXEMPT_ACCOUNTS_JSON)
+cand = exempt_candidate_mask(roll, roll["zone"], listed)
 exempt_total = roll.loc[cand, "levy"].sum() / LEVY
 exempt_nonres = roll.loc[cand, "nonres_levy"].sum() / NONRES
-row("Money (non-residential)", "levy on exempt-candidate zoning is counted as paid",
+row("Money (non-residential)", "levy that may be exempt is counted as paid",
     exempt_nonres, "of non-residential levy", "may overstate",
     "FINDINGS_blurb_claims.md §6")
-row("Money (total)", "levy on exempt-candidate zoning is counted as paid",
+row("Money (total)", "levy that may be exempt is counted as paid",
     exempt_total, "of total levy", "may overstate", "FINDINGS_exempt_institutional.md")
-figure("E2", "share of total levy on exempt-candidate zoning", f"{exempt_total:.1%}")
-figure("E4", "share of non-residential levy on exempt-candidate zoning", f"{exempt_nonres:.1%}")
+figure("E2", "share of total levy that may be exempt, by zoning or named account", f"{exempt_total:.1%}")
+figure("E4", "share of non-residential levy that may be exempt, by zoning or named account", f"{exempt_nonres:.1%}")
 
 served_exempt = (served["rev_frac_exempt"].fillna(0) * served["total_revenue"].fillna(0)).sum() \
     / served["total_revenue"].sum()

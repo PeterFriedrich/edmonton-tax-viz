@@ -1,0 +1,108 @@
+{
+  "_purpose": "Accounts outside load_zoning.EXEMPT_CANDIDATE_ZONES whose levy joins the map's uncertainty band. Selected by hand (docs/FINDINGS_exempt_outside_zones.md, DECISIONS 2026-12-30), not a register of exempt property.",
+  "_rule": "Listed means UNKNOWN, never exempt: a permit names an occupant, not the owner. No levy changes. Add an account only with a source that names it. Never add one to move a neighbourhood across a display threshold.",
+  "accounts": {
+    "10713425": {
+      "address": "10215 108 St NW",
+      "zone": "UW",
+      "named_in_source": "NorQuest College",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "11495566": {
+      "address": "10410 111 Ave NW",
+      "zone": "DC2",
+      "named_in_source": "Capital Care Norwood; Alberta Health Services",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "11489149": {
+      "address": "17480 Fort Road NW",
+      "zone": "DC2",
+      "named_in_source": "hospital, \"AHE\" (read as Alberta Hospital Edmonton)",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "10039208": {
+      "address": "7 Sir Winston Churchill Sq NW",
+      "zone": "CCA",
+      "named_in_source": "Stanley Milner Library",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "3603008": {
+      "address": "2 Sir Winston Churchill Sq NW",
+      "zone": "CCA",
+      "named_in_source": "Art Gallery of Alberta (2009 only)",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "3569951": {
+      "address": "10050 Macdonald Dr NW",
+      "zone": "CCA",
+      "named_in_source": "EPSB Centre High, MacEwan",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "3083128": {
+      "address": "9649 71 Ave NW",
+      "zone": "DC2",
+      "named_in_source": "Dr. Gerald Zetter Care Centre",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "10032417": {
+      "address": "7110 Gateway Blvd NW",
+      "zone": "DC",
+      "named_in_source": "NAIT South Campus",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "10032628": {
+      "address": "14025 167 Ave NW",
+      "zone": "DC2",
+      "named_in_source": "North Pointe Church",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "11227143": {
+      "address": "2610 Hewes Way NW",
+      "zone": "MU",
+      "named_in_source": "Mill Woods library and seniors' facility",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "1102474": {
+      "address": "1410 Horsehills Road NW",
+      "zone": "AG",
+      "named_in_source": "Nanaksar Gurdwara",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "11495607": {
+      "address": "10707 29 Ave NW",
+      "zone": "DC2",
+      "named_in_source": "Saint Joseph's Auxiliary Hospital",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "1108000": {
+      "address": "14788 156 St NW",
+      "zone": "DC2",
+      "named_in_source": "Bethesda Church",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "10005424": {
+      "address": "8555 Roper Road NW",
+      "zone": "BE",
+      "named_in_source": "Provincial Archives of Alberta",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "10034105": {
+      "address": "5940 159 Ave NW",
+      "zone": "DC2",
+      "named_in_source": "Edmonton Christian Northeast School",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "11226083": {
+      "address": "7319 29 Ave NW",
+      "zone": "DC2",
+      "named_in_source": "Covenant Wellness Community Health Centre. Mixed use: also a dental clinic, pharmacy, coffee shop and restaurant",
+      "source": "City building permits (24uj-dj8v), read 2026-12-23"
+    },
+    "10827005": {
+      "address": "10220 104 Ave NW",
+      "zone": "AED",
+      "named_in_source": "Rogers Place. The City states a $250,000 yearly cap on municipal property tax for the arena's own operations; third-party space, public parking, gambling and some retail are outside it",
+      "source": "https://www.edmonton.ca/attractions_events/rogers-place (live 2026-12-23)"
+    }
+  }
+}
