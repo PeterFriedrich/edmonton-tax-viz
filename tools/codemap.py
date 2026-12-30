@@ -7,12 +7,13 @@ scanning is the dominant context cost of a front-end session (S79). This gives
 every symbol a line range and a one-line purpose, so you can jump straight to a
 40-line slice instead of paging through 60-line windows hunting for it.
 
-Line numbers here go stale on the next edit BY DESIGN — regenerate, don't cite.
+The output is not committed: run this right before reading it. Line numbers go
+stale on the next edit, so regenerate, don't cite.
 The handoff convention (symbols, not line numbers) still holds for prose; this
 file is the lookup table that makes it navigable.
 
     python tools/codemap.py            # write docs/CODEMAP.md
-    python tools/codemap.py --check    # exit 1 if stale (for CI, if wanted)
+    python tools/codemap.py --check    # exit 1 if the local copy is stale
 """
 import argparse
 import collections
@@ -36,7 +37,8 @@ BANNER = re.compile(r"^\s*//\s*-{2,}\s*(?P<title>.+?)\s*-{3,}\s*$")
 # Identifiers NOT preceded by a dot — i.e. references to a symbol, not property
 # access on some object that happens to share the name. Matches the whole body
 # in one pass (see reference_graph).
-IDENT = re.compile(r"(?<![\w$.])([A-Za-z_$][\w$]*)")
+# A spread (`...name()`) IS a reference, so three dots are let through.
+IDENT = re.compile(r"(?:(?<![\w$.])|(?<=\.\.\.))([A-Za-z_$][\w$]*)")
 
 
 def leading_comment(lines, i):

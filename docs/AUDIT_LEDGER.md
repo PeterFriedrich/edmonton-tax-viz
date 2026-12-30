@@ -421,8 +421,8 @@ were the audits' own errors, and 10 audits started from a false premise.
 | 12-29 S324 | Nothing watches Zoning Bylaw amendments; the scale file relies on someone re-reading the pages (F6) | guard-blind | latent | scoped | open (T-142) |
 | 12-29 S324 | MU and MUN leave homes out of the FAR at 10% inclusive units; no lens says so, and MU is 12.5% of known land near stations (F5) | claim | no | scoped | open (T-141) |
 | 12-29 S324 | Audit's own instrument: discounted the estimate but not the bylaw FARs, and drafted "the underbuilt order flips" | audit-error | no | scoped | fixed before publishing |
-| 12-30 S328 | `tools/codemap.py` misses 19 references written `...name()` (the `IDENT` lookbehind rejects the dot); 216 of its 1,249 come only from comments | process | no | scoped | open (T-143) |
-| 12-30 S328 | `docs/CODEMAP.md` was stale at 29 of 172 master landings; the hook fires only on Edit/Write and Opus 5.6 edits through shell scripts | process | no | scoped | open (T-143) |
+| 12-30 S328 | `tools/codemap.py` misses 19 references written `...name()` (the `IDENT` lookbehind rejects the dot); 216 of its 1,249 come only from comments | process | no | scoped | fixed |
+| 12-30 S328 | `docs/CODEMAP.md` was stale at 29 of 172 master landings; the hook fires only on Edit/Write and Opus 5.6 edits through shell scripts | process | no | scoped | fixed |
 
 ## Queued — briefed, not yet run
 

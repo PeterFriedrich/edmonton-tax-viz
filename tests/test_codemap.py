@@ -1,27 +1,14 @@
 """Guards for the generated symbol index (tools/codemap.py -> docs/CODEMAP.md).
 
-These test the EXTRACTOR against the current source, never the committed
-`docs/CODEMAP.md`. That distinction is the whole design of this file.
-
-**There is deliberately no "is the committed map stale?" test.** One was written
-2026-07-30 and removed the same day: `pytest` is refresh.yml's *"guard before
-regenerating"* step, so a failing test stops the weekly data refresh outright —
-no download, no regen, no deploy. Letting a **documentation artifact** halt the
-data pipeline because someone edited `web/index.html` without re-running a
-generator is wildly disproportionate to the harm (a stale map degrades
-*gracefully*: line numbers shift by the size of the edit, and a 20-line drift
-inside a 178-line range still lands you in the right function).
-
-Staleness is handled by **regenerating on use** — `python tools/codemap.py`
-takes 40ms, so a session runs it when it starts and after editing the file.
-See `docs/TOKEN_EFFICIENCY.md` rule 5.
+The map is not committed (2026-12-30, T-143): a session runs
+`python tools/codemap.py` right before reading it. See `docs/TOKEN_EFFICIENCY.md`
+rule 5. So these test the EXTRACTOR against the current source.
 
 What IS worth guarding is the extractor going **blind**: it is a regex, not a JS
 parser, and it currently catches 100% of function declarations only because the
 file has a consistent house style. A function written in an unmatched shape
 would vanish from the map with no warning. These tests convert "happens to catch
-everything" into "required to catch everything", and they cannot be tripped by
-the committed file being out of date.
+everything" into "required to catch everything".
 """
 import re
 import sys
@@ -32,7 +19,6 @@ import codemap  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / "web" / "index.html"
-MAP = REPO / "docs" / "CODEMAP.md"
 
 FUNC_DECL = re.compile(r"^\s*(?:async\s+)?function (\w+)")
 
@@ -67,17 +53,6 @@ def test_extractor_line_ranges_are_ordered_and_in_bounds():
         assert end <= n_lines, f"range {start}–{end} runs past EOF ({n_lines})"
 
 
-def test_committed_map_exists_and_parses():
-    """The committed map must be present and shaped like a map.
-
-    Deliberately does NOT compare it to a fresh render — see the module
-    docstring. Being out of date is fine; being absent or malformed is not.
-    """
-    assert MAP.exists(), "docs/CODEMAP.md is missing — run: python tools/codemap.py"
-    rows = re.findall(r"^\| `\w+` \| \d+–\d+ \|", MAP.read_text(encoding="utf-8"), re.M)
-    assert len(rows) > 50, f"docs/CODEMAP.md has only {len(rows)} symbol rows"
-
-
 def test_reference_graph_ignores_property_access():
     """`foo.state` must NOT count as a reference to the symbol `state`.
 
@@ -98,6 +73,7 @@ def test_reference_graph_ignores_property_access():
 
     assert graph("  return state.view;") == {"state"}, "a real reference was missed"
     assert graph("  return foo.state;") == set(), "property access counted as a reference"
+    assert graph("  return [...state];") == {"state"}, "a spread reference was missed"
 
 
 def test_reference_graph_is_not_degenerate_on_the_real_file():

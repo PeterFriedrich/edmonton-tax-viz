@@ -82,6 +82,14 @@ def test_catches_the_colon_line_form(tmp_path, cited):
     assert "LINE NUMBER" in failures[0]
 
 
+def test_uncommitted_map_keeps_the_line_number_ban(tmp_path):
+    """CODEMAP.md is gitignored, so CI never has it: the ban must hold anyway,
+    and naming the map must not warn that it is missing."""
+    failures, _ = check_citations(_tree(tmp_path, "CODEMAP.md:207"))
+    assert any("LINE NUMBER" in f for f in failures)
+    assert check_citations(_tree(tmp_path, "see CODEMAP.md")) == ([], [])
+
+
 def test_a_bare_anchor_is_not_a_line_number(tmp_path):
     """`#section-name` is a real markdown fragment and must stay legal.
 

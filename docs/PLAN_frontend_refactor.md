@@ -153,8 +153,8 @@ read/write ratio would stop meaning what it means today.
 - **`DEFAULT_BUILD` must stay in `index.html`** — `scripts/build_site.py`
   regexes it there and hard-fails on anything but exactly one match.
 - ⚠️ **`tools/codemap.py` must move with the JS.** It parses the banners out of
-  this file to generate `CODEMAP.md`, which a `PostToolUse` hook regenerates and
-  `CLAUDE.md` names as the way to navigate the front end. Split the JS without
+  this file to generate `CODEMAP.md`, which
+  `CLAUDE.md` names for questions about its structure. Split the JS without
   it and **the project's own navigation aid silently empties.**
 
 ## 6. Sequence
