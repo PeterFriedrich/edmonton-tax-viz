@@ -8,6 +8,7 @@ from shapely.geometry import box
 
 sys.path.insert(0, "src")
 from load_stormwater import (
+    OLD_BYLAW_CODES,
     ZONE_RUNOFF,
     load_stormwater,
     load_stormwater_rate,
@@ -188,6 +189,33 @@ def test_spatial_fallback_resolves_zone(tmp_path):
     zones.to_file(zpath, driver="GeoJSON")
     out = load_stormwater(csv, _write_rates(tmp_path), 2026, zoning_geojson=zpath)
     assert out["storm_effective_m2"].iloc[0] == pytest.approx(500 * 0.50)
+
+
+@pytest.mark.parametrize("code", sorted(OLD_BYLAW_CODES))
+def test_old_bylaw_code_takes_the_current_zone(tmp_path, caplog, code):
+    # A lone lot takes the polygon's zone; at a shared point the other row's
+    # zone wins even when the stale code would be the mode.
+    csv = _write_csv(tmp_path, [
+        _row(zone=code, lot=500.0),
+        _row(lat=53.6, zone=code, lot=30.0, hood="BETA"),
+        _row(lat=53.6, zone=code, lot=30.0, hood="BETA"),
+        _row(lat=53.6, zone="RM", lot=30.0, hood="BETA"),
+    ])
+    zones = gpd.GeoDataFrame(
+        {"zoning": ["UF"]}, geometry=[box(-113.51, 53.49, -113.49, 53.51)], crs="EPSG:4326",
+    )
+    zpath = tmp_path / "zoning.geojson"
+    zones.to_file(zpath, driver="GeoJSON")
+    with caplog.at_level("WARNING"):
+        out = load_stormwater(csv, _write_rates(tmp_path), 2026, zoning_geojson=zpath)
+    r = out.set_index("neighbourhood_name")["storm_effective_m2"]
+    assert r["ALPHA"] == pytest.approx(500 * 0.55)
+    assert r["BETA"] == pytest.approx(90 * 0.60)
+    assert f"{code}: 3" in caplog.text
+
+
+def test_no_old_bylaw_code_is_a_current_zone():
+    assert not OLD_BYLAW_CODES & (set(ZONE_RUNOFF) | set(ZONE_CATEGORY))
 
 
 def test_no_fallback_file_excludes_and_reports(tmp_path, caplog):

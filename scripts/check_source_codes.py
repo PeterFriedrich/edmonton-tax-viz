@@ -62,12 +62,12 @@ def _text(values: pd.Series) -> pd.Series:
 
 
 def _runoff_zones(raw: Path) -> tuple[pd.Series, set[str]]:
-    from load_stormwater import ZONE_RUNOFF, _base_zone  # noqa: PLC0415
+    from load_stormwater import OLD_BYLAW_CODES, ZONE_RUNOFF, _base_zone  # noqa: PLC0415
 
     df = pd.read_csv(raw / "Property_Info__Current_Calendar_Year_.csv",
                      usecols=["zoning"], low_memory=False)
     # A null zone is normal (the loader falls back to the zoning polygon).
-    return _base_zone(df["zoning"]).dropna(), set(ZONE_RUNOFF)
+    return _base_zone(df["zoning"]).dropna(), set(ZONE_RUNOFF) | OLD_BYLAW_CODES
 
 
 def _permit_codes(raw: Path, column: str) -> pd.Series:
@@ -144,7 +144,7 @@ class CodeList(NamedTuple):
 
 CODE_LISTS: dict[str, CodeList] = {
     "runoff zone": CodeList(
-        _runoff_zones, "left out of the stormwater model", "`ZONE_RUNOFF`, `src/load_stormwater.py`"),
+        _runoff_zones, "left out of the stormwater model", "`ZONE_RUNOFF` (or `OLD_BYLAW_CODES`), `src/load_stormwater.py`"),
     "permit work type": CodeList(
         _work_types, "not counted as new construction", "`NEW_WORK_TYPES` if it is new construction, else `KNOWN_WORK_TYPES`, `src/load_permits.py`"),
     "permit building type": CodeList(

@@ -97,13 +97,14 @@ updates a row here.**
 - **Seen:** when we first knew. **Changed:** when it happened upstream, `?` if
   not recorded. The gap between them is the detection lag.
 - **Kind:** `dropout` · `reappearance` · `renumber` · `empty reload` · `frozen` ·
-  `mislabel` · `coverage drop`. Add to the list rather than writing free text.
+  `mislabel` · `coverage drop` · `stale codes`. Add to the list rather than writing free text.
 - **Found by:** the guard or workflow name, or `by hand` / `by accident`.
 - **Outcome:** `open` · `legitimate` · `upstream defect` · `resolved upstream
   (date)` · `unresolved`. Send status stays in the table above.
 
 | Seen | Changed | Dataset | Kind | Size | Found by | Issue | § | Outcome |
 |---|---|---|---|---|---|---|---|---|
+| 2026-12-28 | ? (between 2026-12-21 and 2026-12-28) | `dkk9-cj3x` | stale codes | 12 rows gained old-bylaw (12800) zone codes: `RA7a` 8, `RMH` 2, `US` 1, `IL` 1 | `source-codes` guard, first refresh after | #1040 | — | open (handled in the loader; publisher not told) |
 | 2026-11-16 | 2026-11-16 | `q7d6-ambg`, `dkk9-cj3x` | dropout | 1 account (`9977123`), $67.5M; VIRGINIA PARK −61.9% | `revenue-delta` guard, same day | #818 | A | open |
 | 2026-10-05 | 2026-10-05 | `f2sy-bth7` | empty reload | 0 rows (9,248 in July) | weekly refresh failed loud (`load_transit`) | — | 8 | resolved upstream (2026-10-08) |
 | 2026-09-20 | 2025-02-19 | `stt5-pzaa` | frozen | 3,631 rows, newest year 2023 | by hand (S166 saw the stall, S179 classified it) | — | 7 | upstream defect |

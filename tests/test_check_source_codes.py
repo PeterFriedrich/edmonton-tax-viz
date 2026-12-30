@@ -72,6 +72,13 @@ def test_a_new_code_in_any_list_is_flagged(tmp_path, monkeypatch, name):
     assert f"| `{name}: {NEW}` | 1 |" in body
 
 
+def test_a_handled_old_bylaw_zone_is_quiet(tmp_path, monkeypatch):
+    _write_raw(tmp_path / "raw")
+    pd.DataFrame({"zoning": ["RS", "RA7a", "US"]}).to_csv(
+        tmp_path / "raw" / "Property_Info__Current_Calendar_Year_.csv", index=False)
+    assert _run(tmp_path, monkeypatch) == (0, {"flagged": "0"}, "")
+
+
 def test_a_baselined_code_is_quiet_and_one_that_left_only_warns(tmp_path, monkeypatch, caplog):
     _write_raw(tmp_path / "raw", new="runoff zone")
     _, out, _ = _run(tmp_path, monkeypatch, {f"runoff zone: {NEW}", "runoff zone: GONE"})
@@ -145,7 +152,7 @@ def test_the_issue_names_the_set_that_decides_the_count(name, deciding):
 
 def test_committed_baseline_names_real_lists_with_reasons():
     entries = json.loads(csc.DEFAULT_BASELINE.read_text())[csc.BASELINE_KEY]
-    assert entries
+    assert isinstance(entries, dict)  # may be empty: nothing is left unmapped
     for cid, reason in entries.items():
         assert cid.split(": ")[0] in csc.CODE_LISTS
         assert len(reason) > 20
