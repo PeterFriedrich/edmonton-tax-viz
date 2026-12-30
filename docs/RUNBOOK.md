@@ -972,7 +972,7 @@ write** (nothing else; the second since 2026-11-30, when the refresh started
 landing through a PR). Add it at repo →
 Settings → Secrets and variables → Actions → `HEARTBEAT_TOKEN`.
 
-**Fine-grained tokens expire (366 days max), and that is fine here.** When it
+**Fine-grained tokens expire (366 days max), and that is fine here.** The current one lapses about 2027-09-01. When it
 lapses the push fails and the whole run goes red — GitHub emails you about a
 failed scheduled workflow, and the staleness banner appears within 14 days as
 the backstop. The failure is loud by construction: the commit step deliberately

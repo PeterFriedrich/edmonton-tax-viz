@@ -1,7 +1,7 @@
 # FINDINGS: backlog triage, 2026-12-30 (S331)
 
 Every open item in `TODO.md` at `e3f8997`: 125 numbered items and 2 "Owner runs"
-lines. **This is a proposal. `TODO.md` is unchanged until Peter approves it.**
+lines. **Approved by Peter and applied to `TODO.md` the same day.** The tables describe the list as it stood before.
 
 **Method.** All 127 were read in full, except closed sub-items. Claims that would
 justify a close or merge were then tested against the repo where a command could
@@ -79,11 +79,11 @@ judgements about priority, not measurements. No external source was called.
 
 ## 5. Work the list was hiding
 
-1. **The January year roll is due and sits three levels inside T-111**, whose title says its asks are done. `RUNBOOK.md` §1 owns the steps. It needs its own item.
-2. T-111 also holds the utility cost lenses and the deferred Rider T question; T-107 holds the July doc-drift list (P2.5). Each needs its own item or a close.
-3. **Open asks with no ID**, so no tool lists them: the GTFS fallback, the "$0" water panel for 43 neighbourhoods (specialist build), the licence gap for `web/notebooks/`, `web/verified/` and `output/historical_roll_gaps.json`, the README school bullet, and the notebook-recheck retry. The licence gap belongs with the release items.
-4. The 12 "Last reconciled" paragraphs are history, not backlog, and could move to the archive.
+1. **The January activity-window roll (fire and permit years) sat three levels inside T-111**, whose title says its asks are done. Now T-145; steps in `RUNBOOK.md` §1 step 4. The assessment-roll half of §1 is not due: it waits for the City's new roll and rates.
+2. T-111 also holds the utility cost lenses and the deferred Rider T question; T-107 holds the July doc-drift list (P2.5). Now T-146 and T-147.
+3. **Open asks with no ID**, so no tool lists them: the GTFS fallback, the "$0" water panel for 43 neighbourhoods (specialist build), the licence gap for `web/notebooks/`, `web/verified/` and `output/historical_roll_gaps.json`, the README school bullet, and the notebook-recheck retry. Now T-148 to T-152, in that order except that the licence gap is T-150 and the school bullet T-151. The licence gap joins the release items.
+4. The 12 "Last reconciled" paragraphs were history, not backlog, and are now in `docs/TODO_archive.md`.
 
-## 6. If all of it is applied
+## 6. Result
 
-125 numbered items become 83: 13 release and 70 later, before the new IDs in §5.
+125 numbered items became 83, plus the 8 new IDs in §5: 91 open.

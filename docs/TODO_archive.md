@@ -8,6 +8,1565 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-18. Does not block: close "50 or 25 years" as keep 50.** The City page's
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-79.
+  own 3% and 6% figures fit only the long life. Closes the older "PETER'S
+  CALL — the road service life" item if Peter agrees. Findings §4.
+
+- [x] **T-20. Does not block: size ASSUMPTIONS A9 per neighbourhood**, not only
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-12.
+  citywide, in `notebooks/verified/03_assumptions.py`. Arterials are over
+  half the road in 49 published neighbourhoods. A code change, so propose
+  first. Findings §5.
+
+- [x] **T-22. Does not block: HOLLICK-KENYON's units since 2009 are 10.3% low by
+  geocode** (582 → 642; one 60-unit 2012 permit named `HOLLICK-KENYON,
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-71.
+  BRINTNELL, MILLER, BRINTNELL`). Place it, or accept. Another 387 units
+  cannot be placed by geocode: RUTHERFORD or HERITAGE VALLEY TOWN CENTRE
+  (268), THE HAMPTONS or GRANVILLE (119); each could be 5–18% low. Today's
+  raw gives 565 units under 11 names, not the 537 under 14 in the S216 item.
+  No false "no permits" was found. Findings §10 D2.
+
+- [x] **T-23. [recorded 2026-11-13: `DATA_ISSUES.md` §9, `DATA.md` corrected; send is Peter's — draft `docs/DRAFT_bug_report_permit_geocoding.md`] Does not block: record and report the geocoding drop.**
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-76.
+  New-construction permits issued since February 2025 are 21–44% geocoded,
+  with no gradient by age. Add a `docs/DATA_ISSUES.md` row, tell the City,
+  and correct `data/DATA.md`'s "expect coverage to improve". Findings §10 D1.
+
+- [x] **T-129. Rendering issues: take a good long look (Peter, S285, next session's first job)**
+  CLOSED 2026-12-30 (S331, backlog triage): fixes merged; Peter, 2026-12-11: "I like it for now". The real-device look is in T-104.
+  **S286–S287:** Peter named the Permitted height / floor area / Room to build lens, cells glitching at
+  high zoom and some rotations. Cause measured: the flat plane and grid z-fight (up to 3.8% of the
+  screen at z16.5 / 40° / 37°). Fix in #940 (height + infill draw with
+  `depthTest:false`, pinned by `verify-flat-depth.js`), plus a camera readout on the full build.
+  S288: the other flat layers measured (zoning 3,473 px, roads 1,458, uses prisms 341) and fixed
+  the same way, so every flat layer under any prism skips the depth test; the verify covers 11 views.
+  **#940 merged 2026-12-04 21:49 UTC, deploy green; the flat-layer fix is closed.** Open: Peter's
+  eyeball on his own GPU (send the `#cam-debug` readout if anything still flickers). **S291 render pass (#946 branch, Permitted height + LRT, 360/1280, both themes):**
+  (1) confirmed: rings and track show through the translucent bottom-right buttons, and the
+  legend has no backing at all (light: the "Limit not known" swatch vanishes over same-colour
+  cells) — Peter to re-decide S284's "not a bug"; (2) confirmed, and it follows from ground-sized
+  rings (S285), so leave; (3) clean: all 40 deck constructions have literal ids, none shared
+  across classes, the two templated ids have distinct prefixes; (4) confirmed and the main one:
+  1 px holes at every cell corner from z15, 2–3 px at z16, ~2 m at z18 (MapLibre z18 = 0.178
+  m/px), plus stepped edges beside missing cells, in every 100 m grid view. Fix options: draw
+  each cell as a square rotated to the lattice (correct; plan first, perf check) or oversize
+  cells ~2% (hides holes, overlaps 2 m). Also seen: the camera readout covered the title on
+  phones (hidden ≤ 640 px, S291), and "Shared" runs under the MapLibre button at 360 (fonts
+  here read wide; still Peter's real-phone check).
+  **S292–S293: (4) FIXED, #952 merged 2026-12-05.** Every 100 m grid layer draws on the EPSG:3400
+  lattice via `gridLattice(cellM)` (angle −1.2142° in radians + rotated offset), pinned by
+  `verify-grid-seams.js` (DECISIONS 2026-12-05). **S294: (1) FIXED** (dark bottom-right pods 0.92, desktop legend boxed; DECISIONS 2026-12-05). S295: the swatch outline skipped
+  the ring and LRT-line keys it was repainting. Left in T-129: Peter's own-GPU / real-phone eyeball.
+  **S299 (2026-12-11):** Peter looked (the #963 fade and this list): "I like it for now."
+  S296 landscape render (844×390, 1024×600, height+LRT and infill+LRT+school): at 844×390 the
+  bottom-left stack overlaps the title blurb and the view bar whether or not the legend is boxed;
+  the box keeps the legend readable over the blurb text, so gating it off would make it worse. At
+  1024×600 height+LRT is clear (108 px gap); infill's long blurb runs under the legend (fonts here
+  read ~15–20% wide). Landscape layout as a whole is untested (MOBILE_USABILITY.md: "Landscape orientation — not tested"); not a box fix.
+  Peter: "we need to work on the weird rendering issues next time. probably take a good long
+  look at it." He did not list them; ASK which ones he means before fixing. Seen in S285 renders
+  (`render-compare`, 1280×800): (1) station rings/squares draw THROUGH the translucent Options
+  panel and the legend (deck overlay sits above the chrome's see-through background; S284
+  called this "not a bug", worth re-deciding); (2) at the home zoom the 3D tilt squashes rings
+  into ellipses; (3) a layer that changes class under a reused deck id kept its old drawing
+  (the ring halo stayed under the cell squares until the ids split; check other id reuse);
+  (4) the grid is EPSG:3400 binned and drawn axis-aligned, so drawn cells overlap/gap ~2 m per
+  cell against the rotated lattice. Start by rendering the reported views at phone and desktop
+  in both themes, then list every oddity before touching code.
+
+- [x] **T-30. Commit the transcript instrument** as `tools/transcript_effort.py` with a classifier test
+  CLOSED 2026-12-30 (S331, backlog triage): not pursued; the audit found no process lever over about 3%.
+  (now at `research/edmonton-tax-viz/dev_velocity_instrument/`). New module: Peter.
+
+- [x] **T-31. Cross-model read** of the findings, aimed at §11 (a)–(d).
+  CLOSED 2026-12-30 (S331, backlog triage): not pursued, with T-30.
+
+- [x] **T-32. Write the corrected `fable-session` skill as a new directory under
+  `.claude/skills/`** (same layout as the two there now). Peter deferred it 2026-09-04
+  CLOSED 2026-12-30 (S331, backlog triage): not wanted. Its first step relied on the code map hook removed today, and audits default to Opus.
+  ("later"); the **evaluation is done and is recorded here so it needn't be
+  redone**. A relayed draft was checked against the repo — keep its shape, fix
+  the below.
+  - ⚠️ **Three claims were FALSE about this repo** (the relayed-advice pattern
+    again — grep before applying):
+    1. It cites *"the project's 'propose don't do' rule"* for `web/index.html`.
+       **No such rule.** `CLAUDE.md` scopes propose-first to new modules,
+       data-contract/schema changes and CI behaviour, and says *"routine edits
+       don't need a proposal."* The index.html edit ban is
+       `FABLE_AUDIT_frontend_architecture.md` §4 — **brief-specific**.
+    2. It writes plans to `PLAN-<topic>.md`. Ours is **`docs/PLAN_<topic>.md`**.
+    3. Its handoff step says `/clear` with no handoff. `CLAUDE.md` requires
+       **`/handoff` before `/clear`, always**.
+  - ⚠️ **Its Step 1 (regenerate the code graph at session start, verify its
+    timestamp) is DEAD WORK here** (the hook was removed 2026-12-30, T-143; the map is now made on demand) — the `PostToolUse` hook already re-runs
+    `tools/codemap.py` on every `Edit`/`Write` to `web/index.html`, and
+    `CODEMAP.md` was verified in sync 2026-09-04. Its *"do not regenerate
+    mid-session"* rule is **unenforceable** — the hook fires regardless.
+    **Keep only the residual real risk: the hook fires on TOOL edits, so branch
+    switches and merges can still drift the graph.**
+  - ⚠️ **The biggest gap: it sizes context by "the big file" and is silent on the
+    doc reading list.** That is backwards for this repo — the Fable brief's cut
+    from **733 KB → 149 KB** never involved `web/index.html` at all; the 80% was
+    two markdown index files (see the item below). **Add a step: measure the
+    total bytes of everything the brief tells Fable to read, before spending.**
+  - ⚠️ **No branch for "the plan is: change nothing."** Its steps 3–4 assume an
+    implementation plan handed to a cheaper model, but
+    `PLAN_frontend_refactor.md` §6 step 2 makes **"stay as is" a legitimate
+    outcome** — as written it would dispatch a Sonnet session to execute a
+    decision that says don't.
+  - **What holds and should be kept as-is:** the outcome-plus-boundaries prompt
+    template (matches how the brief is already written); the subagent-pinning
+    step; and the anti-filler rule.
+  - ⚠️ **THE PINNING MEASUREMENT INVERTED IN FIVE DAYS — re-measure it, never
+    quote it.** On **2026-09-04** `CLAUDE_CODE_SUBAGENT_MODEL` and `..._FORCE`
+    were both **unset**, so the note here read *"nothing is pinned and model
+    inheritance is the real exposure"*. Re-measured **2026-09-09 (S152)** in a
+    bridged child session (`CLAUDE_CODE_CHILD_SESSION=1`), both are **SET**:
+    `CLAUDE_CODE_SUBAGENT_MODEL=claude-haiku-4-5-20251001` **and**
+    `..._FORCE=1` — so **every** subagent is pinned to Haiku 4.5 and the pin
+    **cannot be overridden**: the binary deletes the `model` parameter from the
+    Task tool's schema when `_FORCE` is set (`FORCE ? t.omit({model:!0}) : t`)
+    and logs `Workflow agent model "X" ignored` for workflow agents. Neither var
+    is in any `settings.json`, `~/.bashrc` or `~/.profile` — **grepped, absent**
+    — so **this is a launch property, not a repo fact.** ⚠️ **S152 went one step
+    further and said "the harness sets them per session". That was WRONG — see
+    the S153 correction below.** ⚠️ **The skill must therefore MEASURE (`env | grep
+    SUBAGENT`) and branch on the result, not carry either answer as text** —
+    the exposure is inheritance in one case and a silent downgrade to the
+    weakest model in the other, and those want opposite advice. (The same
+    session also found **no `Agent`/`Task` tool exposed at all**, so delegation
+    was impossible there rather than merely degraded — a third state the skill
+    has to tolerate.)
+  - ⚠️ **S153 CORRECTION (2026-09-10) — THE VARS COME FROM PETER'S OWN LAUNCH
+    LINE, AND NOTHING EVER "INVERTED".** `/proc/<pid>/environ` on the serving
+    process shows both vars in its **launch** environment; the *other* Remote
+    Control host on the box (tmux `cc`, PID 1430176) has **neither**. They are
+    set by the command in `/home/opc/research/claude-code/fable_remote_control_setup_prompt.md`,
+    written **2026-09-04 (S139)** to enforce the Fable brief's §4 "no subagents"
+    rule:
+    `CLAUDE_CODE_SUBAGENT_MODEL=… CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1 claude
+    --model claude-opus-5 --effort high --disallowed-tools Agent,Task
+    --remote-control 'edmonton-fable-audit'`.
+    **So the 09-04 "unset" and the 09-09 "set" readings were TWO DIFFERENT
+    SESSIONS compared as if they were one** — no drift, no inversion. The same
+    line also explains S152's "no `Agent`/`Task` tool exposed at all", which it
+    recorded as a discovered third state: that is `--disallowed-tools Agent,Task`,
+    a deliberate flag. ⚠️ **`CLAUDE_CODE_CHILD_SESSION=1` is NOT harness-set
+    either (corrected 2026-09-10, after S153).** It was on both hosts because
+    the tmux server was started from inside a Claude 2.1.201 session, and its
+    **global env** leaked `CLAUDECODE`, `CLAUDE_CODE_CHILD_SESSION`,
+    `CLAUDE_CODE_SESSION_ID=cc46ba30…`, `CLAUDE_EFFORT=high` and a 2.1.201
+    `EXECPATH` into **every** tmux session since. Stripped with
+    `tmux set-environment -gu`; a clean `--remote-control` launch carries none of
+    them. Check `tmux show-environment -g` before reading a tmux-launched
+    session's env as a harness property. (`cc` keeps them until it restarts.)
+    ⚠️ **REFINED 2026-09-11 (S154) — the leak was real, but "not harness-set" is
+    wrong for TOOL shells.** The relaunched `fable` process (PID 628276) has **no**
+    `CLAUDE*` var in its launch env and tmux global env is empty — yet every Bash
+    tool shell still shows `CLAUDECODE`, `CLAUDE_CODE_CHILD_SESSION=1`,
+    `..._SESSION_ID`, `..._BRIDGE_SESSION_ID`, `CLAUDE_EFFORT`, `CLAUDE_PID`. The
+    harness injects those into the shells it spawns. **So `env` from a tool shell
+    cannot show a leak; read `/proc/<claude pid>/environ` for the launch env.**
+    The SUBAGENT vars are NOT injected — `env | grep SUBAGENT` from a tool shell
+    is still a valid check for the pin.
+  - **2026-09-10: tmux `fable` relaunched as a GENERAL session** (Peter's call —
+    the audit finished 2026-09-05, so its flags only restricted ordinary work):
+    `claude --model claude-opus-5 --remote-control 'edmonton-tax-viz'` — no
+    FORCE vars, no `--disallowed-tools`. **Subagents there now inherit Opus**, the
+    opposite exposure. The flagged line in the setup prompt is for a future
+    audit run only.
+  - **The measure-don't-quote rule SURVIVES, for a better reason:** the value is
+    a property of the launch line, so the skill can read it off the command that
+    started the session — and must, because a session started without those vars
+    has **working subagents on the inherited model**, the opposite exposure.
+    ⚠️ **Check WHICH process you measured** — this box runs two Remote Control
+    hosts with different launches, and `ps | grep claude` does not tell them
+    apart. Walk up from your own shell:
+    `p=$$; while [ "$p" != 1 ]; do readlink -f /proc/$p/exe; p=$(awk '{print $4}' /proc/$p/stat); done`
+  - ⚠️ **Hedge the billing claim consistently.** The draft's Step 5 correctly
+    calls nested per-model attribution *inferred, not confirmed*, then its
+    preamble states it as flat fact. **Unverifiable from here** — the first-party
+    model reference covers API rates, not Pro-plan credit mechanics.
+
+- [x] **T-35. PROPOSED (one line, touches a merge-gate guard so not taken unasked): `check_doc_citations.py`'s path escape hatch is DEAD CODE.** Its bare-name check reads `if name not in docs and (root / name).name not in docs and "/" not in name` — but the regex behind `name` is `\b([A-Za-z][\w.-]*\.md)\b`, whose character class **cannot match a `/`**, so that third clause can never fire. It plainly means to exempt a path-form citation and cannot. **Fix:** test the character *before* the match instead. **Found 2026-09-08 (S148)** writing `docs/FABLE_AUDIT_road_figures.md`, which cites four `.md` files that live in `/home/opc/` **by design** (they must not be committed — they would become a drift surface against `city_unit_costs.json`). ⚠️ **Worked around, not fixed:** those filenames are written **without the `.md` extension**, with a line in §2 saying why — otherwise they add three permanent warnings to the baseline that restoration procedures quote as normal. ⚠️ **That baseline is now ZERO** (2026-09-16, S165): the two standing warnings were both `VIZ_STACK.md` citations, resolved by landing the doc — so any warning at all is now signal, and this escape hatch matters more than it did, not less. Cheap, but it is a guard change. ⚠️ **Re-measured 2026-10-10 (S223): the baseline is 5 warnings again, and 4 are this class** (`docs/SCOPE_candidates.md` ×2 and `docs/FINDINGS_harvest.md` live in sibling repos; `.claude/skills/handoff/SKILL.md` exists HERE, so that one is a pure false positive); the 5th is a bare `AGENTS.md` in a closed `## Done` line. The fix would clear the 4.
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-58.
+
+- [x] **T-36. ⚠️ Q1(a) BULLET 2 IS STUCK ON SEARCH — it needs a direct question to
+  City staff. The Q1 rewrite stays HELD until it answers.** Is the
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-76.
+  **$600k / $1.9M / $1.5M per km** on *Development Impact on Infrastructure* per
+  **centreline** km or per **lane**-km? Two conclusions invert on it (the
+  operating-vs-O&M direction, and NRP $3,151/centreline-m at 1.66× vs 0.83× the
+  renewal rate) — so publish the flip in **neither** direction and keep **both
+  rows** of the conditional table. **Exhausted 2026-09-10 (S154):** the send-back
+  round's reply, every claim re-fetched from this box — the page (now reachable,
+  was 502) says only *"1 kilometre of a typical Edmonton neighbourhood road"*,
+  no lane or centreline anywhere; the 2023 Infrastructure State & Condition
+  report has **no road length figure at all**. **Channel:**
+  `infrastructure@edmonton.ca`, listed on that page. ⚠️ **Sending is Peter's
+  call** — outward-facing. The same message could carry two more asks from Q1:
+  the per-class lane-km table (the 3,500 / 1,763 / 4,830 relay has no current
+  primary source) and the p4-vs-p16 unit contradiction (`docs/DATA_ISSUES.md`
+  G). Round results: `data/DATA.md` §6; correction note in
+  `docs/FINDINGS_road_figures_consolidation.md` L2b §1.
+
+- [x] **T-41. ~~Retrieval logging — decide the doc question with evidence, not argument.~~**
+  CLOSED 2026-12-30 (S331, backlog triage): decided and done 2026-09-21; the readout was not pursued.
+  A `PostToolUse` hook logging every Read/Grep with a filename gives a per-doc
+  read-frequency table in 2–3 weeks; a doc never opened before an action is a
+  prune candidate. ⚠️ **The mechanism is already proven here** — `.claude/settings.json`
+  runs a `PostToolUse` hook to regenerate `CODEMAP.md`. Cheap, reversible, and it
+  replaces a standing argument (is the doc apparatus load-bearing?) with a
+  measurement. Context: `/home/opc/research/edmonton-tax-viz/doc_load_bearing_or_agent_scaffolding.md`
+  (external review, **two of its three repo-specific claims did not survive
+  checking** — see the S159 handoff).
+  ⚠️ **THE HOOK IS LIVE AND ITS COVERAGE IS NARROWER THAN THIS ITEM ASSUMES —
+  measured 2026-09-20 (S179, staleness pass 7).** It has logged 157 entries
+  across 20 sessions since 2026-09-16, so the mechanism works. **But its matcher
+  is `Read|Grep|Glob`, and a doc opened with `sed`/`grep`/`cat` in Bash leaves
+  NO trace** — three Bash file-reads produced **0** log lines, falsified
+  directly. Much of this repo's prose is read that way: the S179 session logged
+  **8 `Read` entries while touching several times that many files.** So the
+  readout will **undercount, and be biased against exactly the docs
+  consulted in passing** — i.e. the prune rule aimed at docs that ARE being
+  used.
+  ✅ **DECIDED AND DONE 2026-09-21 — the matcher was WIDENED, not discounted.**
+  `.claude/settings.json` has a third `PostToolUse` entry matching `Bash`, which
+  logs a `.md` path when the command names one alongside a read verb; proven
+  live, not just pipe-tested. Re-measured first on a session doing ordinary work
+  rather than auditing the instrument: **8 tracked docs consulted through Bash,
+  0 logged** — worse than the S179 figure.
+  ⚠️ **STILL DO NOT PRUNE ON THE TABLE AS IT STANDS, for a NEW reason.** The log
+  now holds **two regimes** whose counts are not comparable, and the readout is
+  nine days after the change, so it is mostly pre-widening data. The report
+  prints the split itself when the window spans 2026-09-21. ⚠️ **Residual blind
+  spot in both regimes:** a directory-wide `grep -rn foo docs/` names no file and
+  logs nothing.
+
+- [x] **T-44. F1 + F2, one root — the institutional share is of the TOTAL levy, but every band and caveat reads it on the Residential and Non-residential cuts too.** On Residential, the Glass blurb says 1,332 azure cells and 1,064 of them hold $0 residential tax (flat azure squares). On Non-residential, **165** hoods (spatial zoning; 112 was a roll-zoning undercount, findings §6) carry ≥25% of their figure on exempt-candidate zoning (mostly `PS` school sites) with no band or caveat. The real fix is a per-cut exempt share from the pipeline, which is a **data-contract change: propose first**. **Proposal written S201: `docs/PROPOSAL_per_cut_exempt_share.md`; approved 2026-11-11, PR 1 is #803; tracked under "Levy-as-revenue audit follow-ons".** **Interim done (S200):** band + count now cover only cells with a nonzero value on the active cut; `verify-blurbs.js` guards the count. The per-cut share (and F2's missing band/caveat on 144 non-res hoods) remains. The citywide 9–17% range is reconciled to 16.4% (findings §6, S201).
+  CLOSED 2026-12-30 (S331, backlog triage): the per-cut exempt share shipped (#803, #846, #847; `docs/DECISIONS.md` 2026-11-20).
+
+- [x] **T-47. Separate audit:** FAR numerator coverage — built-but-unrecorded floor area makes WHITE / POUNDMAKER INDUSTRIAL read `0.00 FAR` (§5). ⚠️ Not a `fmtFar` floor; S9 stands.
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-136.
+
+- [x] **T-50. The lit selected-hood prism (#635/#636) added ~100 s to `verify-peek`**
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-104.
+  under SwiftShader (212 → 310 s; findings §7b). Check a tap's latency on a
+  phone with the S210 checks (MOBILE_USABILITY §2b) before deciding anything.
+
+- [x] **T-59. Two comment overclaims (vintage digest, `verify.js` md5).** Same PR (from `template`'s cold re-review of the dismissed J-trial findings, 2026-11-29; `/home/opc/research/cc-data-project-template/af_step0_result_2026-11-29.md`; both checked on master):
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-58.
+  - `.github/workflows/vintage-digest.yml:14` says "An issue is filed EVERY month". A crash in `scripts/vintage_report.py` files none: the title output is written last and the workflow has no `if: failure()` step, so GitHub's failed-run email is the only signal. Fix the comment, or add the failure step (that one changes CI: propose first).
+  - `tools/profiling/verify.js:128-132` calls the md5 comparison "the point", then says port 0 already makes the collision impossible. Reword the comment; the check stays.
+
+- [x] **T-61. Silent reversals in DECISIONS.** The 2026-08-28 row, both 2026-09-01 rows and the 2026-09-15 row reverse, correct or withdraw an earlier row that carries no mark. `check_decisions_log.py` only sees five verbs in one word order, so it passes them. Mark the earlier rows, then widen the check.
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-121.
+
+- [x] **T-62. Four DECISIONS rows have no pointer cell.**
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-121.
+
+- [x] **T-63. One backticked `§2.2` citation will go red** once the template's P1 fix is ported. Fix it in the same PR.
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-121.
+
+- [x] **T-64. Read the two road-cost council documents** (fetched 2026-11-24 by `civic-docs-index`; text in its private repo at `/home/opc/civic-docs-index/data/raw/private/text/`, never copy it into this public repo): `164273.txt` (*Completed NRP Projects 2009–2022*, complete). `286947` is only the cover report for OCA03356; the audit itself is DocumentId **286336**, fetched 2026-11-27 (19 pages, same folder; `git -C /home/opc/civic-docs-index/data/raw/private pull -q` first). Both are now in hand. `civic-docs-index` search also finds them: `cd /home/opc/civic-docs-index && .venv/bin/python -m src.search --id 286336`. They are the last unread sources for the reconstruction sub-asset split, the one fact between the NRP cross-check and a usable lifecycle rate (§3.1).
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-140.
+  - *2026-12-29 (S324-web), keyword scan only, neither read in full:* no sub-asset cost split found. `164273` looks like a list of name, renewal type and years; the only dollar figures the scan found in `286336` are programme totals. Read both before closing.
+
+- [x] **T-68. `TODO.md` is ~89% of the loaded path — audit the 100 open boxes for stale claims; relocate closed sub-items** (opened 2026-09-16, S166; `docs/FINDINGS_doc_growth.md` §3). Two halves.
+  CLOSED 2026-12-30 (S331, backlog triage): finished by `docs/FINDINGS_backlog_triage.md`.
+  - ✅ **(2) THE RELOCATION IS DONE 2026-09-16 (S166): 26 KB moved, 261.6 → 238.0 KB**, 27 blocks under 11 open parents, each replaced by a pointer to `docs/TODO_archive.md` § "Closed sub-items lifted out of still-open parents"; every relocated line was verified verbatim in the archive and the open-box count checked before writing. ⚠️ **It was 46 KB on paper and 26 KB in fact: 3 closed sub-items carry OPEN descendants** (the 8 regroup decisions, the P2.3 security checklist, "More service layers") **and were held back** — moving them archives live work out of sight, which is the refusal `tools/todo_archive.py` makes at top level, applied one level down. A first pass without that rule silently dropped 5 open boxes; the open-box assertion caught it. **Those 3 become relocatable when their open children close, not before.**
+  - ⬜ **(1) STILL OPEN — the staleness audit.** ➡️ **The record of what has been checked now lives in `docs/STALENESS_LEDGER.md`** (moved there 2026-09-20, S179), which also fixes the three instrument defects pass 6 found: the unit, the denominator and the cohort metric are now **defined**, and every checked item has a row — including the ACCURATE ones, whose absence was causing re-checks. **20 items checked, 7 corrected, 13 accurate, out of 100 open boxes.** ⚠️ **Do NOT write a check date into an item here** — the cohort is measured by the newest date in the item body, so annotating moves an item out of its own cohort (pass 5's band shrank 12 → 8 underneath it). ⚠️ **Do not quote "18 of 103"** — 103 was never right and the tally could not see a re-check. **Next pass: the 21 open items carrying NO date at all**, which are invisible to the cohort metric and have never been sampled.
+  - ⚠️ **One-off, not a cadence** — a scheduled manual sweep is the shape rejected the same day for backlog staleness. ⚠️ **Not a growth-instrumentation item** — the doc-growth audit's L0 FAILED and nothing is to be built; re-measure the loaded path with `.venv/bin/python tools/retrieval_report.py | grep '^Loaded path'` at the **2026-10-05 (⚠️ **moved from ~2026-09-30 on 2026-09-21**: the hook was widened to `Bash` that day, so a Sept 30 run would have carried only **9** days of un-undercounted data against the report's own 14-day floor)** read-log run (⚠️ **it was `sed -n 4p` until 2026-09-21, when the report grew a regime warning and that line number moved** — this number is file SIZES and is unaffected by the log's own problems) and put the number to Peter then. ⚠️ **This file is ~3,250 lines; a default `Read` returns 2,000.**
+
+- [x] **T-69. The exit-4 inconclusive message in `refresh.yml` names the wrong cause**
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-58.
+  (one line; opened 2026-09-16, S165, `docs/FINDINGS_guard_channels.md` §2).
+  The case block hardcodes `"::warning::Year-alignment check inconclusive
+  (metadata fetch/parse failed)"`, but `check_year_alignment.py` also returns 4
+  from its `stale-metadata` branch — where the fetch **succeeded**. Every weekly
+  run therefore logs two contradicting lines, and the workflow's is the false
+  one. **Fix:** surface the script's own message instead of the workflow's.
+  ⚠️ **It is a CI file, so propose before editing**, though the change is a log
+  string and not behaviour.
+  - ⚠️ **The big version of this item was WITHDRAWN the same day it was opened.**
+    It claimed the roll-year guard's blind states were unexamined and that the
+    January case was an unnoticed hole. **Both were already settled** —
+    `RUNBOOK.md` §1 anticipates the January case with a checklist step, and
+    `DECISIONS.md` 2026-08-25 decided exit 4's treatment on this very guard.
+    See `FINDINGS_guard_channels.md` §0a; **do not re-open it without reading
+    that row's body**, which is where the reasoning lives (the index line is
+    about exit 3 and does not mention exit 4 at all).
+  - **Left open, reported without recommendation:** the two exit-**0** blind
+    states (roll CSV absent, FIR anchor absent → `result=skipped`, green,
+    silent). Nothing found addresses exit 0, but both need a committed file to
+    go missing — latent, not scheduled. Decide whether that is worth a guard at
+    all before building one.
+
+- [x] **T-74. CAPTURE — REPEAT LOAD RUNS on both machines, and a CONTROLLED re-run.**
+  CLOSED 2026-12-30 (S331, backlog triage): shelved by Peter 2026-09-02; the numbers are in `docs/PERFORMANCE.md`.
+  Opened 2026-09-01; rescoped three times as captures landed. **SHELVED
+  2026-09-02 at Peter's call** — the numbers below are recorded, the remaining
+  work is measurement, and nothing is broken.
+  - ✅ **The old laptop's pan fps is CAPTURED** (2026-09-01, below) and ✅ **its
+    GPU is IDENTIFIED** (2026-09-02, below). Both were the long-open halves.
+  - **Still missing:** **repeat load samples on either machine** (see the
+    variance finding below), and a **controlled** pan re-run — the one we have
+    was taken at a short viewport with browser extensions live (below).
+  - ✅ Peter's pan claim (*"pans more smoothly on the newer one"*) is
+    **CONFIRMED**: 117.3 vs 36.6 fps at 100 m, and the old laptop was measured
+    at **22% FEWER device pixels**, so the confound runs in its favour.
+  - **Added 2026-09-01: time the Detail-button grid SWITCH, both directions —
+    and note the two halves are now in different states.** The bytes half is
+    settled: transfer, already gzipped, only ~6% of trimming available and not
+    worth taking, and **100 m is now prefetched on idle so its switch should
+    feel instant** (`docs/PERFORMANCE.md`). What is **un-costed** is the deck.gl
+    layer rebuild and first GPU upload of 93,201 instances, which **cannot be
+    measured on the Oracle box** (SwiftShader).
+    - ⚠️ **The 100 m switch is now the diagnostic.** Its bytes arrive before the
+      click, so if it *still* feels slow, the cost was never the payload and the
+      number to get is the layer rebuild.
+    - ⚠️ **50 m on a PHONE is the untested case that matters most** — the hover
+      warm buys almost nothing on touch, so a phone pays the full 2.78 MB at tap
+      time (`docs/MOBILE_USABILITY.md` §2b). ⚠️ **The FEEDBACK half was answered
+      2026-09-05** — the cost is now stated on the button before the tap and by
+      `#gridbusy` over the map during the fetch (`DECISIONS.md` 2026-09-05) —
+      but **the wait itself is still untimed on real mobile data, and the new
+      indicator has never been seen on a device either.** Annotating a wait is
+      not measuring it; this bullet stays open for the measurement.
+
+  | field | old A | **old B (2026-09-01)** | gaming A (short) | gaming B (tall) |
+  |---|---|---|---|---|
+  | `dpr` | 1 | **1** | 1.364 | 1.364 |
+  | `cssPx` | 1534x503 | **1534x551** | 1363x264 | 1363x428 |
+  | `devicePx total` | 771,602 | **845,234** | 668,880 | 1,083,214 |
+  | `ttfb_ms` | 26 | **56** | 178 | 150 |
+  | `domInteractive_ms` | 481 | **780** | 800 | 409 |
+  | `loadEvent_ms` | — | **827** | — | — |
+  | `pan fps @100 m` | not captured | **36.6** (295 fr / 8 s) | 139 | 117.3 |
+  | `pan fps @50 m` | not captured | **21.4** (171 fr / 8 s) | 133.9 | 105.2 |
+  | 50 m cost | — | **42%** | 3.7% | 10.3% |
+
+  **The old laptop's GPU, 2026-09-02 — `about:support`, one adapter only:**
+  **GPU #1 `Active: Yes` — Mesa Intel(R) HD Graphics 4400 (HSW GT2)**,
+  `0x8086`/`0x0a16`, driver **`mesa/crocus` 25.0.7**, `RAM: 0` (UMA).
+  `Target Frame Rate: 60`; `Display0: 1600x900@60Hz`. Firefox 153 **snap**
+  (`canonical-002`) on **Wayland**, Ubuntu 24.04, 7.5 GB RAM.
+  - **So the machine pair is Haswell GT2 (2013, 20 EU) vs Tiger Lake Iris Xe
+    (2020, 96 EU)** — two integrated parts ~7 years apart. No discrete GPU
+    exists on either machine (the other's RTX 3050 Ti is `Active: No`).
+    `crocus` is Mesa's **legacy** driver for gen4–gen7; `iris` starts at
+    Broadwell. This is a representative low end, not a broken machine.
+  - ⚠️ **The sanitised WebGL string was RIGHT this time** (`Intel(R) HD
+    Graphics`) after being **wrong** on the other machine (it read HD Graphics
+    for an Iris Xe). That does not rehabilitate it — it means the placeholder is
+    unreliable in **both** directions and the string cannot tell you which case
+    you are in. Always read `about:support`.
+
+  ⚠️ **THE LOAD COMPARISON IS NOT ESTABLISHED — WITHDRAW THE EARLIER FINDING.**
+  The same machine read `domInteractive` **800 ms then 409 ms**. That 2x spread
+  is *larger than the between-machine difference the whole item exists to
+  explain* (481 vs 800), and the gaming laptop's fresh reading (**409**) is
+  **faster** than the old laptop's single sample (481) — the reverse of the
+  reported symptom. **Nothing about load can be concluded from single samples**,
+  including the 2026-09-01 "confirmed, and mostly network" entry in
+  `DECISIONS.md`, which rested on the 800 ms reading alone.
+  - Why this was invisible before: **the fps figures aggregate ~900 frames over
+    8 s, while every load figure is n=1** — one navigation, unrepeatable without
+    a reload. The same table mixes a well-sampled statistic with a single draw.
+  - **Next:** at least 3 reloads per machine, report the spread, not a point.
+    Only then is the ttfb split (150–178 vs 26–56) worth interpreting.
+  - ⚠️ **And the ttfb split may not be about the site at all.** The old laptop's
+    profile carries `security.pki.mitm_canary_issuer` naming an **Aruba network
+    appliance**, i.e. TLS interception on some network it has used, and has
+    `network.http.speculative-parallel-limit: 0` /  `network.prefetch-next:
+    false` / `network.dns.disablePrefetch: true`, which suppress Firefox's own
+    speculative connections and add first-connection latency. **Whether the two
+    machines were on the same network was never recorded.** (Those prefs do
+    **not** affect the site's idle prefetch — that is a JS `fetch()`.)
+
+  ✅ **The 50 m grid's GPU cost is REAL, VIEWPORT-DEPENDENT, and HARDWARE-
+  DEPENDENT — 10.3% on Iris Xe, 42% on Haswell GT2.** There is no single number.
+  The 3.7% first measured was a short-viewport artifact, exactly as flagged.
+  - Superlinear in viewport because a taller window shows **more cells**, not
+    just more pixels per cell: both geometry count and fragment load rise.
+  - ⚠️ **Do not extrapolate hard from two points.** Fullscreen on the gaming
+    laptop is ~2.07M px, **1.91x run B** — plausibly worse than 10.3%, but that
+    is arithmetic, not a measurement. Capture it before quoting it.
+  - **Still acceptable, and the option STAYS** (Peter, 2026-09-01): opt-in,
+    lazily loaded, starts unselected, and 21.4 fps is degraded rather than
+    broken. Only the **quoted cost** changes, from a single figure to a range.
+
+  ⚠️ **WITHDRAWN 2026-09-02 — the "marginal ms per cell" arithmetic, including
+  the 0.274 / 0.981 ms figures this item previously recorded.** `about:support`
+  shows the old laptop is **vsync-capped at 60 Hz** (`Target Frame Rate: 60`,
+  60 Hz panel) while the gaming laptop reported **117–139 fps**, i.e. above 60.
+  **The two machines were never in the same presentation regime.**
+  - rAF frame times **quantise to multiples of 1/refresh**. The old laptop's
+    36.6 fps is a *mix* of 1- and 2-vsync frames (~64% spilled), not a 27.3 ms
+    render; bounding its true marginal cost gives a range of roughly
+    **3–36 ms**, so any point estimate inside that is not a measurement.
+  - ⚠️ **The recorded 0.981 ms is smaller than that machine's own vsync quantum**
+    (6.9–8.3 ms). It cannot be a measured render cost.
+  - **What survives:** mean fps over ~900 frames is a sound *monotone proxy* for
+    render cost **within one machine at a fixed viewport**, because sub-quantum
+    changes shift how many frames spill. So the **within-machine ratios (42% vs
+    10.3%) stand**, and the ~4x difference in relative impact between the two
+    GPUs stands. Converting fps to milliseconds and comparing **across**
+    machines does not.
+  - `client-perf-snippet.js` now captures a `refresh ceiling (idle rAF)` row and
+    warns when a reading is within 5% of it. ⚠️ **Gaming A's 139 fps trips that
+    guard against a plausible 144 Hz panel** — that run may be clipped, which
+    would be a *second*, independent reason 3.7% was meaningless.
+
+  ⚠️ **NEITHER pan capture controlled the browser environment.** The old-laptop
+  run had **Dark Reader, AdBlock and uBlock Origin all enabled**; Dark Reader can
+  apply a page-level CSS filter, which is a fill-rate cost scaling with viewport
+  pixels — the exact variable under test. The gaming laptop's extension set was
+  never recorded. **A controlled re-run means: extensions off, viewport tall.**
+
+  ✅ **RESOLVED for the gaming laptop, and it overturns the premise: it is
+  running INTEGRATED graphics.** `about:support` 2026-09-01:
+  - **GPU #1 — `Active: Yes` — Intel(R) Iris(R) Xe Graphics** (`0x8086`/`0x46a6`),
+    corroborated by WebGPU (`wgpuDeviceType: "IntegratedGpu"`).
+  - **GPU #2 — `Active: No` — NVIDIA GeForce RTX 3050 Ti Laptop GPU.**
+  ⚠️ **So the discrete card has never been in ANY measurement.** The comparison
+  was never gaming-GPU vs old-integrated; it is **Intel Iris Xe vs an older
+  Intel**, i.e. two integrated parts a few generations apart. Every fps figure
+  above — including the 10.3% — is an **Iris Xe** number. **This site has no
+  discrete-GPU measurement at all.**
+  ⚠️ **Nothing in this codebase can change that.** Which adapter Firefox gets is
+  a Windows per-app graphics preference (Settings -> Display -> Graphics) or the
+  NVIDIA control panel. Worth switching only to measure the ceiling — integrated
+  is the more representative case for the audience, so it is the better default
+  to keep tuning against.
+  ⚠️ **The placeholder was not merely vague, it was WRONG about the part.** It
+  read `Intel(R) HD Graphics`; the adapter is **Iris Xe**, a materially faster
+  and much later line. Refusing to read the sanitised string was right, and the
+  gap between placeholder and truth is bigger than "less specific".
+  ⚠️ **The OLD laptop's GPU is still unidentified** — same placeholder, never
+  checked, and it is the machine with the actual pan complaint. Get its
+  `about:support` -> Graphics with its fps run.
+
+- [x] **T-75. PROPOSE-FIRST — `refresh.yml`'s token fallback hid an unset secret for
+  months, and the secret is now load-bearing.** Opened 2026-08-31 after the
+  CLOSED 2026-12-30 (S331, backlog triage): `refresh.yml` now errors and exits 1 when the secret is unset. The expiry date moved to `docs/RUNBOOK.md` §3.
+  weekly refresh failed.
+  - `refresh.yml:48` checks out with `secrets.HEARTBEAT_TOKEN || github.token`.
+    The secret had **never been set**; the fallback ran as the
+    `github-actions` bot and worked fine — until `master` gained a required
+    `test` status check, which the bot cannot bypass. First red: 2026-08-31.
+  - ⚠️ **The failure mode is exactly the one the surrounding comments guard
+    against, one step removed.** They reject `git push || true` because an
+    EXPIRED token would report green — but nothing catches the secret being
+    **ABSENT**, which is the same silence with a different cause.
+  - Proposal: a step that fails loudly when `HEARTBEAT_TOKEN` is unset, so the
+    fallback stops being a silent downgrade. **Changes CI behaviour — propose
+    before building.** ⚠️ Decide what it does on a *fork or a fresh clone*,
+    where no secret exists and hard-failing would be wrong.
+  - ⚠️ **Token expires ~2027-09-01** (fine-grained max, 366 days). When it
+    lapses the refresh goes red the same way. `RUNBOOK.md` §3.
+
+- [x] **T-77. ACTIVE — how many properties are silently absent from the published
+  current roll? One case is proven; the population is a guess.** Full context:
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-1.
+  `docs/DATA_ISSUES.md` "Possible issues" §A. Promoted to active work
+  2026-08-26.
+  - **The proven case:** Misericordia Community Hospital, continuously assessed
+    2012–2025 as `10095840` (~$200–260M, WEST MEADOWLARK PARK), renumbered to
+    `11495573`, **absent from `q7d6-ambg` until 2026-08-03**. The map understated
+    that neighbourhood by **~$250M** for the duration, and nothing flagged it.
+  - **The unproven part:** `tools/audit_roll_continuity.py` (re-run 2026-08-30 vs
+    historical 2024) finds **1,457 of 426,913 parcels — 0.34%, $1.07B** with no
+    current match, by POSITION (all three identifiers churn, so none can match).
+  - ⚠️ **THIS REPLACES 1,534 / $1.62B, re-measured 2026-08-30.** Of 1,578
+    position-unmatched parcels, **121 ($592M — 35.6% of the value) are still on
+    the roll under the same account number**, recentroided past the 5 m
+    tolerance. **The three largest cases the backlog named for three weeks were
+    never missing.** Detail + the do-not-widen-the-tolerance warning are on the
+    long item further down; don't re-derive them here.
+  - ⚠️ **Those 1,457 are candidates, NOT verdicts, and an upper bound.**
+    Demolitions, subdivisions and consolidations are indistinguishable from a
+    dropout from the outside. **The whole job is separating them** — that is what
+    makes this unreportable today, not the measurement.
+  - ⚠️ **Do NOT treat identifier churn as the defect.** Renumbering runs
+    0.15%–0.37%/yr routinely; `data/DATA.md` states outright that a vanished
+    account number is not by itself a finding. The defect is a property absent
+    from the roll **while still being assessed**.
+  - **Why it is worth the work:** it is the same dataset as `DATA_ISSUES.md` §1
+    (the coverage-year mislabel), so a confirmed result could ride along in that
+    report instead of needing its own. And it is a **live understatement of the
+    map**, unlike every other row in that file.
+  - **Done looks like:** a standalone notebook in the house pattern — live
+    sources only, figures recomputed at run time, invariants asserted, rendered
+    to `web/notebooks/` and added to that folder's hand-written `index.html`.
+    ✅ The re-measure this used to ask for is **done (2026-08-30)** and the
+    per-parcel baseline is committed at
+    `data/roll_continuity_candidates_2026-08-30.csv`.
+  - ✅ **The transient/permanent split is MEASURED (2026-10-10, S224) — and it is
+    ~all permanent.** 1,454 of the 1,457 are still absent six weeks later; the
+    3 that left the list are demolish-and-rebuild infill, not reappearances.
+    ⚠️ **That does not convict the 1,454** — a demolition is permanent too. Full
+    figures on the long item ("WHO IS MISSING …") and `docs/DATA_ISSUES.md` §A.
+    ⚠️ **It weakens the case for a notebook:** the Misericordia-shaped transient
+    gap did not occur once in this window, so what is left is ordinary
+    redevelopment that the audit cannot tell apart from a dropout. Whether to
+    demote this from ACTIVE is Peter's call.
+  - ⚠️ **A second transient-shaped case landed 2026-11-16 (issue #818).** Account
+    `9977123` (7128 Ada Blvd NW, VIRGINIA PARK, $67.5M, assessed 2012–2025) left
+    both `q7d6-ambg` and `dkk9-cj3x` in the 11-16 republish. That cut the hood's
+    revenue −61.9%, with no matching gain in a neighbour. Detail:
+    `docs/DATA_ISSUES.md` §A. **Next:** re-query the account, its lot (Plan
+    9926758 Block F) and a new account near 53.5607, −113.4464 after each weekly
+    refresh. If it comes back renumbered, that's case 2 of the Misericordia
+    pattern and strengthens the report. Keep #818 open until then.
+
+- [x] **T-80. T8 FOLLOW-UPS — the three unchecked category sets were AUDITED 2026-08-30
+  and none carries the 2026-08-18 defect.** Two follow-ups survive; the sweep
+  CLOSED 2026-12-30 (S331, backlog triage): every bullet below is settled.
+  itself is done (`docs/AUDIT_LEDGER.md` 2026-08-30, verdicts + measurements).
+  - ✅ **`load_zoning` (area numerator, highest risk) — PASS.** `frac_other` and
+    `rev_frac_other` are **0.0000 across all 406 hoods**: every zone code in the
+    served `zoning.geojson` classifies, so nothing lands in the unmatched bucket.
+  - ✅ **`load_water.HOUSEHOLD_CLASSES` — PASS.** Vocabulary fully enumerated;
+    the only household-like class excluded is `FARMLAND` (512 parcels, 0.12%),
+    consistent with the residential-only lock (2026-07-06) and logged out-of-scope.
+  - ⚠️ **`load_temporal.COMMERCIAL_CLASSES` — WARN, and it is FORCED.** It tests
+    `Assessment Class 1` only, but a parcel carries up to three classes: 1,094
+    parcels / **$9.06B** have a class 2. Effect is bounded and nearly
+    self-cancelling citywide (**−0.50%**, 22.10% vs 22.21% apportioned) but not
+    per hood — **max 6.5 pp, 23 hoods >1 pp, 3 hoods >5 pp** (worst: EDMONTON
+    SOUTH CENTRAL EAST −6.54, U OF A FARM +6.33). ⚠️ **Do NOT "fix" it by
+    apportioning the live half:** `qi6a-xuwt` publishes `mill_class_1` only, no
+    class 2/3, so the archive half CANNOT be apportioned and doing one side
+    alone would break splice consistency — a worse error than the one it fixes.
+    - ✅ **DOCUMENTED 2026-08-30** — `docs/SPEC_temporal.md` §3 carries the cut,
+      the per-hood cost and why apportioning one half is worse than the error it
+      removes; locked in `DECISIONS.md` the same day. **Nothing is open here —
+      do not reopen it as a code change.**
+  - ✅ **CLOSED 2026-08-31 — the `other`-in-`frac_nonres` contradiction is gone,
+    resolved by DELETING the column.** Nothing consumed `frac_nonres` (it never
+    reached the served GeoJSON), so the contradiction had no consumer, only a
+    trap. ⚠️ **Measuring the exposure changed the fix:** the served path was
+    already honest — `frac_other` renders as "Unclassified" grey. The real
+    weakness was `_categorize` only **warning**, which a weekly CI refresh
+    swallows; the monthly digest now reports it
+    (`vintage_report.check_unclassified_zoning`) rather than failing the
+    pipeline. `DECISIONS.md` 2026-08-31. **Nothing is open here.**
+  - ⚠️ **METHOD, and it cost a wrong number in this very run:** a parcel-level
+    cross-tab on `Property_Info.zoning` said `other` held **$36.8B**. It does
+    not — that column's vocabulary is not the one the metric uses
+    (`zoning.geojson`). **Audit the actual numerator, never a proxy for it.**
+  - **Already settled, do not redo:** `RESIDENTIAL_BUILDING_TYPES` is CLEAR
+    (its `units_added` numerator is self-checking — 8 of 25,146 permits carry 0
+    units); `export_budget_ranked.py`'s `SERVICE_CATEGORIES` is hardened by
+    derivation (`DECISIONS.md` 2026-08-16).
+  - ⚠️ **Rank by NUMERATOR, not by how wrong the names look.** A count or
+    value-sum over an enumerated category has no self-check — every member
+    counts for its full weight whatever it is. A quantity numerator limits the
+    damage on its own.
+  - Full reasoning: `docs/DATA_INTEGRITY.md` T8, `docs/AUDIT_LEDGER.md`
+    2026-08-18 and 2026-08-30, `docs/DECISIONS.md` 2026-08-18.
+
+- [x] **T-81. PETER'S CALL — should Industrial go PUBLIC now that it is grid-capable?**
+  CLOSED 2026-12-30 (S331, backlog triage): parked by Peter 2026-09-17, no code owed. Don't re-raise it.
+  ⏸️ **PARKED 2026-09-17 on Peter's call: stays `/full/`-only, he decides when.**
+  Not unargued any more — deliberately deferred. Do not re-raise it as an open
+  call; the standing state is `/full/` and no code change is owed.
+  `docs/DECISIONS.md` 2026-07-23 tagged the Industrial `#devmetric` `/full/`-only
+  with one stated reason: *it's choropleth-only, so in public it would leave the
+  new 3-way Detail selector with dead options*. ⚠️ **That reason expired
+  2026-08-18** — Industrial now has its own 100 m cells, so it would leave no
+  dead option. The tag was NOT changed; it is simply now unargued.
+  - **What it would cost:** one `BUILD`-flag guard removed (`web/index.html`,
+    the `state.hasIndPermits && FULL_BUILD` branch in `syncDevControls`) plus
+    the public build's verify expectations.
+  - ⚠️ **The public build has no other dollar-valued layer whose numbers are a
+    DECLARED ESTIMATE.** The blurb discloses it, but a public reader is likelier
+    to read "construction value" as money actually spent than a specialist is —
+    weigh that, not just the control-surface tidiness.
+  - Full reasoning + measurements: `docs/SPEC_industrial.md` A3 amendment,
+    `docs/DECISIONS.md` 2026-08-18 (three rows), `docs/CONTROLS_MATRIX.md` §7.
+
+- [x] **T-85. BUG REPORT to Edmonton Open Data — the `qi6a-xuwt` 2024/25 dropout.
+  Gated on Peter reviewing the notebook by hand; everything else is done.**
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-76.
+  ⚠️ **Re-promoted 2026-08-06 from `docs/TODO_archive.md`, where it had been
+  invisible since 2026-07-31** — it was a sub-item of the temporal-graph item,
+  which closed and took this, still unchecked, into the archive with it. The
+  archive's own header says *"Nothing here is a to-do"*, so nobody would have
+  looked. `tools/todo_archive.py` now refuses to archive a closed parent with
+  unchecked children (same date). Nothing about the finding changed while it sat
+  there.
+  - ▶▶ **THE ARTIFACT IS NOW RUN, RENDERED AND PUBLISHED (2026-08-26).**
+    `notebooks/standalone/historical_2024_gap.py` / `.ipynb`, served at
+    **`/notebooks/historical-2024-gap.html`**. It supersedes
+    `notebooks/exploration/03_historical_roll_gap.ipynb` (still there, outputs
+    still cleared — **do not send that one**). Standalone: live API only,
+    imports nothing from `src/`, every figure computed at run time, 6/6
+    invariants asserted, ~4 min cold. **Peter can now read the rendered page
+    instead of driving a notebook**, which is what was declined in the form
+    offered on 2026-08-07.
+  - ⚠️ **FIGURES REFRESHED — re-measured live 2026-08-26, quote these.** The
+    account counts are unchanged from 2026-07-28 (**2,448** cumulative, **188**
+    neighbourhoods, Downtown **1,292**), which also proves the dataset has NOT
+    been corrected. The **value and shares moved** because the control is the
+    current roll and the roll rolled to 2026: **$3.008B** (was $2.93B) and
+    Downtown **48.4%** of that value (was 53%). Take the figures off the page,
+    not from this list.
+  - **Two things the run added beyond the old notebook.** (1) All 14 years, both
+    detectors, so "11 of 13 testable years are clean" is shown rather than
+    asserted — and the self-audit/current-roll disagreement is **464×**, which
+    is the single most useful sentence for the City. (2) The loss is
+    **building-shaped**: 2,448 accounts at **272 addresses**, **29 of which lose
+    every account**; largest are 309 and 261 units at 10310 / 10360 102 ST NW.
+  - **Incidental second finding, in the same dataset**: one Downtown address is
+    published under three spellings (`102 STREET` / `102 SSTREET` /
+    `102 STSREET`), so that building loses **315**, not 309. Cheap for them to
+    fix; cut it if it muddies the report.
+  - ⚠️ **NEVER the earlier inferred "~8,000"** — that was read off row counts of
+    different vintages and most of that gap is new construction.
+  - **Cite dataset IDs + the SoQL, not prose:** `qi6a-xuwt` (Historical) and
+    `q7d6-ambg` (Current Calendar Year). The notebook prints both. City data
+    staff will want exact resource IDs.
+  - ⚠️ **LEAVE THE CAUSE UNSTATED.** Describe the symptom — whole multi-unit
+    buildings absent together, citywide — and let the City diagnose. No
+    speculation about leasehold/condo handling or ETL join logic, however
+    tempting the address clustering makes it.
+  - **The shipped site is UNAFFECTED** (built from `q7d6-ambg`, the complete
+    roll). This is a good-citizen report, not a fix we need. Full evidence:
+    `data/DATA.md` §0, `docs/SPEC_temporal.md` §0.1, `docs/AUDIT_LEDGER.md`
+    (2026-07-28 row).
+
+- [x] **T-86. The Services panel grouping was never checked on a phone.** Shipped
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-104.
+  2026-08-02 (PR #145). It added 2 group captions + 1 row, so the panel grew by
+  3 lines of shared DOM — and `CONTROLS_MATRIX.md` records that grouping drives
+  desktop AND mobile. Verified at 1280x800 and 1440x900 only.
+  - ~~⚠️ **A SECOND, LARGER thing now needs the same check: the Services HOOD
+    PANEL**~~ — ✅ **TRACK MEASURED 2026-09-17 (S169), AND THE PREDICTED FAILURE
+    IS FALSIFIED.** The layout claim re-verified in code first: the bar row is a
+    3-column flex, 82px label / `flex:1` track / 40px percentage, gap 7px —
+    but in **`web/styles.css:724-728`**, not `index.html`. ⚠️ **The track does
+    not collapse on a phone; it is WIDEST there.** Desktop pins the panel to a
+    fixed ~300px row, while on a phone it spans the viewport:
+
+    | viewport | row | **track** | vs 1400px control |
+    |---|---|---|---|
+    | 1400 (control) | 300 | **164.0** | — |
+    | 390 | 346 | **210.0** | **128%** |
+    | 360 | 316 | **180.0** | 110% |
+    | 320 | 276 | **140.0** | 85% |
+
+    All four cost drivers, `hasTouch`/`isMobile`, panel open on DOWNTOWN,
+    preconditions asserted (driver reached, single service checked, bars
+    present) and the row width reconstructed from its three columns to 0.00px
+    drift at every cell. Probe: `tools/profiling/probe-svcrow-track.js`.
+    ⚠️ **The 1400px control is what makes this readable** — a probe reporting
+    thin tracks everywhere would be indistinguishable from a broken one.
+    ⚠️ **The worry was aimed at the wrong axis.** Bar legibility here is driven
+    by the VALUE, not the viewport: at the narrowest track a nonzero fill is
+    sub-pixel for **21.2% of hoods on bike ops** (86/406), 6.9% roads ops, 1.2%
+    roads lifecycle, 0.5% transit — and widening to the 390px track only moves
+    bike to 15.0%. Separately, **24 rows print a literal `0.0%` for a nonzero
+    value** (17 of them bike), which is `index.html`'s own "reads as free rather
+    than small" comment recurring one order of magnitude down. **Recorded, NOT
+    fixed** — `fmtSvcRatio` is reader-facing wording, so it is a
+    `COPY_DECISIONS.md` call, not a silent edit.
+  - ~~A probe at 390/360/320 px returned **all zeros**~~ — **the zeros were the
+    probe's fault, resolved 2026-08-03.** `#optpanel` carries `.folded` by
+    default at ≤640px, so its rows have no layout box; remove the class first
+    and everything measures. (The item already recorded this cause for the
+    S74 left-edge work — it just wasn't applied here.)
+  - ✅ **NO OVERFLOW, measured 2026-08-03** at 390/360/320 px with
+    `hasTouch`/`isMobile`, Services active, the pod **unfolded**, and the panel
+    at its **worst case — 10 visible rows and 3 captions**, i.e. after Stage 2
+    added a caption and three more rows:
+
+    | width | `#controls` | `#services` h | clearance to `#botleft` |
+    |---|---|---|---|
+    | 390 | l=8 r=382 | 230 | 235px |
+    | 360 | l=8 r=352 | 230 | 206px |
+    | 320 | l=8 r=312 | 244 | 178px |
+
+    Nothing clips left, nothing overflows right, nothing falls below the fold.
+    Headless Chromium measures text **wider** than the real font stack (quirk
+    y), so a no-clip result there errs safe.
+  - **STILL NEEDS CONFIRMATION:** real device, actual touch interaction with the
+    rows (the probe drives `.click()`, which bypasses `pointer-events` — the
+    standing verify-script caveat), and the **folded default** state, which is
+    what a phone user actually meets first.
+  - Read `docs/MOBILE_USABILITY.md` first; keep the CONFIRMED /
+    NEEDS-CONFIRMATION split honest.
+
+- [x] **T-91. `verify-peek.js` IS FLAKY UNDER PARALLEL LOAD — reproduce before acting on a red.**
+  CLOSED 2026-12-30 (S331, backlog triage): a caution, not a task. Run verify scripts one at a time (`CLAUDE.md`).
+  ✅ **RE-VERIFIED ACCURATE 2026-09-17 (S168): 3/3 green alone, 38 checks each
+  run.** The item stands exactly as written; nothing to change.
+  ⚠️ **AND THE LOAD SOURCE WAS SITTING RIGHT THERE.** Before running it, an
+  orphaned `python3 -m http.server 8947` was found **28h50m old, from a DEAD
+  session** (S165's scratchpad, 2026-09-16 01:34), still serving that session's
+  **stale** `_site` build — with its launching bash also hung. Killed by explicit
+  PID (never `pkill -f`, which shoots its own shell). ⚠️ **This is a RECURRENCE:
+  S152 verified the previous pair of stale servers GONE and the class was treated
+  as closed.** They come back per-session, so *check* rather than *assume* — a
+  stale server answering on a port is both the load that reddens this script and
+  a silent way to measure the wrong build.
+  Found 2026-08-12 running the 33-script sweep: it reported
+  `touch: panel open via CARD -- another hood peeks, panel closes`. Re-run while
+  the sweep was still competing for CPU it failed **differently**
+  (`first tap PEEKS, panel stays shut`, `peek=null`); run three times on an idle
+  box it passes **3/3 with zero failures**. Two distinct failure modes under load
+  and none without it — the touch-interaction timings are the suspect, not the
+  app. ⚠️ **Cost about an hour of diagnosis** (a worktree at the pre-change commit
+  and a second server on :8778) before the load hypothesis was confirmed, so the
+  cheap first move is to re-run it alone.
+  - ⚠️ **The sweep HARNESS produced three separate wrong answers the same day**,
+    and all three read as green or as a real failure: a grep pattern that matched
+    neither of two crash signatures (reporting ~31 crashed scripts as PASSING);
+    a `grep -c green` tail that discarded every RED line; and a URL-fallback that
+    triggered on `expected string, got undefined` but not on `verify-smoke.js`'s
+    `usage:` message, so that script silently ran without its URL and was scored
+    RED with an empty reason. **Nearly every verify script REQUIRES a bare URL
+    argument** — `verify-deviation.js` is the exception, it defaults its own.
+  - Not a blocker, and not the two known-red scripts (`verify-nonres-revenue.js`,
+    `verify-revenue-panel.js`), which are separate and still open above.
+
+- [x] **T-96. ⚠️ DATA VINTAGE: a local `python main.py` REGENERATES THE MAP FROM STALE
+  RAW DATA — do not commit the result** (found 2026-08-01). ⚠️ **BOTH DATES
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-93.
+  BELOW WERE ~2 MONTHS STALE — re-measured 2026-09-17 (S168): `data/raw/` is
+  **2026-09-03**, not 2026-07-06, and the last committed auto-refresh is
+  **2026-09-14**, not 2026-07-27. The hazard is UNCHANGED and still live — local
+  raw is 11 days behind what the site ships — but it is now a days-wide gap, not
+  a three-week one, and ⚠️ **the 1,896 figure was measured against the OLD gap
+  and has NOT been re-derived**; do not quote it as the current blast radius.**
+  Regenerating locally and committing silently ROLLS THE SITE BACK — measured
+  2026-08-01 against the then-current gap: **1,896 pre-existing values changed**
+  across 406 features on a run that was only supposed to ADD columns.
+  - **What to do instead:** commit pipeline code only and let the weekly refresh
+    add the columns, or run `scripts/download_data.py` first if the data really
+    should roll. ⚠️ **For local UI work, `--geojson-out /tmp/x.geojson` is NOT
+    enough** — corrected 2026-08-07; this line used to recommend it on its own.
+    The flag redirects only the main GeoJSON, and a full run still writes
+    `roads.geojson`, `zoning.geojson`, `value_grid.json`, `dev_grid.json` and
+    `temporal.json` into `web/data/` (measured 2026-08-03 — see the
+    `--geojson-out` item above, which exists to say so). **The mitigation that
+    actually works is `git checkout -- web/data/` after any local `main.py`.**
+  - **Consequence to watch:** phase 2's UI columns are ABSENT from the served
+    geojson until the next auto-refresh runs. The UI must degrade cleanly when
+    they are missing (the house pattern), or the site breaks in the gap.
+
+- [x] **T-97. ▶ `data/DATA.md` §1 "Tax-exempt flag" WAS FALSE — exempt institutional
+  land IS on the taxable roll, ~$5.6B of it. CORRECTED 2026-08-07; only sub-item
+  (3) is still open.** Opened 2026-08-07.
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-133.
+  The West Meadowlark investigation asked whether its hospital parcel was
+  anomalous. **It is not** — and answering that exposed a much larger stale
+  premise.
+  - ⚠️ **SUPERSEDED FRAMING, 2026-08-07 (later the same day): "is it supposed to
+    be taxable?" WAS THE WRONG QUESTION — it always was.** Misericordia has been
+    continuously assessed **2012–2025** as account `10095840` (~$200–260M, always
+    WEST MEADOWLARK PARK, always COMMERCIAL). It was **renumbered** to
+    `11495573` and was simply **absent from the published current roll** during
+    the changeover. ⚠️ **So the map UNDERSTATED West Meadowlark before 2026-08-03
+    by ~$250M of assessed value / ~$6M/yr — the +130% was the CORRECTION, not
+    the defect.** `$4.63M` was the wrong number; `$10.63M` is right. See
+    `data/DATA.md` "Tax-exempt flag" and `tools/audit_roll_continuity.py`.
+  - **`DATA.md` §1's "Tax-exempt flag" note used to say:** *"tax-exempt institutional land (Legislature, schools,
+    hospitals, City property) is **absent from the taxable roll entirely**, not
+    flagged or zeroed"*, listing `AJ/PU/UI/UF` as exempt-proxy zones. **Measured
+    against the roll, that is wrong.** Every major hospital is on it and was
+    already there in the Jul-6 snapshot:
+
+    | account | site | assessed | zone |
+    |---|---|---|---|
+    | `11495590` | Royal Alexandra (10520 Kingsway) | $273,762,000 | UF |
+    | `11495573` | **Misericordia (16940 87 Ave)** — **the ONLY one absent on Jul-6** | $247,780,500 | UF |
+    | `11495606` | Grey Nuns (1100 Youville W) | $196,900,000 | UF |
+    | `11495587` | Cross Cancer (11560 University) | $68,062,000 | AJ |
+    | `11495614` / `11495565` / `9996778` | U of A campus | $577M / $438M / $431M | AJ |
+
+  - **Full spatial join of the roll against `zoning.geojson`: 2,254 parcels on
+    AJ/PU/UI/UF zoning carry $5,622,058,000 of assessed value, which our
+    pipeline turns into ~$125.4M/yr of modelled levy — 4.6% of the $2.71B
+    citywide served total.** Concentrated: UNIVERSITY OF ALBERTA alone is
+    $45.5M/yr across 36 parcels, then SPRUCE AVENUE $9.1M, CENTRAL MCDOUGALL
+    $8.5M, DOWNTOWN $7.5M.
+  - ⚠️ **So West Meadowlark's $6.0M was never the story — it is 5% of a
+    pre-existing exposure that has been in every published number all along.**
+    The +130% simply moved one hood into a state ~40 others were already in.
+  - ⚠️ **What is NOT established, and must not be asserted either way:** being on
+    the assessment roll with an assessed value is **not** the same as being
+    levied. This dataset publishes assessments and a `Tax Class`; it does not
+    state exemption status, and Alberta assesses some exempt property. Our
+    pipeline applies mill rates to every record on the roll. **The open question
+    is whether that is the right thing to do for these 2,254 parcels** — not
+    whether the data is corrupt.
+  - ✅ **(1) `DATA.md` CORRECTED 2026-08-07** — the "Tax-exempt flag" note now
+    carries the measured split (present: hospitals, U of A campus; absent: the
+    Legislature, 0 rows at 10800 97 AVENUE NW) and the per-zone table. The old
+    claim is quoted and marked retracted rather than deleted, and the Known
+    Quirks bullet that repeated it is fixed.
+  - ✅ **(2) THE TWO ARTIFACTS SURVIVE — re-run 2026-08-07, numbers UNCHANGED,
+    and this is the useful part.** `tools/audit_exempt_institutional.py`
+    *measures* the taxable footprint on institutional zoning and subtracts it,
+    rather than assuming there is none — so land that IS taxed is counted as
+    taxed and correctly excluded from `exempt_inst_acres`. **The method never
+    used the false premise; only the docstring's motivating sentence did.** The
+    fresh run reproduces every published figure exactly (U of A: 145 exempt acres
+    of 253 institutional, ×2.0 lift, $15.2M/lot-acre, $2.242B on 47 accounts).
+    Premise sentences corrected in both files; ⚠️ **both now say DO NOT "fix" the
+    method on account of the retraction.** `ANALYSIS_BACKLOG.md` §7's conclusions
+    ride on those same numbers and therefore also stand.
+  - ⚠️ **(3) OPEN AND IT IS THE ONLY THING LEFT: should the revenue model treat
+    AJ/PU/UI/UF differently at all?** We apply mill rates to every record on the
+    roll, which produces the ~$125.4M/yr above. Whether the City actually levies
+    those parcels is **not answerable from this dataset** — it publishes
+    assessments and a `Tax Class`, not exemption status. ⚠️ **This is a
+    public-number change and Peter's call, not a cleanup.** Needs an external
+    source on exemption status before it is even decidable.
+  - ✅ **(4) `docs/FINDINGS_revenue_scale.md` §4–5 RE-CHECKED AND CORRECTED
+    2026-08-08 — and it was NOT "narrative, not a computation others cite".**
+    This item said so, and ranked it lowest. ⚠️ **It was cited by a
+    USER-FACING STRING that had been LIVE on the site**: the revenue-mix panel
+    printed *"Tax-exempt land is not on the roll, so it is absent from every
+    share above"*, with a code comment pointing at §4-5 as its authority. The
+    retracted premise was **published**, not merely written down, and it
+    **pointed the wrong way** — it promised an understatement where the model
+    may be overstating. Fixed (PR #184, merged, **confirmed live in
+    production**: new string present, old string returns 0 hits). §4's
+    conclusion SURVIVED its own premise (measured, not assumed — same as
+    `audit_exempt_institutional.py`) and both files now warn against "fixing"
+    it; §5's direction was inverted. **The lesson worth keeping: "narrative"
+    was the wrong triage — nothing had checked whether prose was quoted by
+    code.**
+  - ✅ **(5) HOW THE $125.4M/yr MUST BE DESCRIBED — locked 2026-08-08.** It is
+    a **gross modelled** figure ("if every institutional/public-zoned parcel
+    were fully taxable"), **never** "revenue lost" or "foregone". ⚠️ The
+    direction of the error is **unknown, not merely unquantified**. Text in
+    `data/DATA.md`; `DECISIONS.md` 2026-08-08.
+  - ⚠️ **(6) GIPOT IS NOT A USABLE ANCHOR YET — three specific blockers.**
+    Offered as the one hard reference point ("$15.7M for 2021-22") and **not
+    written in**, because: (a) **the City publishes no dollar figure at all**,
+    only a percentage history — the $15.7M is unsourced and secondary
+    reporting says only "$15 million per year"; (b) **2021-22 sits inside the
+    2020–2024 window when Alberta paid 50%**, so any receipt from it reads
+    ~2× low as a tax equivalent (75% in 2019 and 2025, 100% from 2026); (c)
+    **GIPOT covers Government of Alberta property** — that universities and
+    hospitals fall outside it is *inference*, since the program page
+    enumerates no exclusions. All three recorded in `data/DATA.md`. **Drop the
+    number in once a primary source exists; do not publish it before.**
+
+- [x] **T-98. OPEN-DATA REQUEST (DRAFTED, NOT SENT): ask Edmonton to publish the
+  taxable/exempt liability code on `q7d6-ambg`.** Opened 2026-08-08.
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-76.
+  `docs/DRAFT_open_data_request_exemption_status.md`. **This is the only route
+  that resolves the AJ/UF/UI/PU question** — no public per-parcel exemption
+  source exists, confirmed.
+  - ▶ **SUPPORTING EVIDENCE IS NOW PUBLISHED (2026-08-26)** — a standalone
+    notebook demonstrating *why* the request is necessary rather than asserting
+    it: `notebooks/standalone/exemption_uncertainty.py` / `.ipynb`, served at
+    **`/notebooks/exemption-uncertainty.html`**. It proves the identification
+    failure by construction — two **disjoint** sets of apartment properties,
+    60 and 68 of them, each reproducing the same $3.49B aggregate to 100.0000%.
+    A sum does not determine its terms, so no amount of public data closes this.
+    ⚠️ **Still do NOT put the $125.4M in the message** (unchanged); the page
+    asserts nothing about any parcel and is safe to link.
+  - ⚠️ **One claim in the brief it came from is FALSE and is corrected in the
+    draft: Calgary does NOT publish exemption status as open data.** Verified
+    against the live schema of Calgary's `4bsw-nn7w` — 22 fields, **no
+    exempt/taxable flag**. Calgary discloses it on the **assessment notice**
+    only (*"Tax exemption status is noted on your assessment notice"*, verified
+    verbatim). Sending the stronger claim would be trivially checkable and
+    wrong.
+  - ✅ **THE ASSET / LIABILITY-CODE PARAGRAPH IS CONFIRMED — 2026-08-12, read in
+    the primary source, and it came back STRONGER than the draft claimed.** The
+    HTTP 520 was transient. *2025 Recording and Reporting Information for
+    Assessment Audit and Equalized Assessment Manual*, **Ministerial Order No.
+    MAG:016/25** (open.alberta.ca dataset `1718-1771`). The liability code's
+    seven components include a **Tax Code** already separating `T` taxable from
+    `E` *"assessable but exempt from taxation"*, and a **Tax Exemption Code**
+    that is *"mandatory in ASSET"* for **every** property *including taxable
+    ones* (`NAA`) — so there is no coverage gap to argue about. Appendix G names
+    our parcels by statute: `MGA362(1)(d)` university boards of governors,
+    `MGA362(1)(e)` hospital boards. Fallback paragraph retired; draft and
+    `DECISIONS.md` updated. ⚠️ **It does NOT tell us what Edmonton coded for any
+    parcel** — the $125.4M question is untouched, direction still unknown.
+  - ✅ **SUBMISSION CHANNEL FOUND — `opendata@edmonton.ca`, 2026-08-25.** Read
+    from the live portal itself (`https://data.edmonton.ca/`, the footer nav's
+    "Contact Us" → `mailto:opendata@edmonton.ca`) — primary source, not
+    inference. This is the right channel of the three that were listed: the ask
+    is *publish a field on dataset `q7d6-ambg`*, which is a portal/dataset
+    request, not a per-parcel assessment inquiry. **Assessment & Taxation Branch
+    is the escalation if Open Data bounces it**, not the first stop.
+    ⚠️ **Still NOT SENT — sending is Peter's call** (outward-facing, and it
+    speaks for the project).
+  - ⚠️ **THE "edmonton.ca IS UNREACHABLE FROM THE ORACLE BOX" BLOCKER WAS A
+    MIS-DIAGNOSIS — RETRACTED 2026-08-25.** This bullet used to read: *"No
+    submission channel is recorded in the repo, and `edmonton.ca` is
+    **unreachable from the Oracle box** (`000` on 2026-08-12 …). Needs a machine
+    that can reach `edmonton.ca`."* **The `000` was real; the cause was wrong,
+    and the wrong cause made a client-side problem look like a hardware one for
+    13 days.** Re-measured: DNS resolves (`35.190.75.248`), TCP connects, TLS
+    negotiates, and the server presents a **valid** cert (`CN=*.edmonton.ca`,
+    Entrust OV TLS Issuing RSA CA 2 → **Sectigo Public Server Authentication
+    Root R46**). The failure is local: this box's `ca-certificates-2023.2.60`
+    bundle (142 roots) **does not contain the Sectigo R46 root**, so curl
+    reports the chain-embedded root as `self signed certificate in certificate
+    chain`. Fetching with `certifi`'s bundle instead returns **200 / 61,938
+    bytes**. `www.edmonton.ca` deep paths 404 (their URL structure moved) — a
+    clean 404 is the host serving normally, not a block.
+    - **Workaround for any HTTPS fetch from this box:**
+      `ssl.create_default_context(cafile=certifi.where())` (or
+      `curl --cacert "$(.venv/bin/python -c 'import certifi;print(certifi.where())')"`).
+      Affects **any** host chaining to a post-2021 root, not just `edmonton.ca`.
+    - ⚠️ **Lesson (the `todo-can-lag-executed-work` pattern, sharper form):** the
+      symptom re-measured true and the blocker was *still* wrong. Re-measuring a
+      stale blocker means re-deriving its **cause**, not just re-confirming its
+      **symptom** — `000` is a client-side verdict, never evidence about the
+      remote host.
+  - **Keep separate from the `qi6a-xuwt` bug report** — that one asserts a
+    defect, this one requests a field. **Do not put the $125.4M in the
+    message**; it depends on the very question being asked.
+  - ⚠️ **Do NOT hand-flag individual parcels as exempt meanwhile** (Peter,
+    2026-08-08). No verified per-parcel source exists, and the worked examples
+    circulated for exactly that purpose were **all wrong** — see the `## Done`
+    line for the 2026-08-08 verification.
+
+- [x] **T-99. ▶▶ AN EXTERNAL LEVY ANCHOR EXISTS AFTER ALL — Alberta FIR Schedule MR.**
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-12.
+  Opened 2026-08-25. ⚠️ **FIRST-PASS, NOT AUDITED — do not publish any number
+  here until it is.**
+  - ⚠️ **CORRECTION 2026-08-25, same day: this item first said "OUR MODEL READS
+    +18.2% AGAINST IT" and that number was WRONG** — it compared our roll to FIR
+    **2025** when the roll is **2026** (item above). It is quoted here rather
+    than deleted because the error is instructive: an external anchor is only as
+    good as the year you align it to, and the mismatch is what exposed the
+    vintage drift. **Correct figures are below.**
+  - ⚠️ **The premise "no City-given total exists to check against" is FALSE.**
+    It was believed because `edmonton.ca` looked unreachable (that blocker is
+    retracted above) — but the anchor was never on `edmonton.ca` at all. It is
+    in the **same Alberta Municipal Affairs FIR workbooks
+    `scripts/fetch_fir_debt.py` already downloads** for the debt lens
+    (`data/DATA.md` §11). That script reads **one** sheet (`AA(1)-Debt`) of
+    **51**. Three of the others are `MR(1)-Tax Levy`, `MR(2)-Assessment`,
+    `MR(3)-Mill Rate`; `EA(1)-Assessment` is equalized assessment.
+  - **Edmonton (code `0098`), financial year 2025, Schedule MR — filed by the
+    City with the province:**
+
+    | | taxable assessment | municipal levy |
+    |---|---|---|
+    | Residential | $148,128,818,480 | $1,129,541,492 |
+    | Farmland | $59,062,724 | $450,377 |
+    | Non-Residential (incl. linear) | $42,291,523,823 | $1,024,423,352 |
+    | Machinery & Equipment | $768,976,453 | $0 |
+    | Other (annexed, vacant, …) | $17,087,204,280 | $142,984,457 |
+    | **TOTAL** | **$208,335,585,760** | **$2,297,399,678** |
+
+  - ✅ **MR(2) IS THE TAXABLE BASE BY CONSTRUCTION — verified, not assumed.**
+    `assessment × MR(3) rate` reproduces `MR(1)` levy to **±0.0000%** for
+    Residential, Farmland and Non-Residential. ✅ **And MR(3)'s rates match
+    `data/mill_rates.json` EXACTLY** (Residential `7.6254`, Non-Residential
+    `24.2229`) — our rate inputs are independently confirmed correct.
+  - ⚠️ **THE GAP, YEAR-ALIGNED (2026 roll vs FIR 2026, 2026 rates both sides).**
+    Ours **$238,448,551,458 assessed / $2,784,219,936 levy**; FIR 2026
+    **$224,199,394,806 / $2,509,075,991**. Gap **+$14.2B assessed (+6.4%)** and
+    **+$275.1M levy (+11.0%)**. ⚠️ **Vintage WAS a large part of the
+    explanation** — the same comparison mis-aligned to FIR 2025 read +14.5% /
+    +18.2%, so **roughly half the apparent discrepancy was the wrong year**, not
+    a modelling defect.
+  - **Where the residual concentrates — and it is NOT residential.** Against FIR
+    2026 by class: residential **+1.2%** (essentially matched), non-residential
+    **+20.6% / +$9.08B**, "other residential" vs FIR's "Other" **+21%**.
+    ⚠️ **This materially strengthens the institutional-exemption hypothesis**:
+    the $5.6B of AJ/UF/UI/PU assessment is now **62% of the non-residential
+    gap**, not the 19% of total that the mis-aligned comparison implied.
+    ⚠️ **The per-class rows are still not 1:1** (FIR's 5 buckets vs our 4) —
+    treat the residential fit as the reliable signal and the rest as a lead.
+  - ⚠️ **THIS DOES NOT RESOLVE THE INSTITUTIONAL QUESTION — IT RESIZES IT.**
+    Exempt institutional land is now the **leading** candidate for the
+    non-residential residual (62% of it) rather than a minor one, but 38% of
+    that gap is still unaccounted for. **The direction, however, is no longer
+    unknown for the aggregate: we are OVER, not under.** (Per-parcel direction
+    for any given institutional parcel is still unknown.)
+  - **Candidates checked, and what they were worth:**
+    - ❌ **Duplicate parcel records — RULED OUT.** 439,581 rows, 439,581 unique
+      account numbers, **zero** duplicated accounts.
+    - ❌ **Class-percentage apportionment — RULED OUT as a driver.** Slice
+      percentages sum to 100 on all but **80** rows (min 85%); mean 99.9996%.
+    - ✅ **Roll vintage — CONFIRMED, and it was about half of it** (item above).
+    - ✅ **Bucket mapping — RESOLVED from FIR's own headers + implied rates.**
+      `MR(2)` col [10] is *"Other (including annexed, vacant, total minimum
+      tax, etc.)"*, **not** "Other Residential" — but its **implied rate
+      `8.2872`** (levy ÷ assessment) sits within **1.0%** of our Other
+      Residential `8.2064`, and cols [5]/[7] reproduce `7.7419`/`25.2216`
+      exactly. Edmonton has no apartment slot in `MR`, so it files that
+      sub-class under [10]. **The economic pairing was right; the label was
+      not.** (Still inference, but rate-corroborated.)
+    - ✅ **Machinery & Equipment — RESOLVED, and it is a non-issue for levy.**
+      FIR assesses $759,582,941 at a **`0.0000` rate → $0 levy**. Edmonton
+      levies no municipal tax on M&E, so it cannot contribute to the levy gap;
+      it makes our *assessment* base look $759.6M **smaller**, not larger.
+  - ✅ **WHERE THE NON-RESIDENTIAL GAP PHYSICALLY SITS — spatial join run
+    2026-08-25, and one zone code closes most of it.** `gpd.sjoin` of all
+    439,581 parcels against `zoning.geojson` (439,573 matched, 8 unplaced):
+
+    | exempt-candidate zones | non-res assessed | share of the $9.08B gap |
+    |---|---|---|
+    | AJ/UF/UI/PU (the old proxy) | $5,199,452,500 | 57% |
+    | **+ PS** | **$8,681,376,500** | **96%** |
+
+    ⚠️ **`PS` is "Parks and Services" and was NEVER in the four-zone proxy** —
+    991 parcels, $3.48B. The City's own `description` field names the set:
+    `AJ` Alternative Jurisdiction, `UF` Urban Facilities, `UI` Urban
+    Institution, `PU` Public Utility, `PS` Parks and Services. **96% of the
+    non-residential gap coincides with public/institutional/parks zoning.**
+    ⚠️ **Coincidence in a zone is NOT proof of exemption** — this is
+    correlational, and `UF`/`PU` include privately-owned facilities
+    (`data/DATA.md`). But it is a far tighter fit than anything before it.
+  - ⚠️ **THE APARTMENT GAP IS A DIFFERENT ANIMAL AND THE ZONING PROXY IS BLIND
+    TO IT.** Only **13%** ($515,535,000) of the $4.00B "Other Residential" gap
+    sits on exempt-candidate zoning; the rest is on ordinary `RM`/`RS`/`DC2`
+    residential zoning. **Consistent with use-based exemptions the zoning proxy
+    structurally cannot see** — seniors' housing, non-profit and social housing
+    are exempt by *use* under MGA 362, not by zone. **A zone-based method has
+    hit its ceiling here; this bucket needs a different instrument.**
+  - ⬜ **Still open:** whether the City apportions where we bill 100% of
+    assessed value; the residential +1.2% / $1.90B residual; and the 4% of the
+    non-res gap outside the five zones.
+
+- [x] **T-100. ▶ WHO IS MISSING FROM THE CURRENT ROLL RIGHT NOW? — 1,531 parcels /
+  $1.11B with no current-roll match (2026-10-10; was 1,457 / $1.07B on 08-30).** Opened 2026-08-07 from
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-1.
+  `tools/audit_roll_continuity.py` (historical 2024 vs the live roll, matched by
+  **position** within 5 m so renumbering / re-addressing / hood renames do not
+  register). 168 of them are over $1M, totalling **$856M**. Largest: EDMONTON
+  SOUTH CENTRAL `10884618` $38.4M, WOODCROFT `1012137` $37.7M, GRANVILLE
+  `10501062` $33.8M.
+  - ⚠️ **THESE FIGURES REPLACE 1,534 / $1.62B — AND SO DO THE EXAMPLES.**
+    Re-measured 2026-08-30 (second observation, below). **The three parcels this
+    item used to name as its largest cases — MILL WOODS TOWN CENTRE `9980213`
+    $69.0M, YELLOWHEAD CORRIDOR WEST `10275721` $60.5M, SOUTHEAST INDUSTRIAL
+    `9985679` $53.5M — were never missing.** All three sit on the current roll
+    under their original account numbers. Do not cite them.
+  - **The per-parcel list is now committed** —
+    `data/roll_continuity_candidates_2026-08-30.csv` (1,578 rows, `acquitted`
+    column). ⚠️ **Diff the next run against this file**, and pass `--out`; the
+    reason this item stalled three times is that only the headline count ever
+    survived a run.
+  - **Why it matters:** every one of these is a potential Misericordia — a
+    property still assessed but absent from the published current roll, whose
+    neighbourhood is **understated on the live map** for as long as the gap
+    lasts. That is a silent revenue-side error with no guard behind it before
+    the fact (`check_revenue_deltas.py` only catches the *return*).
+  - ⚠️ **CANDIDATES, NOT VERDICTS.** Demolitions, subdivisions and
+    consolidations legitimately have no 1:1 successor and are in this list. The
+    audit cannot tell those apart, and **one run cannot distinguish a transient
+    renumber gap from a permanent removal** — that needs a second run later.
+  - **Next step is cheap and decisive: RE-RUN IT and diff.** Anything that
+    reappears was a transient gap (and its hood was understated meanwhile);
+    anything still absent months later is a real removal. Nothing else about
+    this item can be settled without that second observation.
+  - ✅ **SECOND OBSERVATION DONE 2026-08-30** (first attempted 2026-08-09, when
+    the roll had not moved). Roll republished: **439,634** rows against the
+    439,631 baseline — **+3 net**, yet the candidate set moved by 44, so a tiny
+    row delta hides real churn. ⚠️ **Do not use the row count to decide the
+    answer can't have changed** — only to decide whether the source moved at all.
+    - **What the diff CANNOT say:** nothing persisted the 2026-08-07 per-parcel
+      list, so transient-vs-permanent is still unseparated. Fixed forward — the
+      list is committed now.
+  - ⚠️ **THE BIG FINDING IS A FALSE-POSITIVE CLASS, NOT THE DELTA.** Position
+    matched 1,578 as unmatched; **121 of them ($592M — 35.6% of the value at
+    risk) carry an account number still on the current roll.** They never left,
+    they were recentroided past the 5 m tolerance. Verified against account
+    reuse: 121/121 resolve to a plausible same-property current record (104
+    identical hood, 17 boundary/rename churn like `CHAPPELLE` → `CHAPPELLE
+    AREA`). The tool now runs an **acquittal pass**.
+    - ⚠️ **DO NOT WIDEN `--tolerance-m` TO "FIX" THIS.** The acquitted moved a
+      **median 58 m, max 559 m**; at 25 m only 30 of 121 come back, and a
+      tolerance that wide starts matching the *neighbouring* parcel — trading a
+      visible false positive for a silent false negative. The 5 m figure came
+      from a **four-hospital sample** (0.6–1.6 m) that does not generalize to
+      large commercial parcels.
+    - **Why an identifier is allowed here** after `DECISIONS.md` 2026-08-07 said
+      never to match on one: matching **on** an identifier creates false
+      negatives (they all churn), but using one only to **acquit** can only
+      remove false positives. The asymmetry is the licence.
+  - ⚠️ **$1.07B IS STILL AN UPPER BOUND.** A parcel that both renumbered *and*
+    recentroided past 5 m is a false positive the acquittal cannot see. Every one
+    of the 1,457 has *some* current parcel within 427 m (median 36 m), so
+    distance alone acquits no more of them.
+  - **Running it again:**
+    - **Readiness test before spending a run:** fetch the current roll and
+      compare its row count to the baseline. Identical → the source has not
+      moved and the answer cannot have changed.
+    - ⚠️ **`--cache-dir` DEFAULTS TO `/tmp/roll_continuity` AND A WARM CACHE
+      MAKES THE "RE-RUN" A REPLAY.** The first 2026-08-09 attempt reproduced
+      1,534 / $1.62B off 45-hour-old files and read as a real null result. The
+      tool now logs `CACHE HIT` at WARNING with the file's age — **but pass a
+      fresh `--cache-dir` anyway.** A prescribed "just re-run it" that silently
+      replays its own first answer is the third time this item's stated next
+      step has not survived contact.
+    - **Also measured, and not what the audit uses:** the local
+      `data/raw/` snapshot was **439,685** rows (2026-07-06) against the API's
+      **439,631** — the roll *shrank* by 54 accounts. Irrelevant to this tool,
+      which fetches from Socrata directly, but it means a local
+      `download_data.py` does **nothing** for this item. Do not repeat that.
+  - ⚠️ **Do not report this upstream yet — and the second run STRENGTHENED that.**
+    0.34% of parcels is within the range ordinary demolition/subdivision could
+    explain, and we still have **no baseline for how much of it is normal** —
+    unlike the `qi6a-xuwt` gap, which was measured against a control. A report
+    sent on 2026-08-07's figures would have named three parcels that were on the
+    roll the whole time.
+  - **What would actually settle it, now that a baseline list exists:** diff the
+    next observation against `data/roll_continuity_candidates_2026-08-30.csv`.
+    A candidate that has reappeared was a transient gap (and its hood was
+    understated meanwhile); one still absent months later is a real removal.
+    That split is the reportable finding — the raw count never was.
+  - ✅ **THIRD OBSERVATION DONE 2026-10-10 (S224) — the split is ~all permanent,
+    and "permanent" turned out not to mean "dropout".** Fresh `--cache-dir`;
+    roll **439,696** rows vs 439,634 on 08-30 (+62 net). 1,655 position-unmatched,
+    124 acquitted, **1,531 candidates / $1.11B**. New baseline:
+    `data/roll_continuity_candidates_2026-10-10.csv`.
+    - **Of the 1,457 from 08-30: 1,454 ($1.071B) are still absent; 3 ($1.2M) left
+      the list, and none of the 3 reappeared.** Each is a ~$414k lot in LAURIER
+      HEIGHTS / MCKERNAN / MALMO PLAINS now matched within 5 m by a NEW
+      `114xxxxx` account — a demolished house replaced by an infill build. **Zero
+      transient renumber gaps** in six weeks.
+    - **77 new candidates ($38.0M)**, parcels that matched on 08-30 and have since
+      left the roll: BOYLE STREET 36, STRATHEARN 12 (incl. `8373201` $12.0M),
+      KENILWORTH 5, three consecutive WEIR INDUSTRIAL accounts (`9993619`–`21`,
+      a consolidation shape).
+    - **Rough shape of the 1,454 still absent**, by the nearest current account
+      that is NOT on the historical 2024 roll (16,954 such accounts): **246
+      ($284M) have one within 25 m**, 235 ($327M) within 25–100 m, **973 ($460M)
+      none within 100 m**. A new account at the spot reads as
+      redevelopment/subdivision; none nearby is consolidation into an existing
+      account or a real absence, which this audit cannot tell apart.
+    - ⚠️ **What it means:** "still absent" was supposed to mark a real removal,
+      but demolition is permanent too, so persistence convicts nothing. The
+      reportable shape — a property briefly absent while still assessed — **did
+      not occur once in this window**. Misericordia stays a single proven case.
+  - ⚠️ **Do NOT "fix" this by dropping the parcels.** We apply published rates to
+    the published roll; silently excluding records the City published is the
+    exact silent-correctness failure the guards exist to prevent.
+  - **Not an Open Data bug report.** Nothing here suggests the City's roll is
+    wrong — the earlier framing assumed a defect and the evidence does not
+    support one. Keep this separate from the `qi6a-xuwt` item.
+
+- [x] **T-101. PETER'S CALL: wire roll-continuity into `refresh.yml` as a SECOND
+  guard?** Opened 2026-08-07 (S101 — it existed only in S100's session summary
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-1.
+  and would have evaporated on the next `/clear`).
+  - **What it would catch that nothing else does:** `check_revenue_deltas.py`
+    only fires when a missing property **returns** (the +130% correction).
+    Nothing fires while a hood is understated, which is the whole window in
+    which the map is wrong. A roll-continuity step would catch the *departure*.
+  - **What changed in its favour:** the churn baseline now exists — accounts
+    vanish at **0.15–0.37%/yr**, spiking to **0.91% (3,893 accounts)** in
+    2023→24 — so this is a measured standing property of the data, not a hunch.
+    That makes it more defensible than when it was first floated.
+  - **What argues against:** it adds a **second issue-filing channel** on top of
+    `revenue-delta`, and ⚠️ **the audit itself cannot separate a transient
+    renumber gap from a permanent removal in one run** — so a CI version would
+    file issues it cannot adjudicate. **Settle the 1,457-parcel item above
+    first**; a diff against its committed baseline is what tells us the base
+    rate. ⚠️ **The 2026-08-30 run sharpened this argument, not softened it:** a
+    third of the value it reported was parcels that never left the roll, so a CI
+    version wired up before the false-positive class was understood would have
+    filed issues about parcels sitting on the roll the whole time.
+  - If built, it must follow the existing guard's shape: **warn-not-fail, always
+    exit 0, run BEFORE the commit step** or its baseline becomes the new data.
+
+- [x] **T-105. PARKED: Regional comparison lens (St. Albert / Strathcona; Phase 2,
+  not November scope).** ⚠️ **MOVED TO A SIBLING REPO 2026-09-18** —
+  CLOSED 2026-12-30 (S331, backlog triage): moved to `alberta-regional-viz`. The St. Albert data limit stands (`docs/DECISIONS.md` 2026-07-17).
+  `github.com/PeterFriedrich/alberta-regional-viz` (private; local
+  `/home/opc/alberta-regional-viz`), instantiated from
+  `cc-data-project-template`. Its `docs/SCOPE_candidates.md` carries both
+  tracks (this per-parcel one and `SPEC_industrial.md` Track B) and the open
+  decisions. **Do not build the lens here**; this item stays only so the
+  no-redo rule and the licensing warning below remain visible in this repo.
+  Spike complete (PR #69, `docs/SPIKE_regional_lens.md` — read it first). Feasible in principle but blocked on: (a) **St. Albert
+  licensing** — the LandScape REST service is not a catalogued open dataset
+  and its bulk-query-ability is likely incidental, not licensed; needs direct
+  confirmation from the City before any raw-data use; (b) Strathcona
+  multi-unit dedup rule unsolved; (c) output design undecided beyond
+  "citywide aggregate chart is the safe/realistic scope". **Do not commit
+  St. Albert per-parcel data to the public repo under any circumstances until
+  (a) is resolved.** (Strathcona licensing is clean: OGL-Alberta via
+  catalogued open-data hub datasets.)
+
+- [x] **T-107. PUBLIC RELEASE PREP (NEW 2026-07-09 — scope + rationale in
+  `docs/PLAN_public_release.md`; read it before working these).** An external
+  CLOSED 2026-12-30 (S331, backlog triage): its live children moved to T-147 and T-109 D2.
+  prioritization memo was intaken and reconciled: its build list (WEM/condo fix,
+  roads, set-aside, fire, stormwater) is **already shipped or closed** — see the
+  plan's reconciliation table. What remains is presentation-layer credibility +
+  ops hardening. Release scope locked: everything live stays in; transit/
+  recreation/franchise-display stay out. *(AMENDED 2026-07-11, Peter: the
+  transit lens is IN — built as the fourth service; see the service-layers
+  item below. Recreation + franchise-display still out.)* Items, ranked:
+  - _5 closed sub-items moved to `docs/TODO_archive.md` § "Closed sub-items lifted out of still-open parents" (2026-09-16) — they shipped; nothing open was moved._
+  - [x] ~~P2.3 Security/PII checklist pass~~ — done 2026-07-09 (Session 33,
+    Fable audit): all boxes ticked/dated with evidence; scope updated to the
+    Phase-2 static-site + CI surface. **Findings logged, not fixed** — see
+    `docs/security-audit.md` "Findings — 2026-07-09" (S1–S6). Follow-ups:
+    - [x] ~~**P2.3a Apply S1** (Medium): vendor maplibre-gl@4.7.1 + deck.gl@9.0.38~~
+      DONE 2026-07-12 — vendored all three files into `web/vendor/`
+      (`maplibre-gl-4.7.1.{js,css}`, `deck.gl-9.0.38.min.js`), `web/index.html`
+      points at local copies (no CDN ref remains). Cross-verified vs jsdelivr,
+      hashes in `web/vendor/README.md`; basemap is `sources:{}` so zero external
+      runtime deps. verify-transit.js 24/24 against the vendored build. See
+      security-audit.md S1 RESOLVED. (Branch `vendor/js-libs`, PR #40 merged.)
+    - [x] **P2.3b Apply S3 + S4** (2026-07-12): S3 — added `esc()` helper and
+      applied it to `neighbourhood_name` + `set_aside_reason` in `tooltipFor`
+      (`web/index.html`); verify 24/24. S4 — SHA-pinned all four actions in
+      `refresh.yml` (release version in trailing comment). Both → RESOLVED in
+      `docs/security-audit.md`. Dependabot auto-bump left out (owner's call).
+    - [x] **P2.3c S5 hygiene** (2026-07-12): bumped the 5 dev-freeze pins
+      (tornado→6.5.7/bleach→6.4.0/soupsieve→2.8.4/jupyter_server→2.20.0/
+      jupyterlab→4.5.9) + a 6th newer CVE found at fix time (mistune→3.3.0);
+      `pip-audit -r requirements.txt` now clean. Added a **non-blocking**
+      `pip-audit -r requirements-ci.txt` step to `refresh.yml`. → RESOLVED in
+      `docs/security-audit.md` S5.
+    - [x] (now T-147) **P2.3d S2** — owner-only content decision, see security-audit.md S2.
+  - [x] (now T-147) **P2.5 Doc-drift fixes** (from the 2026-07-09 architecture
+    reconciliation — six items listed in `docs/ARCHITECTURE.md` "Reconciliation
+    notes"; no behavioural drift, docs lagging build only). Includes verifying
+    the approximate Phase-1 dates in the new `docs/DECISIONS.md` index.
+  - [x] (now T-109 D2) **P3 Decoteau/HHR/Riverview IIMP annotation** (= the existing item
+    below; laptop-only) — the OIC-reconciliation credibility anchor; wanted
+    before wider outreach, not gating a soft link.
+  Platform question RESOLVED (Peter, 2026-07-09): **no new hosting, no new
+  engineering** — release ships on the existing Pages deployment, nothing new
+  gets built pre-release (plan §2).
+
+- [x] **T-108. Decoteau / Horse Hill / Riverview capital & debt annotation (NEW 2026-07-08).**
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-109.
+  A **citation/annotation layer, NOT a new spatial cost lens**, covering the three
+  greenfield growth areas analyzed in the City's IIMP (Integrated Infrastructure
+  Management Plan) — a 39-year capital pro forma (developer capital + muni/provincial
+  capital + O&M + lifecycle renewal, amortized vs projected tax revenue). This is a
+  **fundamentally different unit of analysis** than the citywide recurring-cost map
+  (which deliberately excludes capital construction cost). Why now: IIMP is the closest
+  existing precedent to the **OIC** (operating-impact-of-capital) accounting the City is
+  introducing for the **2027–2030 zero-based budget cycle** — citing it well anchors the
+  tool's credibility without rebuilding a citywide capital/debt model we have no data for.
+  **Scope (locked — do NOT deviate without flagging):**
+  - Click→panel annotation (⚠️ **STALE BLOCKER, corrected 2026-09-16: the pinned
+    panel SHIPPED** — `applyHoodMode` / `#hoodmode-btn`, and the temporal,
+    services and development lenses all have one. "No sidebar exists" was true
+    2026-07-08 and is not now; design against the existing panel) on **three
+    specific named hoods only**, clearly labeled as a
+    different methodology (multi-decade capital pro forma) from the revenue-per-acre /
+    recurring-cost map.
+  - **Do NOT** merge these figures into the citywide colour layer, the roads lens, the
+    utilities lenses, or any recurring-cost calc; **do NOT** interpolate/extrapolate
+    capital-debt cost to other hoods. Only these three growth areas have a published IIMP
+    analysis — citywide capital-cost data at this fidelity doesn't exist.
+  - Neutral/descriptive framing per project convention: state the IIMP's own projected
+    figures + time horizon, don't editorialize.
+  **Build:**
+  1. Pin Decoteau, Horse Hill, Riverview boundaries in the existing hood boundary file.
+  2. Attach a data **annotation (not a computed layer)**: developer capital, muni/provincial
+     capital (~$369M piece), build-out horizon, revenue-vs-cost gap — all as stated in the
+     source, with explicit citation + "as of" date.
+  3. Surface as a click-through popup / footnote-style panel — **NOT** a toggle affecting
+     the main colour ramp.
+  **Sources — VERIFIED 2026-07-15 (laptop), research half DONE.**
+  - **PRIMARY: Report CR_2705, "IIMP – Cumulative Impacts," March 22 2016** (+ 20-pg
+    Attachment 1). **Every figure verified against the primary tables** — see
+    `docs/FINDINGS_iimp_growth_areas.md`: developer $3.806B (Drainage $2.351B +
+    Transportation $1.455B); City/Province $1.362B (full 8-line Table 3 breakdown
+    confirmed); ~$1.4B 50-yr cumulative shortfall (**distinct** from the $1.362B
+    capital — do NOT conflate, both ~$1.4B by coincidence); areas Decoteau 1,960 ha/
+    74,565/39yr, Horse Hill 2,793 ha/70,038/36yr, Riverview 1,435 ha/50,422/30yr;
+    combined pop 195,025. All **2016$, projections at build-out, "received for
+    information"**. PDFs saved `data/raw/iimp/` (gitignored). doniveson.ca archive
+    reachable from Oracle too, so the BUILD (D2) is not laptop-gated.
+  - **Currency check done:** the 2016 IIMP is NOT superseded per-area — the new
+    CIO/OIO framework (2027–2030 budget) is a citywide 10-yr capital outlook, not a
+    per-growth-area pro forma. Cite 2016 IIMP, date-stamped. → build = ticket D2.
+  - 2016 Global News coverage (already in project research) as secondary corroboration —
+    primary report should supersede it for exact figures.
+  - Off-site levy bylaw + capital financing policy — how the ~$369M muni/provincial piece
+    was financed (debt vs levy vs grant); that's the "debt" component specifically.
+  - City annual financial statements / debt management reports — actual debt-servicing
+    cost + interest rates for the relevant financing period, IF we want real debt-service
+    cost rather than just capital outlay.
+  - Infrastructure committee **mid-2026 OIC presentation** (already in project context) —
+    check whether it re-presents/updates the three areas' figures under the new OIC
+    framework; if so, cite that instead of the 2016 analysis.
+  **Non-goals:** no citywide capital-cost-per-hood dataset this pass; no blending into any
+  recurring-cost lens.
+
+- [x] **T-111. Views & lenses follow-ons — its own three asks are all DONE (verified
+  2026-09-16), but this stays OPEN because live work is nested under it**
+  CLOSED 2026-12-30 (S331, backlog triage): its live children moved to T-145 and T-146.
+  (utility cost lenses, the deferred Rider T question) — closing it would
+  archive that work out of sight, which `tools/todo_archive.py` refused to do.
+  ⚠️ The first ask has since been UNDONE — see its note.
+  Three asks on top of the then-shipped Money | Roads | Ratio views:
+  - _1 closed sub-item moved to `docs/TODO_archive.md` § "Closed sub-items lifted out of still-open parents" (2026-09-16) — they shipped; nothing open was moved._
+  - [x] **More service layers — DONE (verified 2026-09-16: `roads`, `fire`,
+    `water`, `storm`, `transit`, `bike` all ship in `METRICS`, each with a
+    `src/load_*.py`).** Each needed its
+    own SPEC_services section (dataset, filters, locked decisions), a
+    per-hood supply column, and a slim web export.
+    - [x] ~~**Transit lens**~~ — BUILT 2026-07-11 (Peter's call, AMENDS the
+      2026-07-09 release-scope lock that kept transit out): mean-weekday
+      scheduled GTFS stop-events/acre (`transit_dep_per_acre`, sqrt colour
+      FINDINGS §6.8), Services-view checkbox + 58 LRT-station/transit-centre
+      dots, five new weekly GTFS downloads. SPEC_services "Transit lens",
+      DATA.md §9. Scheduled supply, NOT ridership (none exists stop-level);
+      current-signup seasonality is the standing caveat.
+      - [x] ~~**LRT track lines** context layer~~ — added 2026-07-11: the
+        operating network (Capital/Metro/Valley) as a `PathLayer` under the
+        station dots (`rpjw-4jft` "LRT Routes" → `web/data/lrt_lines.json`,
+        343 segs); the HER heritage streetcar is excluded (not ETS LRT
+        service). Not part of the metric. DECISIONS.md 2026-07-11.
+    - [x] ~~**Services-view UI generalization**~~ — **SHIPPED 2026-07-05:
+      PR #14 merged + deployed + LIVE** (run 28767241818 — deploy step
+      needed two transient-error reruns, "Deployment failed, try again
+      later"; live verified serving the Services button + storm column on
+      all 406 hoods; CI regenerated the geojson byte-identical). The Roads
+      view is now a "Services" view with per-service checkboxes (Roads,
+      Stormwater; Fire added 2026-07-06) and a "colour" radio choosing which checked
+      service drives the ramp (others render neutral; defaults = the old
+      Roads view exactly). Headless-verified
+      (`tools/profiling/verify-services.js` + regressions green) +
+      screenshots (`shot-services.js`) + Peter's on-device eyeball. Display
+      detail: UI.md "Services views".
+    - [x] ~~**"Total services" / Ratio-view denominator reopen**~~ — **DECIDED
+      2026-07-10 (Peter) + V1 BUILT same day** (branch
+      `feature/ratio-denominator-picker`): the ratio stays **PER-SERVICE** —
+      a "Ratio denominator" picker (revenue per road metre | per fire
+      event) in the Ratio view. Modeled EPCOR dollars (storm/water) are
+      excluded from any levy ratio by the money-flow honesty rule (they'd
+      compare unrelated flows / cancel if added to both sides) — so the
+      "two dollar services" trigger resolved to per-service, not a $ sum.
+      Fire floor 0.005 events/acre/yr + log colour: FINDINGS §6.7;
+      SPEC_utilities decision 3 holds the full design; headless-verified
+      (`verify-ratio-denom.js`, 27 checks) + regressions + screenshots.
+      Also fixed in passing: `verify-labels.js` still clicked the retired
+      "roads" view button (stale since the 2026-07-05 generalization).
+      **PR #33 merged (`e0da845`) + deployed 2026-07-10** (refresh run
+      29099791508 green → auto-refresh `e8f58b4`; github-pages deploy
+      success; live-verified 27/27 vs the Pages URL).
+    - [x] **V2 — combined "modeled city service cost per acre" — CLOSED AS
+      SUPERSEDED (verified 2026-09-16).** `svc_cost_per_acre` was built and then
+      **RETIRED 2026-09-05** (`DECISIONS.md`: the roads+fire composite, its
+      Services row and its Ratio denominator all removed; the cost side publishes
+      DISJOINT per-term columns instead — `cost_roads_ops_per_acre` etc.).
+      **Do not rebuild it.** Original design: one
+      denominator = road metres × roadway O&M+renewal $/m/yr + fire events ×
+      (Fire Rescue operating budget ÷ citywide dispatches). Labeled MODELED,
+      "roads + fire only", never "total city cost". Design locked in
+      SPEC_utilities decision 3.
+      - [x] **Unit-cost source hunt DONE 2026-07-15 (laptop)** — the
+        laptop-gated half. `data/city_unit_costs.json` (reviewed input,
+        mill-rates pattern): **roadway $50/m/yr** (edmonton.ca Development
+        Impact page: $600k O&M + $1.9M renewal per km ÷ 50-yr life; Peter's
+        50-yr call; 3%-of-value cross-check ≈ $45) + **Fire Rescue 2026 gross
+        operating budget $276.706M** (2026 Approved Operating Budget PDF; net
+        $273.598M). Provenance + caveats in the JSON.
+      - [x] ~~**Build the composite metric (Oracle-doable).**~~ — done
+        2026-07-15: `load_unit_costs` + `unit_costs` arg in
+        `join_and_calculate` → `svc_cost_per_acre` = road_m_per_acre ×
+        $50/m/yr + fire_events_per_acre × (budget ÷ the fire frame's OWN
+        citywide kept-event total, pre-join — unmatched fire hoods stay in
+        the denominator). Requires BOTH roads + fire (warn+skip otherwise —
+        a one-term composite would be mislabeled). In `SLIM_COLUMNS`, so
+        the column ships with the next refresh run (code-only PR; the
+        local raw snapshot is older than the live auto-refreshed data,
+        so no regenerated GeoJSON was committed). +9 pytest (351).
+        Real-data run verified: **$3,142/event** ($276.706M / 88,065 kept
+        events/yr), composite on all 406 exported hoods, median
+        $3,302/acre/yr (fire-dominated downtown ~$34k, road-dominated
+        suburbs ~$3.4k — the allocation caveat is visible in the data).
+      - [x] **Display (UI) for the composite — BUILT, then RETIRED. Verified
+        2026-09-16: `svc_cost_per_acre` has 0 occurrences in `web/index.html`.**
+        Both halves below shipped 2026-07-16 and both were removed 2026-09-05
+        (`DECISIONS.md`: the roads+fire composite, its Services row AND the Ratio
+        "Per service $" denominator). ⚠️ **Closed as superseded, not as done — do
+        not rebuild either.** Original decision:
+        (Peter): BOTH, staged** (Services checkbox first, then a Ratio-view
+        coverage denominator). Carry the fixed-budget-allocation + "roads +
+        fire only, never total city cost" caveats in copy.
+        - [x] ~~**(a) Services-view checkbox**~~ — BUILT 2026-07-16
+          (`feat/v2-svc-cost-display`): 6th per-service row "Service cost
+          (roads+fire) — modeled $/acre" on the shared `svc-plane` (SERVICES
+          `servicecost`, sqrt colour), blurb + legend + tooltip with both
+          caveats, column-guarded (hides until the column ships on the next
+          refresh). `verify-services.js` + `shot-services.js` extended;
+          screenshot eyeballed (fire-heavy core bright, greenfield grey).
+        - [x] ~~**(b) Ratio-view coverage denominator**~~ — BUILT 2026-07-16
+          (`feat/v2-svc-cost-display`): 3rd "Ratio denominator" option "Per
+          service $" = revenue ÷ modeled roads+fire cost (dimensionless).
+          **Magnitude, not break-even (Peter): same log ramp, no 1.0
+          marking; median ≈5.8× so blurb/tooltip own "not a sign the land
+          pays its full way".** ×-format legend bounds, $230/acre floor,
+          picker opens on hasFire||hasSvcCost, button column-guarded.
+          verify-ratio-denom 38/38; screenshot eyeballed.
+    - [x] ~~**Fire lens**~~ — **BUILT 2026-07-06** (design DECIDED 2026-07-05,
+      Peter, all four recommendations: demand metric events/acre/yr as the
+      Services ground plane + 31 station dots; all emergency responses minus
+      operational noise, medical share a caveat NOT a filter; 2023–2025
+      averaged, pinned `FIRE_YEARS`; built after the Services UI landed).
+      As built (branch `claude/session-summary-review-vwweia`):
+      `src/load_fire.py` (+21 tests) + `download_data.py` sources
+      (`7hsn-idqi`, `b4y7-zhnz`) + `join_and_calculate` FIRE_COLUMNS →
+      `fire_events_per_acre` in SLIM_COLUMNS + `main.py --skip-fire` +
+      third Services checkbox (shared `svc-plane`, station dots,
+      demand/medical caveats) + verify-services/shot-services extended.
+      209 pytest green; headless-verified against a SYNTHETIC fire column.
+      Dataset facts: DATA.md §7–8; spec: SPEC_services "Fire lens".
+      **Remaining follow-ups (blocked on network access to
+      data.edmonton.ca — the build session's VM policy denied it):**
+      - [x] ~~First real-data run~~ — DONE 2026-07-06 (Session 18, Oracle
+        server): `dispatch_datetime` resolved as the first exact candidate
+        (186 of 948k unparseable); mix verified (MEDICAL 60%, 4,025 noise
+        excluded, 88,065 kept events/yr / 408 fire hoods). Caught + fixed
+        TWO real-data bugs: PR #17 (event_type_group carries CODES — filter
+        on event_description) and PR #18 (`FIRE_NAME_CORRECTIONS`: fire CSV
+        still says OLIVER for WÎHKWÊNTÔWIN, 1,476 events/yr displayed as 0;
+        + 3 "AREA" collapses). Live-verified: plane + 31 dots + tooltip.
+      - [x] ~~Colour transform check on real `fire_events_per_acre`~~ —
+        DECIDED 2026-07-06: **sqrt** (raw skew +7.86, the project's worst;
+        clamp/median 5.8×; linear crammed 59% of hoods into the ramp's
+        bottom fifth; log undefined on the 5 zero hoods. FINDINGS §6.5).
+      - [x] (now T-145) **January task**: the fire-years roll → **`RUNBOOK.md` §1 step 4**,
+        which owns all three pins and the `WINDOWS` copy. (Local instructions
+        deleted 2026-09-16: they were a stale partial copy doing 1 pin of 3.)
+    - [x] (now T-146) **Utility cost lenses — SPEC'd 2026-07-05 (`docs/SPEC_utilities.md`);
+      stormwater DECIDED first (Peter) and its v1 pipeline built same day.
+      ⚠️ **"unmerged on `feature/stormwater-lens`" is STALE (corrected
+      2026-09-16): `src/load_stormwater.py` is on master and the branch is gone.**
+      The REST of this item is genuinely open.** Five candidates in three
+      fidelity tiers, from Peter's methods doc
+      (`docs/utility_cost_estimation_lens_methods.md` — verified 2025/2026
+      tariffs; rate numbers live there). All outputs MODELED, not billed.
+      - [x] ~~Stormwater pipeline (Lens 1)~~ — built 2026-07-05:
+        `src/load_stormwater.py` (bylaw A×I×R per point; `ZONE_RUNOFF`
+        explicit dict; condo dedupe reused; fixa-tstc zone fallback) +
+        year-keyed `data/stormwater_rates.json` + join/main wiring +
+        19 tests (182 green). Real data: 287,103/287,163 points, citywide
+        $240.4M/yr (2025 rate), ranking sanity passes (industrial top,
+        river valley bottom). As-built numbers + caveats: SPEC_utilities
+        Lens 1 (serviced-area assumption is the big one — EETP fringe = 5%
+        of the total; AG runoff coded 0.1 with VERIFY flag).
+      - [x] ~~**Display shape**~~ — DECIDED (Peter; SPEC decision 2) and
+        **SHIPPED 2026-07-05 (PR #14, with the Services-view item above)**:
+        per-hood ground-plane layer in the generalized Services view —
+        linear colour, clamp p97.5 of non-set-aside hoods (≈ $2,700,
+        runtime), set-asides grey, legend + blurb labeled MODELED /
+        "modeled, not billed"; `storm_charge_per_acre` added to
+        `SLIM_COLUMNS` (hood GeoJSON 0.7 MB, all 406 hoods carry it).
+        Pipeline PR #13 merged first, as sequenced.
+      - [x] ~~Water + sanitary (Lens 2)~~ — BUILT 2026-07-07 (Session 18,
+        branch `feature/water-lens`; decisions locked with Peter
+        2026-07-06: residential+multi-res scope, two columns, colour by
+        TOTAL): `src/load_water.py` (per-connection model — roll points
+        as connections, meter-size bands, inclining/declining blocks) +
+        `data/water_rates.json` (Apr 2026 tariffs; `WATER_RATE_YEAR` pin)
+        + join/main wiring + fourth Services checkbox (LINEAR colour,
+        FINDINGS §6.6; tooltip fixed/total split). Real run: 268,489
+        connections / 551,831 modeled households, citywide $588.1M/yr
+        ($133.9M fixed). 229 tests green; headless-verified on real data.
+        As-built numbers + caveats: SPEC_utilities "Lens 2 as built".
+        Follow-ups: household count ~20% over census (floor-area→units
+        assumption — [x] ~~sensitivity-check M2_GROSS_PER_UNIT~~ DONE
+        2026-07-07: 70–120 m²/unit sweep moves households ±7% but citywide
+        $ only ±5% — the assumption is NOT the source of the EPCOR gap;
+        90 baseline stands. `tools/sensitivity_m2_per_unit.py` +
+        FINDINGS_utility_validation §2.1); validation vs EPCOR revenue
+        (below, now covers water too).
+      - [x] ~~Validation pass vs EPCOR published revenue~~ — DONE
+        2026-07-07 (Session 19), full numbers + sources in
+        `docs/FINDINGS_utility_validation.md`. **Order-of-magnitude PASS
+        both lenses.** Stormwater: $240.4M modeled vs $141.1M published
+        2025F (1.70×), but residential slice is 1.11× and the excess is
+        localized (notyet+never zones = $49.8M unbilled land; I=1.0 vs
+        real DIF reductions on commercial). Water/sanitary: $588.1M vs
+        ≈$467M published res+MR scope (≈1.26×); connection count 13%
+        UNDER EPCOR's (268k vs 308k accounts) — excess is per-connection.
+        [Refined 2026-07-07: the in-city water res+MR share was a flat ~70%
+        guess; now derived to ~80% from EPCOR's by-class customer+consumption
+        counts (EWS 2024 PBR Progress Report p.9, FINDINGS §2.2), tightening
+        the ratio 1.33×→1.26×. The raw water revenue-by-class schedule stays
+        unreachable (all edmonton.ca public-files paths dead, no Wayback), so
+        ~80% is a blend estimate, not a read-off — but a well-anchored one.]
+      - [x] ~~**Peter decision (bracket quantified, FINDINGS §3)**~~ —
+        DECIDED 2026-07-07: report BOTH (all-parcels $240.4M AND excl
+        notyet+never zones $190.5M). Shipped same day:
+        `UNBILLED_CATEGORIES` in `src/load_stormwater.py` — log line +
+        `.attrs` carry both totals; per-hood outputs unchanged
+        (reporting, not modeling). 230 tests green; real-data verified.
+      - [x] ~~Lenses 3–4 (electricity/gas franchise)~~ — BUILT 2026-07-07
+        as **columns only, no display layer** (Peter's call: they're
+        collinear with dwelling count — flat per-dwelling proxy makes every
+        column `dwellings × constant`). `src/load_franchise.py` reuses
+        `load_water.build_connections` (extracted shared helper → ONE
+        551,831-dwelling model) + `data/franchise_rates.json` + join wiring
+        (`FRANCHISE_COLUMNS`, out of SLIM) + `--skip-franchise`; 8 tests
+        (238 total). Real run: **$162.6M/yr modeled City revenue** (elec LAF
+        $36.9M + gas franchise $125.7M). Modeled LAF ~⅓ low vs published
+        $8.33/mo (base schedule vs full distribution revenue — documented).
+        As-built + validation: SPEC_utilities "Lens 3+4 as built" +
+        FINDINGS_utility_validation §5. Follow-ups: (a) ~~validate vs City
+        budget franchise line~~ **DONE 2026-07-07** — vs Note 24 of the 2024
+        Financial Annual Report (audited): combined elec+gas modeled $162.6M
+        vs actual $175.9M = **0.92×**, but two offsetting errors — gas 1.32×
+        over (Rider T in the 35% base; excl → 1.00×), elec 0.46× under (LAF
+        floor). FINDINGS §5.1; (b) commercial scope needs a consumption proxy;
+        (c) display lens if ever wanted.
+      - [x] (now T-146) **DEFERRED (Peter, 2026-07-07 — revisit later): exclude
+        transmission Rider T from the gas franchise base?** Validation §5.1
+        found modeled gas franchise ($125.7M) exceeds the all-sector City
+        actual ($95.2M) at 1.32×; dropping Rider T ($1.357/GJ) from the 35%
+        base → $95.6M ≈ 1.00×. One-line change (`gas_rider_t_per_gj` already
+        isolated in `franchise_rates.json`). NOT proven — residential-only
+        matching an all-sector actual could be a compensating 115 GJ/dwelling
+        overcount. Parked as-is with the Rider-T caveat documented; no model
+        change for now.
+      - [x] Remaining SPEC open decisions — **both resolved (verified 2026-09-16).**
+        (3) modeled $ in the "total services" denominator is **moot**: the
+        composite it would have fed was retired 2026-09-05. (4) was already marked
+        SETTLED in place. Original: *"(3) modeled $ in the "total services"
+        denominator (recommended: not yet); (4) franchise-fee revenue columns
+        only with their lenses — SETTLED (columns only, built above)."*
+  - _1 closed sub-item moved to `docs/TODO_archive.md` § "Closed sub-items lifted out of still-open parents" (2026-09-16) — they shipped; nothing open was moved._
+
+- [x] **T-117. ⚠️ PAIRED with `AUDIT_LEDGER.md` never-audited #3 ("checks that cannot fail") — Peter deferred the audit 2026-09-06 ("later"), and this item is its structural half.** A sound check nothing runs is no better than a vacuous check that does; one brief should answer both. Two more vacuous checks were found 2026-09-05 while retiring the cost composite (`verify-transport-cost.js` comparing against the composite so the *fire* term supplied its gap; `_TRANSPORT_COSTS` with both road rates at $2.0), bringing the class to seven.
+  CLOSED 2026-12-30 (S331, backlog triage): the audit it waited on ran 2026-09-07 and 2026-09-08 (`docs/AUDIT_LEDGER.md`).
+
+- [x] **T-118. ⚠️ VACUOUS-GUARD AUDIT RUN 2 (2026-09-08, S147, Fable 5.1) — `docs/FINDINGS_vacuous_guards_r2.md`. Two HIGH, both reproduced end to end; two items are Peter's call, two are test-only and ready to build.**
+  CLOSED 2026-12-30 (S331, backlog triage): every finding and leftover below is done.
+  - ✅ **DONE 2026-09-08 (S147) — R1 + R3 shipped in one PR (Peter: "whatever is easiest"). 820 → 825; `DECISIONS.md` 2026-09-08.** An all-null baselined column is now a third failing bucket (`EMPTY`) in `check_served_columns.py`, falsified three ways against the real served file, with the partial-null and absent-column directions pinned so it cannot cry wolf; B8 now counts the rows it examined and fails at zero. ⚠️ **The render gate still cannot see an all-null column and that is by design** — re-measured after the fix, smoke passes and the data guard exits 5. Original proposal:
+  - **~~PROPOSAL~~ (changes what the PUBLISH gate accepts): R1 + R3 in one PR.** ⚠️ **R1: a served column can go ALL-NULL and the weekly publish stays green** — `res_revenue_per_acre` null on 406/406 → `check_served_columns.py` exit 0 (it counts KEY PRESENCE by design; the 2026-08-03 decision covered a *dropped* column, not an empty one) **and** `verify-smoke.js` ALL CHECKS PASSED on the public build (money legends are static literals; `viewTooltip` omits null rows; `check_revenue_deltas` reads `total_revenue` only). **Sized:** 0 of 67 baselined columns are all-null today, 5 carry nulls, worst 16/406 — an *all-null is drift* rule reds nothing today and both mutations. Fix: per-column null count in `data/expected_columns.json`, fail on all-null (warn on a jump). **R3 (one line):** smoke B8 filters selector misses out, so `data-service` renamed → PASS with 0 rows examined; report `n examined`, fail at 0. Falsification for both is written in the findings.
+  - ✅ **DONE 2026-09-08 (S147) — R2 + R4(1) shipped, test-only, 800 → 820, no CI behaviour changed.** All four mutations the audit found green now red **by name**: the three guards' `main()` exit mapping (each with an opposite-direction sibling so an always-drift guard cannot pass), every guard step's membership in all three workflows, the smoke gate's POSITION (`upload - smoke == 1`) and both-builds coverage, `refresh.yml`'s `case` labels DERIVED from each script's `EXIT_*`, and literal pins on all six guard bands. ⚠️ Only the CSV readers are stubbed in the two `main()` tests — the detectors and the exit mapping are real. Original scope:
+  - **~~READY TO BUILD~~ (test-only, no CI behaviour change): R2 + R4(1).** ⚠️ **R2: the merge gate's guards can be neutered at their exit line with 800 green** — `check_cost_copy` drift `return 5 → 0`, `check_value_anchors`/`check_temporal_years` `EXIT_DRIFT → EXIT_OK`, and `tests.yml` with the cost-copy step *deleted*: each **800 passed**. No test calls any of the three `main()`s; `test_ci_workflows.py` pins pytest's wiring only (2 of ~14 guard steps) and its one assertion is `any("pytest" in r)`. Build: a `main()`-level exit-code test per guard (`check_cost_copy.main()` takes no argv — monkeypatch `sys.argv`); `test_ci_workflows` pins for every guard step's command, smoke on BOTH builds immediately before `upload-pages-artifact`, and `refresh.yml`'s `case 0/3/4` labels equal to the scripts' `EXIT_*` (mutating `EXIT_HOLD` 3→6 is green today and would turn a hold into a bannerless hard fail). **R4(1):** literal pins on six unpinned guard bands — `HISTORICAL_TOLERANCE` (0.5%→1% unnoticed: the band on settled years, the 2024-signature sentinel), `LIVE_GROWTH_MIN/MAX`, `MAX_PLAUSIBLE_RESIDUAL`, `STALE_RAW_DAYS`, `MISMATCHED_RAW_DAYS` — per the `test_thresholds_are_the_measured_pair` pattern that already pins `MIN_PCT`/`MIN_ABS_DOLLARS`. Each fix must red the named mutation.
+  - ✅ **R5 DONE 2026-09-08 (S147) — 827 → 832; `DECISIONS.md` 2026-09-08.** `load_committed` now returns None in exactly one case (the rev resolves and the file is not in it); every other git failure raises `BaselineUnavailable`, which logs an ERROR, writes a fault-shaped issue body and emits `flagged=fault` through the channel `refresh.yml` already keys off. **Direction policy untouched: still exit 0, always** — but the all-clear is no longer printed over neighbourhoods that were never compared. A `--geojson` outside the repo used to raise `ValueError` out of the one guard that must never stop a publish; it now reports. Falsified four ways against the real repo (bad rev → fault, HEAD → 406 compared, the pre-add rev → clean skip, outside-ROOT → fault) and four mutations red by name against the **committed** state, including the cry-wolf direction and the deletion of the issue step from `refresh.yml`. Tests run `main()` against a **real temp git checkout**, not a stubbed subprocess.
+  - ✅ **`ZONING_YEAR` DONE 2026-09-08 (S147) — 832 → 843; `DECISIONS.md` 2026-09-08.** Two halves, because the constant and the thing it describes drift apart independently. **(a)** A literal pin in `tests/test_generate_status.py` — ⚠️ it is the ONE published vintage that must **not** track the roll, so the January checklist walks past three adjacent constants and must bump exactly two; the pin's sibling asserts `DATA_YEAR`/`RATE_YEAR` **do** equal `ASSESSMENT_YEAR`, which until now only the MONTHLY digest checked. **(b)** `vintage_report.check_zoning_bylaw` — there is no year field upstream, so the bylaw's identity is its **zone-code vocabulary** (Bylaw 20001 renamed every zone in 2024), measured against `load_zoning.ZONE_CATEGORY` in both directions: **95 = 95, empty both ways, live**. ⚠️ **Not a duplicate of `check_unclassified_zoning`**, which reads `frac_other` on the served file — it needs a refresh to have run, needs measurable area, and is blind to a code that DISAPPEARS. Same commit closed the vacuity beside it: `test_year_constants_flag_drift` asserted only `"DATA_YEAR" in detail`, so dropping `RATE_YEAR` from the check's tuple was green. Seven mutations red by name; digest run live end to end.
+  - ✅ **`build_reference_layers` CRS path DONE 2026-09-08 (S147) — 843 → 848; `DECISIONS.md` 2026-09-08. ALL FIVE audit findings and both small leftovers are now closed.** ⚠️ **Re-measured before building and the finding was HALF STALE, which changed the target** (the `todo-can-lag-executed-work` rule earning its keep again): `WORKING_EPSG = 999999` already **failed 3 tests** — but *incidentally*, by crashing the highway path on `CRSError`, and a crash is not a measurement. **`WORKING_EPSG = 4326` was the green one, and it is the dangerous mutation**: 4326 exists, so nothing raises, and every `*_M` tolerance in the module (`MARGIN_M` 60 km, `RIVER_SIMPLIFY_M` 25 m, `HIGHWAY_SIMPLIFY_M` 30 m, `BOUNDARY_SIMPLIFY_M` 100 m) silently becomes **degrees** — a 25° simplify is ~2,800 km and the file still writes. Five tests: three on the constants (projected + metre-based; output is the lon/lat the front end reads; the working CRS is the pipeline's own 3400 — a **consistency** pin, since EPSG:3776 is also projected metres over Edmonton and left 847 green), two on the path end to end through `build()` with every fetch stubbed. ⚠️ **The stubs reproject to `WORKING_EPSG` exactly as the real fetchers do** — a stub hard-coding metres would feed `build()` honest metres under the bug. ⚠️ **The lon/lat assertion alone does NOT catch 4326** (the final `to_crs` becomes a no-op, so coordinates still come out lon/lat); what fails is the SHAPE, so the second test measures the river's area back in metres across the round trip. Six mutations red by name.
+  - **Small, unranked:** ⚠️ **Do not quote the sweep's "58 of 75 green" as a defect count** — the triage in R4 puts 6 + 1 in scope; the rest are precision, warnings, self-referential `EXIT_*`, or hand-run scripts (`build_reference_layers` × 10; ⚠️ **its `WORKING_EPSG` line is superseded** — see the row above: the nonexistent CRS was not the hole, a VALID wrong one was).
+
+- [x] **T-119. The 42 `verify-*.js` scripts gate NOTHING, and that is how four of them stayed red for three days.**
+  CLOSED 2026-12-30 (S331, backlog triage): folded into T-51.
+  ⚠️ **AUDITED 2026-09-07 (S144) — `docs/FINDINGS_vacuous_guards.md` V3/V4. The item is SHARPER than it was, one count in it was wrong, and **the blocker on scheduling is now CLEARED**.** (a) **It is 42, not 65** — the directory holds 42 `verify` + 17 `shot` + 6 misc. (b) **The merge gate itself is sound**: branch protection requires `test` and it reports — the gap is that `test` contains **no browser check**, so 1 of 42 runs in CI, weekly only. (c) ✅ **FIXED 2026-09-07 — the 4 scripts that were wrong against the build that serves the public.** `verify-transit.js` and `verify-ind-permits.js` **red on a correct build** because their early-exit guards were **DATA**-gated where both builds share the GeoJSON; each now reads `FULL_BUILD` and asserts the control matches the build in **BOTH directions** (`shown === fullBuild`), so it also fails if the public build ever starts showing a full-only control. ⚠️ **The reds were the smaller half.** `click` is a JS `.click()` that ignores visibility, so after failing its row check `verify-transit.js` kept going and **passed 23 further checks against a UI the public cannot reach** — a silent false green inside a red run. (d) ✅ **DONE — 14 early exits across 10 scripts now print `PARTIAL — ran N checks, then stopped: <reason>`, and those 10 print `COMPLETE — ran N checks` otherwise.** A consumer keys on **PARTIAL**; the 32 scripts with no early exit print neither, so absence of PARTIAL is the passing condition. Four scripts counted only failures and needed a `ran` counter. (e) ~~`check_temporal_archive_year.py` is in **no workflow** at all~~ — ✅ **CLOSED 2026-09-07 (S146): the finding was FALSE.** The guard has run monthly since PR #258 (2026-08-27), wired by membership in `vintage_report.CHECKS` (pinned by `tests/test_vintage_report.py:340`) rather than by a workflow line, so its **filename appears in no `.yml`** and the audit's filename grep reported a gap that was not there. **Confirmed in the run log, not the caller:** the 2026-09-01 scheduled `vintage-digest.yml` run (`33539478726`, success) filed `✅ Archived years measure right — 1 archived year(s) measure as filed (2026)`. ⚠️ The method that produced it is corrected in `docs/FABLE_AUDIT_vacuous_guards.md` T2 — **a guard reachable only through a caller is invisible to a filename grep.** ⚠️ The guard is still green on a **population of 1**; it gains a year at each roll-forward.
+  ⚠️ **MEASURED, both builds, 2026-09-07 — the sweep nothing had ever run.** All **20 runs exit 0**: `/full/` is **10 of 10 COMPLETE**; public is 6 COMPLETE + 4 correctly PARTIAL (`verify-bike` 3, `verify-transport-cost` 5, `verify-transit` 4, `verify-ind-permits` 2). **Both new build gates were falsified** — patching the built public page to leak the transit row and the industrial button reds each script **by name**. **So (c)'s "fix the gating BEFORE scheduling anything" no longer blocks: the estate is honest against both builds.** What remains is the ORIGINAL question below — what belongs on a schedule — which changes CI behaviour and is therefore a proposal, not a task.
+  - ⚠️ **PROPOSED 2026-09-08 (S146), AWAITING PETER'S YES/NO — nothing built. Three tiers; only Tier 1 is unambiguous.** ⚠️ **The question was reframed by a fact the audit's own table contains but does not draw out: `deploy.yml` PUBLISHES TO THE LIVE SITE on every `web/**` master push, and has NO browser check.** `refresh.yml` places `verify-smoke.js` immediately before `upload-pages-artifact` on purpose (*"a red gate here leaves the live site serving the PREVIOUS good data"*); `deploy.yml` has that same build→upload seam **empty**. So the **DATA** path is gated before publish and the **CODE** path — the one that actually changes `web/index.html`, i.e. the rendering — is not. That is an **asymmetry between two existing workflows, not a new policy**, which is what makes Tier 1 cheap to justify.
+    - ✅ **TIER 1 SHIPPED 2026-09-08 (S147) — Peter's yes.** `verify-smoke.js` runs on both builds in `deploy.yml` between the build and the upload; blocks the PUBLISH, never the merge. Measured locally at 48s for the pair, and **the first live run came in at 91s** (`npm ci` + playwright 20s, not the 32s harvested from `refresh.yml`; the two smoke runs 49s) — taking the workflow ~25s → **91s**, better than the ~107s proposed; the stale *"Seconds, not the 30-minute pipeline"* header claim was corrected in the same commit. Pinned by `test_the_smoke_gate_sits_between_the_build_and_the_upload[deploy.yml]` and `test_the_smoke_gate_covers_both_builds[deploy.yml]`, both **falsified against the committed state** (moved-after-upload, `/full/` run dropped, step deleted — each reds the right pin; unmutated green). `DECISIONS.md` 2026-09-08. ⚠️ **TIERS 2 AND 3 REMAIN OPEN and this does NOT close the item** — smoke is invariants-only and would probably not have caught the four S140 reds. Original proposal:
+    - **~~TIER 1~~ — RECOMMENDED: `verify-smoke.js` on BOTH builds in `deploy.yml`, between build and upload.** Same instrument already trusted weekly, same slot, same rationale. **Measured cost in CI: 4s `setup-node` + 32s `npm ci` + `playwright install` + 46s run = ~82s**, taking `deploy.yml` from **25s → ~107s** (durations harvested from real runs, not estimated). Blocks the **publish**, never the merge — a red leaves the last good site live. ⚠️ `deploy.yml` and `refresh.yml` **already share the `refresh-map-data` concurrency group**, so they serialise and this adds no box contention.
+    - **TIER 2 — defensible, Peter's call: the same two invocations in `tests.yml`, gated to PRs touching `web/**`.** Catches it before merge rather than before publish. ~82s on a ~50s gate, and it is the tier that **can block a merge on browser flake**.
+    - **TIER 3 — a scheduled NON-BLOCKING sweep of the rest, reported as an issue (the `vintage-digest.yml` pattern). NOT YET — do not scope it from this item.** The locked rule is that only **invariants-only** scripts are safe unattended (`verify-temporal.js` cried wolf on 2026-08-01 by pinning a live year). ⚠️ **A screen of all 42 for pinned data literals returned 37 "clean", but that screen is COARSE and must not be quoted as a classification** — *"no dollar literal"* is far weaker than *"invariants-only"*, and the scripts were **not read** to confirm. Committing to Tier 3 means doing that classification first; it is a session's work.
+    - ⚠️ **HONEST LIMIT ON TIER 1: it would probably NOT have caught the four S140 reds.** Smoke is invariants-only by design — it catches shape/garbage regressions, not the control-state defects those four scripts name. **Tier 1 closes the publish hole; it does not reproduce the S140 catch. Tier 3 is what would**, and Tier 3 is the one that cannot yet be responsibly scoped. Do not let Tier 1 shipping be read as this item closing.
+    - Two bounds on what ANY gate here is worth, passed through unchanged from the audit: **`enforce_admins: false`** (an admin merge bypasses the required check) and **`strict: false`** (a PR need not be current with master).
+  - **Original framing, unchanged:** `refresh.yml` runs `verify-smoke.js` only; `tests.yml` runs none. The suite is the front end's only test coverage and it runs when someone remembers. ⚠️ **The S141 evidence for why this matters: one of the four reds was a real label-occlusion bug that the guard caught at authoring time and nobody saw for three days** — and the other three had decayed into cry-wolf, which is the state that trains people to ignore the suite. Decide what belongs on a schedule. ⚠️ **Not "run all 65 in CI" by default** — they need a served build, they take ~40 min serially on this box, and `verify-smoke.js`'s header argues at length that a flaky gate blocking the weekly publish is worse than the gap it closes. Candidates: the non-pointer, invariant-only scripts on the merge gate; a slower full sweep on a schedule with the result reported, not blocking.
+
 - [x] **T-143. Remove the `PostToolUse` hook that runs `tools/codemap.py`** from the project's Claude settings.
   Removed 2026-12-30 by Peter.
   The rest is done: the map is generated on demand, not committed (`docs/DECISIONS.md` 2026-12-30).
@@ -4074,3 +5633,204 @@ ndings §10 D2.
 
 - [x] **`check_doc_citations.py` never scans `scripts/build_site.py` or `.github/workflows/`.** Confirmed 2026-11-11: the `".git"` entry in `EXCLUDE_PARTS` substring-matches `.github` (`any(part in p.as_posix() ...)`). Match on path components instead. The template has the same bug. **CLOSED 2026-11-24:** path components now match whole; 7 files newly scanned, 0 dead citations.
 - [x] **Port `hooks_reminder()` into `scripts/handoff_gap.py`** (template PR #84, `docs/FINDINGS_session_safety_net.md`). Without it, a fresh clone with git hooks off gets no notice at session start, so pre-push never runs there. Checked 2026-11-11: both checkouts have `core.hooksPath=.githooks`, so nothing is exposed today. Port it with the template's handoff-gap tests (its TODO X1). **CLOSED 2026-11-24:** ported with the template's six tests.
+
+## Reconciliation notes and emptied section intros (moved 2026-12-30, S331)
+
+Verbatim from `TODO.md`. History, not work.
+
+_Last reconciled: 2026-07-31 (S80 — **the temporal + change lenses are PUBLIC**
+(#121, merged + deployed) and **the verify suite is GREEN for the first time on
+record: 26 scripts, 0 failures** (#122). Three things closed by *measurement
+rather than building*: mobile chrome step 3 was not reproducible; the
+45-grey-hoods "blocker" had shipped in S79; and all three verify failures were
+stale TEST expectations, not app bugs. Also found and fixed a **data-loss bug in
+`tools/todo_archive.py`** — it OVERWROTE the archive instead of appending, and
+had destroyed 747 lines of S79 history before it was caught.)_
+
+_Last reconciled: 2026-08-01 (S83 — the touch readout regression is closed: the
+peek card now carries **each lens's full rows**, not just its headline, and
+Money's readout is split so revenue facts stop printing under the Value map.
+**Later the same day: phase 1 of those two numbers is BUILT** — `revenue_by_zone`
+ships `revenue_share_city` + 10 `rev_frac_*` columns, and the zoning source
+decision reversed on measurement (polygons, not the per-property field). **The
+`▶` is now phase 2, the UI.** Original note: the `▶` moved to the two new
+numbers Peter asked for (% of city revenue,
+top 3 revenue by zone) — both need new columns, so they are proposed rather than
+built, and the bottom-sheet decision is demoted (not closed) behind them.
+**(That bottom-sheet decision is now CLOSED — refused 2026-08-04, no bottom
+sheet; `docs/TODO_archive.md`.)**
+Also removed a duplicated preamble block left in this file by the
+`todo_archive.py` banner bug fixed in S82.)_
+
+_Last reconciled: 2026-08-07 (S101 — reconciliation pass only, nothing built.
+**The `## Done` line and archive entry for West Meadowlark still held the FIRST,
+later-inverted answer** ("one new $247.8M parcel"), with no mention of the
+renumbering or that the map had been understating the hood — so the settled
+record disagreed with the open item that superseded it. Both corrected. Also
+fixed a **live contradiction between two open items**: the DATA VINTAGE item
+recommended `--geojson-out /tmp/x.geojson` as the safe local-run path while the
+item directly above it exists to say that is wrong. And added the
+roll-continuity-as-second-guard question, which existed only in a session
+summary.)_
+
+_Last reconciled: 2026-08-15 (S108 — **two stale BLOCKERS fell in one session,
+and both had parked real work for days.** The open-data request's ASSET
+paragraph was unverified because the Alberta manual "returned HTTP 520" — it was
+transient, and reading it verified the claim *more strongly* than the draft dared
+assert (a Tax Code separating `T` from `E`, a Tax Exemption Code mandatory for
+every property *including taxable* ones, and Appendix G naming our exact hospital
+and university parcels by MGA section). The break-even lens's first task was
+recorded as needing a laptop because "edmonton.ca is unreachable from the Oracle
+box" — true of `www.`, **false of `budget.edmonton.ca`**, which returns HTTP 200;
+Task 2 then executed here in minutes. ⚠️ **A stale blocker is worse than a stale
+bug: nobody reproduces it, because its whole claim is that trying is pointless.
+Test the exact host, never the domain, and re-test 5xx before recording it as an
+environmental fact.** Nothing was built this session — it was all measurement and
+docs.)_
+
+_Last reconciled: 2026-08-16 (S109 — **the session's lesson is that a threshold
+which is right for words can be wrong for geometry.** The institutional band
+selected hoods by ≥25% institutional SHARE and used that one number for both the
+caveat and the outlined range. Share is relative, so it caught hoods where the
+share is high and the dollars trivial: RIVER VALLEY CAMERON is 49% institutional
+and moves **0 rank places and 0.02 of the colour ramp**. Split into two tiers —
+share decides the words, movement on the lens's own ramp decides the geometry.
+⚠️ **And the obvious version of "worst drop" was wrong**: SPRUCE AVENUE has the
+city's second-largest dollar drop ($30,310/acre) and moves **12 rank places**,
+while EDMONTON NORTHLANDS drops fewer dollars and swings **0.62** — measure on
+the encoding the reader reads, never in the underlying units. ⚠️ **A second
+lesson, from Peter catching it:** the translucent-prism change was justified by
+measuring that translucency was UNUSED on Money, without checking whether it was
+unused ON PURPOSE — `docs/UI.md` said "always opaque", and the known
+depth-ordering quirk it flags was not tested until asked. **Measuring the current
+state is not the same as checking the intent.**)_
+
+_Last reconciled: 2026-08-18 (S111 — **three hover fixes, and each one's real
+defect was worse than the report**. The revenue sparkline had not "come back":
+`git log -S` shows one call site, never removed — 2026-08-01 gave the revenue
+cuts a different panel and rewrote the invite's WORDING while leaving the chart,
+so the teaser kept promising a chart the click no longer opened. The band prisms
+were not merely unhoverable: unpickable geometry over a flattened, transparent
+footprint fell through to **whoever stood behind it**, so the tooltip named the
+WRONG hood — invisible to any flat overhead check, because at pitch 0 the
+transparent footprint picks correctly. And the fix's own no-primacy refusal
+(`autoHighlight: false`) silently removed hover CONFIRMATION: 0 pixels moved.
+⚠️ **A principled refusal to draw something still has to be checked against the
+affordance it removes.** Two new open items came out of it: Services' hover
+teases a chart its panel does not open (same defect, blocked on invite copy),
+and ratio/uses prisms still pick the hood behind them (blocked on an opacity
+call). Also corrected `CONTROLS_MATRIX.md`, which had claimed for six days that
+Services carries no sparkline — measured, it does.)_
+
+_Last reconciled: 2026-09-09 (S152 — **reconciliation only; no lens, pipeline or
+served-value work.** Three records were wrong and one item was already closed by
+reality. ⚠️ **A five-day-old environment measurement had INVERTED**: the
+`fable-session` item asserted `CLAUDE_CODE_SUBAGENT_MODEL`/`..._FORCE` were unset
+*"so nothing is pinned"*; both are now set and **force every subagent to Haiku
+4.5 unoverridably**. The bullet now carries the measurement *procedure* instead of
+either answer, because the two states want opposite advice. ⚠️ **The Services
+audit heading said "closed" above 55 unrelated LIVE items** — `## Open work` was
+a flat list until 2026-09-01 and the `###` headings were added over it, so a
+2,533-line span read as one closed item; re-parented under a new
+`### General backlog`. ⚠️ **My own first read of that was WRONG and worth
+keeping**: I believed `tools/todo_archive.py` would archive the whole span, and
+running it on an isolated copy disproved it (splits on top-level `- [x]`, ignores
+`###`, refuses closed-parents-with-open-children, and zero closed items exist) —
+**the hazard is the hand rule in `CLAUDE.md`, not the tool.** Also: the two stale
+HTTP servers carried since S146 are **GONE** — verified by PID *and* by both
+ports being free *and* by no `http.server` process existing, with 18 weeks of
+uptime ruling out a reboot. And `docs/TOKEN_EFFICIENCY.md`'s baseline was
+re-measured after 10 weeks: it understated the corpus **~18×** and its verdict
+sentence was inverted.
+**LATER THE SAME SESSION — the `DECISIONS.md` drift item CLOSED.** §5's open
+question was measured (findings §7): where a row points at a doc the argument is
+**fully recoverable and the target is RICHER than the row**, so Peter chose
+**bless, not trim** — header rewritten, and the mandatory invariant is now the
+**pointer**: **273/273 rows carry a doc pointer**, checked by
+`check_doc_citations.py`. `AUDIT_LEDGER.md`'s mirrored clause retired with it.
+⚠️ **My parser was wrong THREE TIMES on the way (35 → 26 → 22 → 23) and
+manufactured one of its own examples** — rows carry pipes inside inline code, and
+`L146`, offered as an unpointed row, already pointed where I claimed to have found
+its reasoning. **The same bug was in §1, written five days earlier.** ⚠️ **§3's
+1,295-facts/16-unique numbers predate the fix and were NOT re-derived.**)_
+
+_Last reconciled: 2026-09-04 (S137 — **no lens, pipeline or served-value work.**
+The Fable brief's §1 was rewritten to quote its two cited sections inline instead
+of pointing at `DECISIONS.md` + `TODO.md`, cutting its reading list 733 KB → 149 KB.
+That measurement then surfaced the item below: ⚠️ **`DECISIONS.md` has drifted off
+its own header contract — 13% one-sentence compliance, median row 16× its May
+size** — and `AUDIT_LEDGER.md` has the same drift under a header naming the same
+rule. ⚠️ **My own first two measurements of it were both wrong** (an inflated
+uniqueness count, and a corpus exclusion that could not have failed); both
+corrected and falsified in `FINDINGS_decisions_index_drift.md` §3. Also
+evaluated a relayed `fable-session` skill draft — **three of its claims about
+this repo were false**; kept as an open item with the eval recorded so it
+needn't be redone.)_
+
+_Last reconciled: 2026-09-01 (S129 — **the 50 m grid is now an OPTION, not a
+replacement**, closing S128's scope correction, and the two questions it was
+blocked on were answered by Peter in one line. Three items on this list were
+rewritten by MEASUREMENT rather than work: the gaming-laptop perf item was
+rescoped twice in one session and its load half **WITHDRAWN** (the same machine
+varied 800→409 ms, wider than the between-machine gap it existed to explain),
+its DPR hypothesis **refuted** (13.3% FEWER device pixels, not more), and its
+GPU question **answered against the premise** — that machine runs integrated
+Iris Xe with its RTX `Active: No`, so the comparison was never
+discrete-vs-integrated. ⚠️ **`docs/DECISIONS.md`'s last five rows are all
+2026-09-01 and two of them retract or correct an earlier one** — read them in
+order. Also: a 4x spike-height bug shipped in the 50 m option and was caught by
+Peter on a phone, not by any of the ten green verify scripts.)_
+
+_Last reconciled: 2026-09-04 (S136 — **no lens or pipeline work; the session ran
+on two tracks, and BOTH found a stale-or-wrong claim in our own records rather
+than in the data.** Roads: the NRP publishes per-neighbourhood spend and it had
+been in `capital_budget.csv` since 2026-08-22 — the research round that asked for
+it returned those profiles only as a *trap*. Front end: the Stage 2 item's own
+risk assessment pointed at the wrong half of the repo. ⚠️ **I also shipped a
+defect and caught it the same day** — the NRP cross-check took hood acres from
+the served GeoJSON, which carries a setback + simplification and understates area
+~16%, so every `$/m` was that much too high; `FINDINGS_utility_validation.md` §4
+exists to prevent exactly that. Two out-of-repo briefs are written and unsent.)_
+
+_Last reconciled: 2026-09-02 (S133 — **nothing on this list was worked; the
+session came entirely from Peter finding a spike on the live public site.**
+The `lot_size` item below had its map-defect half CLOSED and DEPLOYED (#312),
+and its "⚠️ Not user-visible" bullet was **wrong when written** — it checked
+picking and colour and missed that spike HEIGHT is not clamped. ⚠️ **Two
+separate stale "it can't be seen" claims** (here and in
+`check_value_anchors.py`'s own docstring) had been protecting the same defect.
+Also found, and now in `RUNBOOK.md` §3d: **a merged PR that edits `src/` and
+regenerates `web/data/*` triggers NO deploy at all** — #312 shipped only
+because the refresh was dispatched by hand. ⚠️ `ineligible_points` had drifted
+to its band ceiling **exactly** (84/84) and would have red the next weekly
+publish on its own, unrelated to any of this — re-pinned.)_
+
+_Last reconciled: 2026-09-01 (S130 — **no backlog item was worked; both PRs came
+from Peter noticing the site was slow to switch grids.** Nothing here opened or
+closed as a result, so this list is unchanged except for the capture item above,
+whose two halves now sit in different states. The session's transferable result
+is a **method** note rather than a build note: a decision recorded as
+*unfalsifiable* — the busy stripe's `gridStore`-vs-`gridFetches` gate, which no
+arrangement of clicks could distinguish — **became checkable a few hours later**
+when the prefetch created the window that separates them. ⚠️ **Re-test parked
+"cannot be distinguished" caveats when the system grows; they are not permanent.**
+Also three more vacuous checks caught by falsification, all in tests written the
+same session — see `docs/DECISIONS.md`'s last two rows.)_
+
+**Refresh RED: Socrata retired the SODA1 bulk export (OPEN 2026-12-03 S278, plan locked)**
+
+**Dev-velocity audit follow-ons (OPEN 2026-10-10 S225, `docs/FINDINGS_dev_velocity.md` §10)**
+
+**A `fable-session` credit-discipline skill — evaluated, corrections pending (OPEN 2026-09-04)**
+
+**Blurb-claims audit follow-ons (OPEN 2026-09-26 S199)**
+
+From `docs/FINDINGS_blurb_claims.md`. Every number in the public blurbs is right; these are about what the words say the numbers mean. Copy wording is Peter's call (`COPY_DECISIONS.md`); drafts are in findings §4.
+
+**Readout-floor audit follow-ons (OPEN 2026-09-22 S188)**
+
+From `docs/FINDINGS_readout_floors.md`. Fixes 1–4 applied S190 (2026-09-23), each falsified; see `DECISIONS.md` 2026-09-23. One left, not mine to start without a call.
+
+**Merge-gate guard gaps (OPEN 2026-11-11, from `template`'s guards audit, template PR #82 `docs/FINDINGS_merge_gate_guards.md`)**
+
+Reported by the `template` session and not yet re-measured here. The citation-scan gap and `hooks_reminder()` closed 2026-11-24. Open question: do we wait and port the template's remaining fixes together (its tests first, then its P1 backticked-§ check)? Peter's call.
