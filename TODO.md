@@ -651,6 +651,9 @@ items 2 and 3 to its CLAUDE.md skeleton as Code Style lines (its TODO G and H, t
 - [ ] **T-143. Remove the `PostToolUse` hook that runs `tools/codemap.py`** from the project's Claude settings
   (Peter: sessions are blocked from that file). Harmless until then: it writes a gitignored file.
   The rest is done: the map is generated on demand, not committed (`docs/DECISIONS.md` 2026-12-30).
+- [ ] **T-144. Test whether `python tools/codemap.py NAME` beats grep, and drop the lookups if it doesn't.**
+  Fresh sessions, the same 5–6 "what depends on X" questions, with and without the command; score
+  correct callers and the text read. The true callers come from a JavaScript parser, not from the tool.
 
 ### Smoke gate reads no panel text (OPEN 2026-10-05 S215, `docs/FINDINGS_s187_remedies.md` F1)
 - ✅ **F1 fixed S216:** §C now runs the same scan over the Ratio, Services (every
