@@ -341,7 +341,7 @@ item says whether it is worth settling first.
 - [ ] **T-129. Rendering issues: take a good long look (Peter, S285, next session's first job)**
   **S286–S287:** Peter named the Permitted height / floor area / Room to build lens, cells glitching at
   high zoom and some rotations. Cause measured: the flat plane and grid z-fight (up to 3.8% of the
-  screen at z16.5 / 40° / 37°). Fix on `fix/flat-lens-zfight` (height + infill draw with
+  screen at z16.5 / 40° / 37°). Fix in #940 (height + infill draw with
   `depthTest:false`, pinned by `verify-flat-depth.js`), plus a camera readout on the full build.
   S288: the other flat layers measured (zoning 3,473 px, roads 1,458, uses prisms 341) and fixed
   the same way, so every flat layer under any prism skips the depth test; the verify covers 11 views.
