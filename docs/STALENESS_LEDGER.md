@@ -175,6 +175,13 @@ found **stale numbers inside items whose claims are still true**: a recent item
 is likelier to be right-but-mismeasured than wrong, so **re-measure its figures
 rather than re-litigating its premise.**
 
+## Pass 9, 2026-12-30 (S331): the whole list, by triage
+
+All 127 open top-level items were read, and the claims behind each proposed close or
+merge were tested where a command could settle them. Per-item results, with "checked"
+kept apart from "by reading", are in `docs/FINDINGS_backlog_triage.md`, not repeated as
+rows here. An item placed under *later* with no "checked" note was read, not re-verified.
+
 ## Rules for the next pass
 
 1. **Record every checked item here, ACCURATE ones included.** Pass 3's rule —
