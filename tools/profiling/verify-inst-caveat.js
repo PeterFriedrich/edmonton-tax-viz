@@ -37,8 +37,8 @@ const BANNED = /\b(lost|uncollected|foregone|should be|really|actually)\b/i;
     return f ? viewTooltip({ object: f }).html : null;
   }, [hood, metric]);
 
-  const CAVEAT = /of revenue is on institutionally-zoned land/;
-  const EXEMPT = /the City does not publish which of it is tax-exempt/;
+  const CAVEAT = /of revenue is on land that may not be taxed in full/;
+  const EXEMPT = /the City does not publish tax status by property/;
 
   // ---- ground truth, from the SERVED FILE ----------------------------------
   // ⚠️ EVERY COUNT AND SHARE BELOW IS DERIVED HERE, NEVER PINNED. The roll
@@ -104,8 +104,8 @@ const BANNED = /\b(lost|uncollected|foregone|should be|really|actually)\b/i;
   // levy) got no caveat on Non-residential, and Residential flagged hoods
   // whose exempt levy is all non-residential.
   const CUT_CAVEAT = {
-    res_revenue_per_acre: /of its residential revenue is on institutionally-zoned land/,
-    nonres_revenue_per_acre: /of its non-residential revenue is on institutionally-zoned land/,
+    res_revenue_per_acre: /of its residential revenue is on land that may not be taxed in full/,
+    nonres_revenue_per_acre: /of its non-residential revenue is on land that may not be taxed in full/,
   };
   // The exemplar is whichever served hood is furthest over the bar on its own
   // non-residential share while under it on the total (ASPEN GARDENS, 9% / 100%,
@@ -129,14 +129,14 @@ const BANNED = /\b(lost|uncollected|foregone|should be|really|actually)\b/i;
       applyMetric(cut);
       const live = state.data.features.map(f => f.properties)
         .filter(p => !p.is_set_aside && p[cut]);
-      const re = /institutionally-zoned/;
+      const re = /may not be taxed in full/;
       return {
         tipped: live.filter(p => re.test(viewTooltip({ object: { properties: p } }).html))
                     .map(p => p.neighbourhood_name).sort(),
         total: live.filter(p => (p.rev_frac_exempt || 0) >= EXEMPT_UNCERTAIN_MIN).length,
         banded: live.filter(instBandedMoney).map(p => p.neighbourhood_name).sort(),
         wrongWords: cut === 'revenue_per_acre' ? 0 : live.filter(p =>
-          / of revenue is on institutionally-zoned/.test(viewTooltip({ object: { properties: p } }).html)).length,
+          / of revenue is on land that may not be taxed in full/.test(viewTooltip({ object: { properties: p } }).html)).length,
       };
     }, cut);
     const want = truth.cuts[cut];
@@ -173,7 +173,7 @@ const BANNED = /\b(lost|uncollected|foregone|should be|really|actually)\b/i;
       min: EXEMPT_UNCERTAIN_MIN,
       flagged: live.filter(p => exemptFrac(p) >= EXEMPT_UNCERTAIN_MIN)
                    .map(p => p.neighbourhood_name).sort(),
-      tipped: live.filter(p => /institutionally-zoned/.test(viewTooltip({ object: { properties: p } }).html))
+      tipped: live.filter(p => /may not be taxed in full/.test(viewTooltip({ object: { properties: p } }).html))
                   .map(p => p.neighbourhood_name).sort(),
     };
   });
@@ -380,7 +380,8 @@ const BANNED = /\b(lost|uncollected|foregone|should be|really|actually)\b/i;
     !glow.absent && glow.afterRebuild.length === 2 && glow.afterRebuild.every(v => v === -1), JSON.stringify(glow.afterRebuild));
 
   // --- wording -------------------------------------------------------------
-  check('copy says "zoned" (class share vs zoning share)', /institutionally-zoned/.test(ua));
+  // The share also counts named accounts on other zoning (T-133).
+  check('copy names no land type (F6)', !/institution|zoned/i.test(ua.replace(/<[^>]+>/g, ' ')));
   check('copy asserts no direction', !BANNED.test(ua.replace(/<[^>]+>/g, ' ')));
   check('does not claim the City fails to collect', !/fails? to collect|owed|should have/i.test(ua));
 
