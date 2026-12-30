@@ -563,8 +563,10 @@ a primary edmonton.ca capital-$/km + service life, derived the way
 
 ⚠️ **This puts TWO road-cost numbers in the same served file.**
 `cost_roads_ops_per_acre` is **$9.32/m/yr**; `cost_roads_life_per_acre` is
-**$50/m/yr** lifecycle — the same metres, **~5.4× apart** (10.8× before the
-2026-09-06 operating re-scope). That is what the
+**$50/m/yr** lifecycle — the same metres on two bases. The operating rate is per lane-km
+and the lifecycle rate per centreline-km, so dividing one by the other is a
+unit artifact; on one unit they are about **3.0×** apart
+(`FINDINGS_roads_rate_notebooks.md` §6, `REPORT_CLAIMS.md` X3). That is what the
 `_ops` suffix exists to signal, and a test pins them apart. ⚠️ **The test could
 not have caught them collapsing until 2026-09-05**: both rates were $2.0 in its
 fixture and it compared against the retired composite, whose fire term supplied
@@ -658,8 +660,7 @@ at build time" above.
 ⚠️ **Names as shipped differ from this block**: every column gained an `_ops`
 suffix (`cost_roads_ops_per_acre`, …, `transport_cost_ops_per_acre`) once the
 basis changed, because `cost_roads_per_acre` and the lifecycle roads term would
-otherwise be indistinguishable at what was then ~10.8× apart (~5.4× since the
-2026-09-06 operating re-scope). There never was a
+otherwise be indistinguishable. There never was a
 `cost_fire_per_acre` — fire sat inside `svc_cost_per_acre`, **and was retired
 with it on 2026-09-05** (see "Roads cost — lifecycle" below).
 
@@ -685,7 +686,8 @@ the composite it was carved out of is retired** (below).
 | `cost_roads_ops_per_acre` | operating | $9.32/m/yr | $304 |
 | `cost_roads_life_per_acre` | lifecycle | $50/m/yr | $1,629 |
 
-They are **alternatives** — the same metres on incompatible bases, ~5.4× apart.
+They are **alternatives** — the same metres on incompatible bases, and per
+different units (lane-km against centreline-km; X3 in `REPORT_CLAIMS.md`).
 Never summed, never compared as if either were all-in. (Until 2026-09-05 there
 was a third, `svc_cost_per_acre` at $3,302 median, which *contained* the
 lifecycle column — a different, nesting hazard that needed its own wording
@@ -716,10 +718,11 @@ The City's published FY2017 `Roadway Maintenance` program ($65,671,000, budgeted
 separately from snow) is **$5,970/km — 4.65× the $1,285/km** this rate had been
 built on. **Peter's call was to substitute it.** `roadway_ops` is now
 **$9.32/m/yr** ($5,970 maintenance + $3,350 snow), which sits at **1.29×** the
-lifecycle O&M half. **The two sources do not disagree about roads.** Correcting
+lifecycle O&M half as shipped. ⚠️ **That ratio is not evidence that the two
+sources agree**: it divides a per-lane-km rate by a per-centreline-km one
+(demoted, `DECISIONS.md` 2026-09-08; the re-scope itself stands). Correcting
 the 2017 vintage would give ~$11.3/m/yr (~1.1×), but that applies branch-level
-growth to a program-level figure, so the rate ships **unescalated** and 1.29× is
-the figure to quote — it needs no assumption.
+growth to a program-level figure, so the rate ships **unescalated**.
 
 ⚠️ **The substitution was NOT free, and the basis remains a FLOOR.** $5,970/km is
 a citywide blend **including arterials**, so the maintenance half now overstates
@@ -820,8 +823,8 @@ separate locked rules forbid one, and either would turn a headline "cost" into a
 figure that is arithmetically true and descriptively false:
 
 1. **`cost_roads_life_per_acre` is a LIFECYCLE basis** ($50/road-m/yr) while the
-   three transport costs are **OPERATING** ($9.32/road-m/yr) — the same metres,
-   **~5.4× apart** (`data/DATA.md` §13, the unit-cost file's own `_two_bases`).
+   three transport costs are **OPERATING** ($9.32/road-m/yr) — the same metres
+   on two bases and two units (the unit-cost file's own `_two_bases`).
 2. **Even within the operating basis the three are not summed** (2026-08-03,
    "Transportation lens" above): the total is 91% transit at the median and
    buries the per-mode finding.

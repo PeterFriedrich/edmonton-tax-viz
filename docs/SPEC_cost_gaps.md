@@ -141,13 +141,25 @@ Ranks 1–3 are the ones that could close. Rank 4 unblocks several others. Ranks
   no priority). The pipeline's collector-plus-local length was 3,654 km on
   2026-09-08, so P4 looks like the residential network. That match is not
   tested.
+- **Service level by class, found 2026-12-30.** The City's
+  [2025-26 snow report](https://www.edmonton.ca/sites/default/files/public-files/documents/snow-ice-annual-report.pdf), p. 12:
+  P1 arterials and business areas 1 day, P1 alleys in business areas 5,
+  P2 collectors and bus routes 5, P3 industrial and rural 6, P4 residential
+  14 business days from a declared Phase 2 parking ban. These are completion
+  times, not passes or cost.
+- **Roads share, primary but partial.** The City Auditor's
+  [2021 snow audit](https://www.edmonton.ca/sites/default/files/public-files/20474_Snow_and_Ice_Control_Audit.pdf), PDF p. 8:
+  of $54M spent in 2019, sanding and plowing of roads was 31% and active
+  pathway removal 28%. The rest (hauling, storage and other activities) is not
+  split between roads and pathways, so 31% is a minimum for roads. It neither
+  confirms nor contradicts the 55% in R6.
 - **Missing.**
   1. Cost or effort by priority class. The dataset's `num_passes` and
      `serv_hrs` fields are live during events, so a winter of snapshots would
-     give passes per class. A published service level per class would give a
-     weight without waiting a winter.
-  2. A primary source for the roads share of the programme (against sidewalks,
-     pathways, bus stops).
+     give passes per class. The service levels above could set a weight
+     without waiting a winter, but turning days into cost is an assumption.
+  2. A complete roads share of the programme (against sidewalks, pathways, bus
+     stops) from a primary source, with hauling and storage split.
 - **What it would change.** The snow term would be allocated by the priority
   class of the roads in each neighbourhood, not by a citywide average, and B4
   would close.
@@ -199,7 +211,11 @@ Ranks 1–3 are the ones that could close. Rank 4 unblocks several others. Ranks
 - **Missing.** Boardings by stop or by route. The portal has citywide monthly
   totals only (`wj6v-epas`, 93 rows). Without boardings the map shows where
   service is scheduled, not where it is used, and decision §8 #6 (transit is
-  network-shared) stays open.
+  network-shared) stays open. The City Auditor's
+  [2026 ridership audit](https://www.edmonton.ca/sites/default/files/public-files/documents/26545-ets-ridership-measurement-data-analytics-audit.pdf)
+  found no missing vehicle, route or stop IDs in the count data (p. 10), so ETS
+  should hold boardings by stop and route internally; the report publishes
+  none. High-floor LRT has no automated counters and is estimated (p. 5).
 
 ### 3.6 Fire — $279.2M
 
@@ -259,17 +275,17 @@ it, the cheapest honest form is per capita through the residual, which needs
 
 ## 4. Data to get, in one list
 
-Each is a single named fact or table. Status as of 2026-11-16. None is recorded
-as put to the City.
+Each is a single named fact or table. Status as of 2026-11-16; A1, A4 and A6
+updated 2026-12-30. None is recorded as put to the City.
 
 | # | what | from | unblocks | status |
 |---|---|---|---|---|
-| A1 | Sub-asset cost split of a neighbourhood reconstruction | escribe documents 164273 and 286947, opened in a browser; then the City | §3.1 | searched 2026-09-17, not published as data; the two documents are unread |
+| A1 | Sub-asset cost split of a neighbourhood reconstruction | escribe documents 164273 and 286947, opened in a browser; then the City | §3.1 | searched 2026-09-17, not published as data; the two documents are unread. The City's [2023 condition report](https://www.edmonton.ca/sites/default/files/public-files/Infrastructure-Inventory-State-and-Condition.pdf) p. 37 has replacement value by asset type (paved roads $9.70B, neighbourhood sidewalks $1.95B): citywide stock, not a reconstruction split |
 | A2 | Maintenance-cost ratio, arterial against local lane-km | City (Parks and Roads) | §3.7, R11 | unpublished |
 | A3 | Renewal projects 2024 onward, by neighbourhood | City open data (`dtuf-twc2` stops at 2023) | §3.1 | not searched |
-| A4 | Snow service level or cost by priority class, and the roads share of the programme | City (Parks and Roads) | §3.2, R6 | share: one secondary source; by class: not searched |
+| A4 | Snow service level or cost by priority class, and the roads share of the programme | City (Parks and Roads) | §3.2, R6 | service level by class: **found**; cost by class: not published in the reports read; share: 31% minimum from the City Auditor (2019), 55% still one secondary source (§3.2) |
 | A5 | Parks and Urban Forestry budget by activity | City (Parks and Roads) | §3.3 | not searched |
-| A6 | Boardings by stop or route | ETS | §3.5 | not on the portal; not searched elsewhere |
+| A6 | Boardings by stop or route | ETS | §3.5 | not on the portal; the 2026 audit indicates ETS holds it (§3.5). Ask ETS directly |
 | A7 | Operating cost and visits per recreation facility and library branch | City, EPL | §3.10 | not searched |
 | A8 | Program detail under Mobility Infrastructure Services | City open budget | §3.7 | not searched |
 | A9 | Outstanding tax-supported debt by capital profile | City (Financial Services) | §3.11 | not searched |
