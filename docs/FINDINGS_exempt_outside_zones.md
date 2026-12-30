@@ -2,7 +2,9 @@
 
 **Date:** 2026-12-23. Fresh pulls that day of `q7d6-ambg` and `dkk9-cj3x`
 (439,778 rows each), zoning `fixa-tstc` and building permits `24uj-dj8v`.
-**Status:** measured. Nothing published has changed; what to do is Peter's call (`TODO.md` T-133).
+**Status:** option (b) chosen 2026-12-30, with the main Rogers Place account added: 17 accounts in
+`data/exempt_candidate_accounts.json` (`docs/DECISIONS.md` 2026-12-30). Option (c) is still open (`TODO.md` T-133).
+The text below is as measured on 2026-12-23.
 
 ## Verdict
 
@@ -127,7 +129,7 @@ It undercounts, for three reasons:
 The list was selected by hand. It is evidence of a blind spot, not a register of
 exempt property.
 
-## Options (Peter's call)
+## Options (Peter chose (b), 2026-12-30)
 
 - **(a) Leave the band as it is** and rely on A1/A2 saying it is a lower bound.
 - **(b) Add a short, sourced list of named accounts to the band** (recommended).

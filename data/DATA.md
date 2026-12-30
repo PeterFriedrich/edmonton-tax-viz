@@ -237,6 +237,8 @@ aligned. That pull also surfaced a new `Assessment Class 1` label
 
 ⚠️ **What this does NOT establish.** Being on the assessment roll with an assessed value is **not** the same as being levied: this dataset publishes assessments and a `Tax Class`, it does not publish exemption status, and Alberta assesses some exempt property. The pipeline applies mill rates to every record here, so **whether that is correct for these 2,254 parcels is an open question** (`TODO.md`), not a settled defect. ⚠️ **Zoning is also not ownership** — `UF` and `PU` include privately-owned facilities.
 
+**Named accounts on other zoning (2026-12-30).** `data/exempt_candidate_accounts.json` lists 17 accounts whose levy joins the uncertainty band by account number. Hand-kept, sourced, and never a statement that an account is exempt (`docs/FINDINGS_exempt_outside_zones.md`).
+
 ⚠️ **HOW THE $125.4M/yr MUST BE DESCRIBED, whenever it is quoted (locked 2026-08-08).** It is a **gross modelled figure, not a revenue loss and not a foregone-revenue estimate**:
 
 > **Gross modelled tax if every institutional/public-zoned parcel were fully taxable.** Alberta law exempts many of these properties (hospitals, universities, government land); the actual taxable share is not publicly known.

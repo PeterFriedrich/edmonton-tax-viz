@@ -60,6 +60,8 @@ MILL_RATES_URL = "https://data.edmonton.ca/resource/pwis-wc4c.json"
 CAPITAL_BUDGET_URL = "https://budget.edmonton.ca/api/capital_budget.csv"
 OPERATING_BUDGET_URL = "https://budget.edmonton.ca/api/operating_budget.csv"
 ZONING_URL = "https://data.edmonton.ca/resource/fixa-tstc.json"
+ROLL_URL = "https://data.edmonton.ca/resource/q7d6-ambg.json"
+EXEMPT_ACCOUNTS_JSON = ROOT / "data" / "exempt_candidate_accounts.json"
 ROADS_URL = "https://data.edmonton.ca/resource/9j8t-zm52.json"
 
 OK, ACTION, UNKNOWN = "OK", "ACTION", "UNKNOWN"
@@ -916,6 +918,36 @@ def check_road_classes(timeout=60):
     return (ACTION, "Road classes", f"{'; '.join(parts)}. {' '.join(advice)}")
 
 
+def check_exempt_accounts(timeout=60):
+    """Are the hand-listed exempt-candidate accounts still on the current roll?
+
+    The City renumbers accounts. A listed account that leaves the roll stops
+    matching, and its replacement's levy is drawn as certain with nothing red.
+    """
+    title = "Exempt-candidate accounts"
+    try:
+        listed = set(json.loads(EXEMPT_ACCOUNTS_JSON.read_text())["accounts"])
+    except (OSError, ValueError, KeyError) as exc:
+        return (UNKNOWN, title, f"Could not read {EXEMPT_ACCOUNTS_JSON.name} ({exc}).")
+    where = "account_number in ({})".format(",".join(f"'{a}'" for a in sorted(listed)))
+    try:
+        resp = requests.get(ROLL_URL, params={
+            "$select": "account_number", "$where": where, "$limit": 5000}, timeout=timeout)
+        resp.raise_for_status()
+        found = {str(r["account_number"]) for r in resp.json()}
+    except Exception as exc:  # noqa: BLE001 — an unreachable source is UNKNOWN, never ACTION
+        return (UNKNOWN, title, f"Could not reach the roll ({exc}).")
+    if not found:
+        return (UNKNOWN, title, "The roll returned none of the listed accounts; "
+                                "more likely an empty source than all of them gone.")
+    absent = sorted(listed - found)
+    if absent:
+        return (ACTION, title, f"{len(absent)} of {len(listed)} listed accounts are not on the "
+                f"roll: {', '.join(absent)}. Look up each address for a new number and update "
+                "`data/exempt_candidate_accounts.json` (RUNBOOK §0).")
+    return (OK, title, f"All {len(listed)} listed accounts are on the current roll.")
+
+
 CHECKS = (
     check_assessment_roll,
     check_mill_rates,
@@ -929,6 +961,7 @@ CHECKS = (
     check_capital_budget,
     check_unclassified_zoning,
     check_zoning_bylaw,
+    check_exempt_accounts,
     check_road_classes,
     check_todo_branch_refs,
     check_banner,

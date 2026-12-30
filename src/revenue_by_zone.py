@@ -24,7 +24,9 @@ Does not: aggregate anything else, touch boundaries, or know about acres.
 
 from __future__ import annotations
 
+import json
 import logging
+from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
@@ -191,7 +193,7 @@ def categories_from_codes(codes: pd.Series) -> pd.Series:
 
 
 def exempt_share_by_neighbourhood(assessment: pd.DataFrame) -> pd.DataFrame:
-    """Per-hood ``rev_frac_exempt`` — the share of levy on exempt-CANDIDATE zoning.
+    """Per-hood ``rev_frac_exempt`` — the share of levy that may be exempt.
 
     Needs ``exempt_levy`` attached (``exempt_candidate_levies``). Deliberately NOT
     part of the ``rev_frac_*`` family: those partition the levy and sum to 1.0,
@@ -229,8 +231,36 @@ def exempt_share_by_neighbourhood(assessment: pd.DataFrame) -> pd.DataFrame:
 EXEMPT_LEVY_CLASSES = ("res", "nonres")
 
 
-def exempt_candidate_levies(assessment: pd.DataFrame, codes: pd.Series) -> pd.DataFrame:
-    """Levy sitting on a zone that MIGHT not be levied; 0 everywhere else.
+def load_exempt_candidate_accounts(path: str | Path) -> frozenset[int]:
+    """Account numbers listed in ``data/exempt_candidate_accounts.json``."""
+    accounts = json.loads(Path(path).read_text(encoding="utf-8"))["accounts"]
+    return frozenset(int(a) for a in accounts)
+
+
+def exempt_candidate_mask(
+    assessment: pd.DataFrame, codes: pd.Series, accounts: frozenset[int],
+) -> pd.Series:
+    """True where a property MIGHT not be levied: by zone, or by listed account.
+
+    The list covers institutions on zoning that can't be added to
+    ``EXEMPT_CANDIDATE_ZONES`` without flagging malls and office towers too.
+    """
+    from load_zoning import EXEMPT_CANDIDATE_ZONES  # noqa: PLC0415 — avoid cycle
+
+    absent = accounts - set(assessment["account_number"])
+    if absent:
+        # The City renumbers accounts; the levy then returns to "certain".
+        logger.warning(
+            "%d listed exempt-candidate account(s) not on the roll: %s",
+            len(absent), sorted(absent),
+        )
+    return codes.isin(EXEMPT_CANDIDATE_ZONES) | assessment["account_number"].isin(accounts)
+
+
+def exempt_candidate_levies(
+    assessment: pd.DataFrame, codes: pd.Series, accounts: frozenset[int],
+) -> pd.DataFrame:
+    """Levy that MIGHT not be collected (``exempt_candidate_mask``); 0 elsewhere.
 
     Returns ``exempt_levy`` (from the total ``levy``) plus ``exempt_<cls>_levy``
     for each ``EXEMPT_LEVY_CLASSES`` levy present, so the Residential and
@@ -240,9 +270,7 @@ def exempt_candidate_levies(assessment: pd.DataFrame, codes: pd.Series) -> pd.Da
     that these parcels are untaxed — Edmonton publishes no per-parcel exemption
     status. It sizes an unknown; see ``load_zoning.EXEMPT_CANDIDATE_ZONES``.
     """
-    from load_zoning import EXEMPT_CANDIDATE_ZONES  # noqa: PLC0415 — avoid cycle
-
-    exempt = codes.isin(EXEMPT_CANDIDATE_ZONES)
+    exempt = exempt_candidate_mask(assessment, codes, accounts)
     out = {"exempt_levy": assessment["levy"].where(exempt, 0.0)}
     for cls in EXEMPT_LEVY_CLASSES:
         if f"{cls}_levy" in assessment.columns:
