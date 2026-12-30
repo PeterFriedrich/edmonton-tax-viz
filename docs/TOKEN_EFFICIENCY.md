@@ -121,7 +121,9 @@ git ls-files | grep -vE '\.(geojson|png|csv)$' | xargs wc -l | sort -n | tail -3
    For structure, run `python tools/codemap.py` (well under a second) and then
    read `docs/CODEMAP.md`: every top-level symbol with its line range and a
    one-line purpose, grouped by the file's own `// --- section ---` banners,
-   plus every element id and a reference graph.
+   plus every element id and how often the most-used symbols are referenced. It
+   doesn't name callers: use `grep -nw NAME web/index.html`, or a short script
+   on a JavaScript parser.
    **Run it right before reading; the output is gitignored** (2026-12-30, T-143).
    The committed copy was stale at 29 of 172 master landings, because its hook
    fired only on `Edit`/`Write`, and Opus 5.6 used it in 2 of 24 front-end
