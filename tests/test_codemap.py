@@ -85,3 +85,101 @@ def test_reference_graph_is_not_degenerate_on_the_real_file():
     assert total > 100, f"only {total} edges — the identifier regex went blind"
     assert total < len(hits) ** 2 / 4, f"{total} edges is implausibly dense"
     assert any(edges[h["name"]] for h in hits), "no symbol references any other"
+
+
+FIXTURE = """<p>alpha in the markup</p>
+<script>
+    // --- one ----------
+    const alpha = p => beta(p);
+    let gamma = 1;
+    function beta(p) {
+      // alpha is only named here
+      return `https://x.test/${gamma}`;  // and alpha here
+    }
+    alpha(gamma);
+    // --- two ----------
+    function delta() {
+      return [...alpha(1)] + beta.alpha;
+    }
+</script>
+"""
+
+
+def use_fixture(monkeypatch, tmp_path):
+    page = tmp_path / "index.html"
+    page.write_text(FIXTURE, encoding="utf-8")
+    monkeypatch.setattr(codemap, "SRC", page)
+    monkeypatch.setattr(codemap, "OUT", tmp_path / "CODEMAP.md")
+    return codemap.collect(page)
+
+
+def test_a_symbol_ends_at_its_closing_bracket(monkeypatch, tmp_path):
+    """The statement after `beta` belongs to no symbol: counting it as `beta`'s
+    named the wrong caller."""
+    hits, _ = use_fixture(monkeypatch, tmp_path)
+    assert [(h["name"], h["line"], h["end"]) for h in hits] == [
+        ("alpha", 4, 4), ("beta", 6, 9), ("delta", 12, 14)]
+
+
+def test_a_wrapped_declaration_keeps_its_body(tmp_path):
+    """`) {` at top-level indent closes the parameters, not the function, and a
+    comment at that indent closes nothing."""
+    page = tmp_path / "index.html"
+    page.write_text("""<script>
+    function wide(
+      a, b
+    ) {
+      first(a);
+    // out-dented note
+      second(b);
+    }
+    after();
+</script>
+""", encoding="utf-8")
+    hits, _ = codemap.collect(page)
+    assert (hits[0]["line"], hits[0]["end"]) == (2, 8)
+
+
+def test_no_symbol_in_the_real_file_is_cut_short():
+    """Text at a lower indent inside a body (a template literal) would end the
+    symbol early, and its callers would read as top-level code. So whatever
+    follows a symbol must sit at top-level indent."""
+    hits, lines = codemap.collect(SRC)
+    cut = []
+    for h in hits:
+        after = next((l for l in lines[h["end"]:] if l.strip()), "")
+        if after.strip() != "</script>" and len(after) - len(after.lstrip()) != 4:
+            cut.append((h["name"], after.strip()[:60]))
+    assert not cut, f"symbols that end too early: {cut[:5]}"
+
+
+def test_used_by_names_every_caller_and_no_comment(monkeypatch, tmp_path):
+    """Comments, markup and property access are not callers. Top-level code is,
+    and so is the body of a one-line arrow."""
+    hits, lines = use_fixture(monkeypatch, tmp_path)
+    assert codemap.used_by("alpha", hits, lines) == {None: [10], "delta": [13]}
+    assert codemap.used_by("beta", hits, lines) == {"alpha": [4], "delta": [13]}
+    assert codemap.used_by("gamma", hits, lines) == {"beta": [8], None: [5, 10]}
+    assert codemap.reference_graph(hits, lines)["alpha"] == {"beta"}
+
+
+def test_lookup_prints_one_answer_and_writes_nothing(monkeypatch, tmp_path, capsys):
+    use_fixture(monkeypatch, tmp_path)
+    assert codemap.main(["alpha"]) == 0
+    out = capsys.readouterr().out
+    assert "alpha  lines 4–4  [one]" in out
+    assert "uses 1: beta" in out
+    assert "  delta  13" in out and "  top-level code  10" in out
+    assert codemap.main(["--section", "TWO"]) == 0
+    out = capsys.readouterr().out
+    assert "`delta`" in out and "`alpha`" not in out
+    assert not codemap.OUT.exists(), "a lookup must not write the map"
+
+
+def test_lookup_fails_loudly_on_an_unknown_name(monkeypatch, tmp_path, capsys):
+    """An empty answer would read as "nothing uses it"."""
+    use_fixture(monkeypatch, tmp_path)
+    assert codemap.main(["alpa"]) == 1
+    assert "Close: alpha" in capsys.readouterr().out
+    assert codemap.main(["--section", "nope"]) == 1
+    assert "one" in capsys.readouterr().out
