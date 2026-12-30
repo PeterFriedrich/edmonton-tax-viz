@@ -473,6 +473,7 @@ Edmonton revenue-per-acre fiscal analysis. Python-only, no GIS software.
 - **2026-12-24** — **"Mill rate" leaves the app: the tax-rate lines say what a $500,000 house pays and that non-residential pays 3.3× that** (copy rows J1 and C2; wording confirmed by the merge). … Rejected: a "houses' worth of tax" figure on each neighbourhood, which would add a line to the Ratio headline or the Money hover.
 - **2026-12-24** — **CI fails a high-risk PR whose description doesn't report its `/code-review`: a level, then a finding count** (Peter).
 - **2026-12-24** — **Sessions mention the claude.ai Project's Sync only when Peter raises a Claude web research or report round, or asks about it** (Peter; ported from the template's PR #166).
+- **2026-12-30** — **An old-bylaw (12800) zone code on a roll row counts as blank in the stormwater model: the lot takes its current zone from the other rows at its point, then the zoning polygon** (#1040). … Rejected: giving them runoff coefficients (it would model a zone the lot no longer has), and the `source_codes_unmapped` baseline (it silences a code whatever the size of the next lot that carries …
 
 ## Open work
 
