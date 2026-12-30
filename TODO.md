@@ -647,12 +647,10 @@ items 2 and 3 to its CLAUDE.md skeleton as Code Style lines (its TODO G and H, t
   (now at `research/edmonton-tax-viz/dev_velocity_instrument/`). New module: Peter.
 - [ ] **T-31. Cross-model read** of the findings, aimed at §11 (a)–(d).
 
-### Code map: keep, or retire the committed copy (OPEN 2026-12-30 S328, Peter's call)
-- [ ] **T-143. Opus 5.6 mostly doesn't use `docs/CODEMAP.md`** (2 of 24 front-end sessions; Opus 5.5 24 of 35).
-  Recommended, not decided: keep `tools/codemap.py` for architecture questions, stop committing the map,
-  remove the refresh hook, and put `grep -nE "(function|const) NAME\b" web/index.html` in `CLAUDE.md` instead.
-  Whichever way: fix `IDENT`, which misses `...name()` calls (19 references), with a test that goes red without the fix.
-  Evidence: `session-summary/2026-12-30-s328.md` §3. `template` wants the decision for its harvest row 12.
+### Code map hook (OPEN 2026-12-30 S328)
+- [ ] **T-143. Remove the `PostToolUse` hook that runs `tools/codemap.py`** from the project's Claude settings
+  (Peter: sessions are blocked from that file). Harmless until then: it writes a gitignored file.
+  The rest is done: the map is generated on demand, not committed (`docs/DECISIONS.md` 2026-12-30).
 
 ### Smoke gate reads no panel text (OPEN 2026-10-05 S215, `docs/FINDINGS_s187_remedies.md` F1)
 - ✅ **F1 fixed S216:** §C now runs the same scan over the Ratio, Services (every

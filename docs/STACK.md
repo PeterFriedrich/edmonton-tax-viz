@@ -72,8 +72,8 @@ would break the scheduled refresh, and no test would catch it locally.
 **No React, no bundler, no npm install to serve the site, no transpile step.**
 
 - `web/index.html` — **~453 KB, 7,904 lines**, hand-edited, markup + all the JS.
-  Navigate it via `docs/CODEMAP.md` (generated symbol index, 304 symbols,
-  auto-refreshed by a `PostToolUse` hook) rather than scanning.
+  Navigate it by grep or by `python tools/codemap.py`, run on demand
+  (`docs/TOKEN_EFFICIENCY.md` rule 5), rather than scanning.
 - `web/styles.css` — ~55 KB, 920 lines, all CSS (extracted 2026-07-29).
 
 ### Vendored, not CDN-loaded

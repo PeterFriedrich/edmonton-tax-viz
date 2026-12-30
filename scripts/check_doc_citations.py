@@ -84,6 +84,8 @@ EXCLUDE_PARTS = (
     "docs/external",
 )
 EXCLUDE_NAMES = ("TODO_archive.md", "AUDIT_LEDGER.md", "CODEMAP.md")
+# Generated on demand and gitignored, so absent from a clean checkout.
+UNCOMMITTED = ("CODEMAP.md",)
 
 # A bare basename this short collides with the project's own data vocabulary --
 # `UI` is an Urban Institution zone code long before it is UI.md -- so citations
@@ -173,6 +175,8 @@ def check_citations(root: Path = ROOT) -> tuple[list[str], list[str]]:
 
             for m in any_md.finditer(line):
                 name = m.group(1)
+                if name in UNCOMMITTED:
+                    continue
                 if name not in docs and (root / name).name not in docs and "/" not in name:
                     if name.isupper() or name[0].isupper():
                         warnings.append(f"{where}  cites {name}, which does not exist")
