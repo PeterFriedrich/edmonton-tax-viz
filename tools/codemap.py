@@ -138,7 +138,7 @@ def reference_graph(hits, lines):
     edges = {}
     for h in hits:
         # One pass per line, intersected with the names: one regex per name
-        # took 3.3s here, too slow for the hook that runs this on every edit.
+        # took 3.3s here.
         # The declaration line is included: a one-line arrow is all there.
         body = lines[h["line"] - 1:h["end"]]
         edges[h["name"]] = (set().union(*map(code_idents, body)) & names) - {h["name"]}

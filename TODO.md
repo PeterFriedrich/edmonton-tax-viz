@@ -647,11 +647,6 @@ items 2 and 3 to its CLAUDE.md skeleton as Code Style lines (its TODO G and H, t
   (now at `research/edmonton-tax-viz/dev_velocity_instrument/`). New module: Peter.
 - [ ] **T-31. Cross-model read** of the findings, aimed at §11 (a)–(d).
 
-### Code map hook (OPEN 2026-12-30 S328)
-- [ ] **T-143. Remove the `PostToolUse` hook that runs `tools/codemap.py`** from the project's Claude settings
-  (Peter: sessions are blocked from that file). Harmless until then: it writes a gitignored file.
-  The rest is done: the map is generated on demand, not committed (`docs/DECISIONS.md` 2026-12-30).
-
 ### Smoke gate reads no panel text (OPEN 2026-10-05 S215, `docs/FINDINGS_s187_remedies.md` F1)
 - ✅ **F1 fixed S216:** §C now runs the same scan over the Ratio, Services (every
   offered driver) and revenue-mix panels; +3 s per build; three panel mutants each
@@ -690,7 +685,7 @@ items 2 and 3 to its CLAUDE.md skeleton as Code Style lines (its TODO G and H, t
     3. Its handoff step says `/clear` with no handoff. `CLAUDE.md` requires
        **`/handoff` before `/clear`, always**.
   - ⚠️ **Its Step 1 (regenerate the code graph at session start, verify its
-    timestamp) is DEAD WORK here** — the `PostToolUse` hook already re-runs
+    timestamp) is DEAD WORK here** (the hook was removed 2026-12-30, T-143; the map is now made on demand) — the `PostToolUse` hook already re-runs
     `tools/codemap.py` on every `Edit`/`Write` to `web/index.html`, and
     `CODEMAP.md` was verified in sync 2026-09-04. Its *"do not regenerate
     mid-session"* rule is **unenforceable** — the hook fires regardless.
@@ -3806,6 +3801,8 @@ archive"*) is not, and this span is 2,533 lines.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-143. Remove the `PostToolUse` hook that runs `tools/codemap.py`** — 2026-12-30 · `docs/TODO_archive.md`
 
 - [x] **T-144. Test whether `python tools/codemap.py NAME` beats grep, and drop the lookups if it doesn't.** — CLOSED 2026-12-30 · `docs/TODO_archive.md`
 
