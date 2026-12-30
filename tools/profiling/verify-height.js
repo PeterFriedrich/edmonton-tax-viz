@@ -380,6 +380,19 @@ function check(name, ok, detail) {
     check('room: blurb names the share, the room and the estimate',
       /share of what its zoning permits/.test(c.blurb) && /more room to build/.test(c.blurb) &&
       /our estimate/.test(c.blurb) && /the most it could be/.test(c.blurb), c.blurb);
+    // BRB1: "citywide, most cells rest wholly on it". Citywide only: near stations
+    // it can be under half (39% within 400 m of open or future LRT, 2026-12-30).
+    // A pipeline change that enters more bylaw FARs can make the sentence false.
+    const wholly = await page.evaluate(() => {
+      const g = gridStore[100], k = g.columns;
+      const known = g.cells.filter(d => d[k.scale_known_frac] >= 0.5 && d[k.permitted_far_any] > 0 &&
+        d[k.built_far_known] != null);
+      const est = known.filter(d => d[k.far_est_frac] >= 0.995).length;
+      return { all: est / g.cells.length, coloured: est / known.length };
+    });
+    check('room: blurb says most cells rest wholly on the estimate, and the raw grid agrees',
+      /citywide, most cells rest wholly on it\./.test(c.blurb) && wholly.all > 0.5 && wholly.coloured > 0.5,
+      JSON.stringify(wholly));
     check('room: blurb within 400 characters', c.blurb.length <= 400, `${c.blurb.length}`);
     check('room: URL state', c.hash === 'view=development&mode=room', c.hash);
     await click('#amenity-lrt800-on');

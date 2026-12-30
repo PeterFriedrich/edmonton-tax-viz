@@ -8,6 +8,20 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-141. Permitted-scale wording (web session).** ✅ Done 2026-12-30: BH1, BF1,
+  and Peter's yes on the estimate sentence (BRB1). The height blurb named Direct
+  Control and special areas as the grey; they are 18% of it (F1). No lens said the
+  Mixed Use FAR leaves homes out at 10% inclusive units (F5). Peter's call: should
+  Room to build say how much of it is estimate (F3, F4)? Same findings doc; copy
+  rows BH1, BF1, BRB1.
+
+- [x] **T-138. Two app sentences from the public cold read (web session).** (a) ✅ The
+  "Since 2019" button title said a seventh of neighbourhoods changed direction; it
+  is about a tenth now (35 of 360), and the figure is dropped (2026-12-24). (b) ✅ Reworded
+  2026-12-30 (Peter): the Ratio note "too low for comparison" was false for MILL WOODS PARK
+  ($11,631 per acre), true for the other 47 grey neighbourhoods (copy row F5).
+  Evidence: `docs/FINDINGS_public_build_cold_read.md` findings 1 and 7.
+
 - [x] **T-18. Does not block: close "50 or 25 years" as keep 50.** The City page's
   CLOSED 2026-12-30 (S331, backlog triage): folded into T-79.
   own 3% and 6% figures fit only the long life. Closes the older "PETER'S

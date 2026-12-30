@@ -127,7 +127,7 @@ const SUBJECT = { storm: /storm/i, fire: /fire/i, water: /water|sewer/i };
     check(`*** ${name}: set-aside land shows no share-of-tax bars and no amber ***`,
       r.rows === 0 && r.over === 0, `${r.rows} rows, ${r.over} over: ${r.ems.join(' | ')}`);
     check(`${name}: set-aside land says why there is no comparison`,
-      /Predominantly river valley, parks and undeveloped land \(\d+% or more of its area\)\. The resulting city tax is too low for comparison\./.test(r.text)
+      /Predominantly river valley, parks and undeveloped land \(\d+% or more of its area\), so costs are not shown as a share of its city tax\./.test(r.text)
       && /highest of \d+ neighbourhoods/.test(r.text), r.text.slice(0, 160).replace(/\n/g, ' | '));
   };
   const ratioForm = (name, r) => {
@@ -233,7 +233,7 @@ const SUBJECT = { storm: /storm/i, fire: /fire/i, water: /water|sewer/i };
     ratioSetAside(`ratio/roads ${asideHood}`, await ratioPanel(page, 'roads', asideHood));
     const rfa = await ratioPanel(page, 'fire', asideHood);
     check(`ratio/fire ${asideHood}: a driver with no cost rows keeps its own note on set-aside land`,
-      rfa.open && rfa.rows === 0 && /no fire cost/i.test(rfa.text) && !/too low for comparison/.test(rfa.text),
+      rfa.open && rfa.rows === 0 && /no fire cost/i.test(rfa.text) && !/not shown as a share/.test(rfa.text),
       rfa.text.slice(-120).replace(/\n/g, ' | '));
     const rf = await ratioPanel(page, 'fire');
     check('ratio/fire: the panel opens and explains there is no fire cost',
