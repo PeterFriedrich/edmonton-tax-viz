@@ -121,6 +121,38 @@ def test_a_symbol_ends_at_its_closing_bracket(monkeypatch, tmp_path):
         ("alpha", 4, 4), ("beta", 6, 9), ("delta", 12, 14)]
 
 
+def test_a_wrapped_declaration_keeps_its_body(tmp_path):
+    """`) {` at top-level indent closes the parameters, not the function, and a
+    comment at that indent closes nothing."""
+    page = tmp_path / "index.html"
+    page.write_text("""<script>
+    function wide(
+      a, b
+    ) {
+      first(a);
+    // out-dented note
+      second(b);
+    }
+    after();
+</script>
+""", encoding="utf-8")
+    hits, _ = codemap.collect(page)
+    assert (hits[0]["line"], hits[0]["end"]) == (2, 8)
+
+
+def test_no_symbol_in_the_real_file_is_cut_short():
+    """Text at a lower indent inside a body (a template literal) would end the
+    symbol early, and its callers would read as top-level code. So whatever
+    follows a symbol must sit at top-level indent."""
+    hits, lines = codemap.collect(SRC)
+    cut = []
+    for h in hits:
+        after = next((l for l in lines[h["end"]:] if l.strip()), "")
+        if after.strip() != "</script>" and len(after) - len(after.lstrip()) != 4:
+            cut.append((h["name"], after.strip()[:60]))
+    assert not cut, f"symbols that end too early: {cut[:5]}"
+
+
 def test_used_by_names_every_caller_and_no_comment(monkeypatch, tmp_path):
     """Comments, markup and property access are not callers. Top-level code is,
     and so is the body of a one-line arrow."""

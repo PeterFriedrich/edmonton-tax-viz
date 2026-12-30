@@ -113,13 +113,15 @@ def collect(path):
     for h, limit in zip(hits, [b["line"] - 1 for b in hits[1:]] + [len(lines)]):
         h["end"] = h["line"]
         for n in range(h["line"] + 1, limit + 1):
-            text = lines[n - 1]
-            if not text.strip():
+            text = COMMENT.sub("", lines[n - 1]).rstrip()
+            if not text:
                 continue
             if len(text) - len(text.lstrip()) <= 4:
-                if text.lstrip()[0] in "})]`":
-                    h["end"] = n
-                break
+                if text.lstrip()[0] not in "})]`":
+                    break
+                h["end"] = n
+                if text[-1] not in "{([":   # `) {` closes the parameters only
+                    break
             h["end"] = n
     return hits, lines
 
