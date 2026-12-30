@@ -374,7 +374,7 @@ const check = (name, ok, detail = '') => {
     band.caveatOnly === band.shareTier - band.drawn, `${band.caveatOnly} caveat-only`);
   check('a caveat-only hood names the share and the unpublished status',
     /on land that may not be taxed in full/.test(band.caveatTip)
-    && /does not publish tax status by property/.test(band.caveatTip));
+    && /does not publish which properties are exempt/.test(band.caveatTip));
   // COPY_DECISIONS F6: one phrase on every surface.
   check('a banded hood\'s row says "is on land that may not be taxed in full" (F6)',
     /% of its revenue is on land that may not be taxed in full/.test(band.bandedTip));

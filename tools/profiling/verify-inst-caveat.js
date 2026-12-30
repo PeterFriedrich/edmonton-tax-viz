@@ -38,7 +38,7 @@ const BANNED = /\b(lost|uncollected|foregone|should be|really|actually)\b/i;
   }, [hood, metric]);
 
   const CAVEAT = /of revenue is on land that may not be taxed in full/;
-  const EXEMPT = /the City does not publish tax status by property/;
+  const EXEMPT = /the City does not publish which properties are exempt/;
 
   // ---- ground truth, from the SERVED FILE ----------------------------------
   // ⚠️ EVERY COUNT AND SHARE BELOW IS DERIVED HERE, NEVER PINNED. The roll

@@ -273,7 +273,7 @@ function check(name, ok, detail) {
     bandTips.uofa.slice(0, 150));
   check('banded tooltip carries the provenance caveat',
     /on land that may not be taxed in full/.test(bandTips.uofa) &&
-    /does not publish tax status by property/.test(bandTips.uofa));
+    /does not publish which properties are exempt/.test(bandTips.uofa));
   // ⚠️ The revenue row moves WITH the headline. A point revenue under a range
   //    headline would have the tooltip contradict itself in two lines.
   check('banded revenue row is a range too', / to .*revenue \/ acre/.test(bandTips.uofa));

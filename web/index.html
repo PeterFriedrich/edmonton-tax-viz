@@ -7046,8 +7046,8 @@
         if (exemptFrac(p) >= EXEMPT_UNCERTAIN_MIN) {
           rows.push(`<span class="muted">${Math.round(exemptFrac(p) * 100)}% of ` +
                     `revenue is on land that may not be taxed in full</span>`);
-          rows.push(`<span class="muted">the City does not publish tax ` +
-                    `status by property</span>`);
+          rows.push(`<span class="muted">the City does not publish ` +
+                    `which properties are exempt</span>`);
         }
         return { className: "tip", html: name + rows.join("<br/>") };
       }
@@ -7169,8 +7169,8 @@
           ? `<span class="muted">${Math.round(exemptFrac(p, state.labCut) * 100)}% of `
             + (state.labCut === "revenue_per_acre" ? "" : "its ")
             + `${exemptCutWord(state.labCut)}revenue is on land that may not be taxed in full</span><br/>`
-            + `<span class="muted">the City does not publish tax status `
-            + `by property</span><br/>`
+            + `<span class="muted">the City does not publish which `
+            + `properties are exempt</span><br/>`
           : "";
         return { className: "tip", html: name +
           `<b>${fmtDeviation(d)}</b> / developed acre<br/>` +
@@ -7275,8 +7275,8 @@
         html += `<br/><span class="muted">${Math.round(exemptFrac(p, state.metric) * 100)}% of `
               + (state.metric === "revenue_per_acre" ? "" : "its ")
               + `${exemptCutWord(state.metric)}revenue is on land that may not be taxed in full</span>`
-              + `<br/><span class="muted">the City does not publish tax `
-              + `status by property</span>`;
+              + `<br/><span class="muted">the City does not publish `
+              + `which properties are exempt</span>`;
       }
       // ⚠️ THE TWO ROWS STILL SPLIT ON BUILD, and the reason is no longer the
       // 2026-07-28 one. Both were pulled together because the lens explaining
