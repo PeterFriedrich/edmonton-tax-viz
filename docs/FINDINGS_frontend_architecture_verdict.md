@@ -190,6 +190,28 @@ This is the decision. Both sides, then the verdict.
    many windows") already solved the navigation cost for the parts it indexes
    truthfully.
 
+**Rechecked 2026-12-30: item 1 holds, and the 852 it rests on was wrong.** The
+code map's graph was fixed that day (#1055). Re-run on the 2026-09-05 file and
+today's, with §4.2's classes, and against a JavaScript parser (`acorn` +
+`eslint-scope`), which also counts the plain constants the map leaves out:
+
+| | 2026-09-05 file | 2026-12-30 file |
+|---|---|---|
+| old graph, lens → lens | 28 of 852 (3.3%) | 31 of 1,249 (2.5%) |
+| corrected graph, lens → lens | 27 of 705 (3.8%) | 28 of 1,115 (2.5%) |
+| parser, lens → lens | 32 of 986 (3.2%) | 38 of 1,562 (2.4%) |
+
+- By the parser, all but 2 lens → lens edges in each file are inside the
+  uncertainty-band trio plus deviation.
+- Which class a newer section belongs to is a judgment. Counting Development
+  history, the services views and the 100 m lattice as lenses gives 3.3% today.
+  Counting the revenue panel as well gives 6.7% (8.7% on the old file), and 43
+  of those 105 edges are Development history using the revenue panel's code.
+- The file grew from 7,345 to 9,705 lines. Growth alone isn't a trigger (§4.3).
+- Triggers: only one session edits `web/index.html`; the lens registry (T-116)
+  isn't built; no title among the fix commits since 2026-09-06 names a
+  cross-section scope fault (titles read, not the diffs).
+
 ### 4.3 Verdict: CONDITIONAL — stay one file, on two conditions
 
 The doubling is real, but *where the lines went* decides what it means: they
