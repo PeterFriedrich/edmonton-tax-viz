@@ -159,7 +159,7 @@ def check_citations(root: Path = ROOT) -> tuple[list[str], list[str]]:
     docs = project_docs(root)
     sections = {name: doc_sections(p) for name, p in docs.items()}
     bodies = {name: p.read_text(errors="ignore").lower() for name, p in docs.items()}
-    pattern = _citation_pattern(list(docs))
+    pattern = _citation_pattern(list({*docs, *UNCOMMITTED}))
 
     # A cited .md that does not exist at all. Restricted to the scanned (non-vendored)
     # tree, so third-party filenames in bundled JS cannot reach this.
@@ -193,7 +193,7 @@ def check_citations(root: Path = ROOT) -> tuple[list[str], list[str]]:
                 if _is_mention(line, m.start()):
                     continue
                 name = m.group(1) if m.group(1).endswith(".md") else m.group(1) + ".md"
-                if name not in docs:
+                if name not in docs and name not in UNCOMMITTED:
                     continue
                 tail = m.group(2)
 
@@ -210,6 +210,10 @@ def check_citations(root: Path = ROOT) -> tuple[list[str], list[str]]:
                         f"{where}  cites {name} by LINE NUMBER — banned, it drifts "
                         f"silently as the doc grows. Cite §N or a section title."
                     )
+                    continue
+
+                # The rest reads the doc, so it would depend on a local copy.
+                if name in UNCOMMITTED:
                     continue
 
                 # NOT "phase N": a phase is a project milestone, not a heading, and
