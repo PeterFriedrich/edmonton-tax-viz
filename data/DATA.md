@@ -24,6 +24,15 @@ time graph (`TODO.md`). Numbers below are from the API on 2026-07-28.
 
 > ### 🛑 THE RECENT SLICES ARE INCOMPLETE — DO NOT USE 2024/2025 AS-IS
 >
+> ⚠️ **Year correction, 2026-12-31 (T-137).** On 2026-07-28 the current roll was
+> already the **2026** roll (`docs/DATA_ISSUES.md` §2). Every "current roll"
+> figure in this block is a 2026 value, not 2025. So the Downtown table compares
+> 2026 with 2025: its 909 accounts / ~$720M mix the defect with a year of real
+> change and are not the size of the hole. The hole is the account-by-account
+> count below (2,448 citywide, 1,292 Downtown), which doesn't depend on the
+> roll's year. "Repairable by splicing the current roll" is also wrong: the real
+> 2025 is unrecoverable (`docs/SPEC_temporal.md` §0.4).
+>
 > **Proven 2026-07-28 against the current roll (§1), same assessment year:**
 >
 > | Downtown, assessment year 2025 | accounts | value |
@@ -111,9 +120,10 @@ time graph (`TODO.md`). Numbers below are from the API on 2026-07-28.
 > file. Preserving 2025's repaired numbers past that point needs an archived
 > artifact that does not exist yet (`TODO.md`).
 >
-> **Do not silently smooth this.** A 909-account hole in the headline
-> neighbourhood produced an apparent $2.07B collapse where the real decline is
-> $1.35B — see `docs/ANALYSIS_BACKLOG.md`.
+> **Do not silently smooth this.** The hole in the headline neighbourhood
+> produced an apparent $2.07B collapse from 2023 to 2025. The measured decline is
+> $1.35B from 2023 to **2026**; the 2025 figure is unknown. See
+> `docs/ANALYSIS_BACKLOG.md`.
 
 **Reportable evidence for the defect:** `notebooks/standalone/historical_2024_gap.py`
 re-measures it live from the portal (no repo dependency) and is the artifact to
