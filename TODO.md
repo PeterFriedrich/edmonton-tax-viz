@@ -130,6 +130,16 @@ item says whether it is worth settling first.
 - The S202 set-aside boundary split (5 published neighbourhoods above 5%,
   ARGYLL +9.2%) is carried under its own item, unchanged.
 
+- [ ] **T-153. The roads notebook says the City's road file has only length and
+  class; it also has pavement type and thickness.** `notebooks/exploration/05_roads_cost_ideal_vs_ours.py`
+  §1 says "length and functional class and nothing else", and the gaps table
+  repeats it. `9j8t-zm52` carries `surface_layer_type` and
+  `surface_layer_thickness`; type is filled for 2,127 of 3,670 km (58%) of City
+  collector and local road (`data/raw/roads.geojson`, 2026-12-31, before the
+  neighbourhood clip). Fix the wording, note the columns in `data/DATA.md`, then
+  decide whether they explain any cost variation. Owner: report session. No
+  served number moves.
+
 ### GTFS Calendar Dates follow-on (refresh RED 2026-10-05, ✅ GREEN again 2026-10-08)
 - ✅ `f2sy-bth7` was reloaded full by the City (13,551 rows, re-measured 2026-10-10);
   the 10-08 dispatched refresh (run 37846984412) published. `DATA_ISSUES.md` §8 is
