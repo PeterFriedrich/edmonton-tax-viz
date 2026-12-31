@@ -31,7 +31,7 @@ tools/todo_ids.py --next` gives the next free one. Sub-steps are cited as
 
 ### Release order (from the 2026-12-30 triage, `docs/FINDINGS_backlog_triage.md` §3)
 
-T-133 · T-1 · T-5 · T-6 · T-137 · T-76 · T-150 · T-8 · T-46 · T-3 · T-122 (a) · T-25 · T-131.
+T-133 · T-1 · T-5 · T-6 · T-76 · T-150 · T-8 · T-46 · T-3 · T-122 (a) · T-25 · T-131.
 Everything else is later. T-145 is dated, not ranked.
 
 - [ ] **T-145. Roll the activity windows forward once 2026 is over.** `docs/RUNBOOK.md` §1 step 4:
@@ -129,6 +129,16 @@ item says whether it is worth settling first.
   Findings §2.
 - The S202 set-aside boundary split (5 published neighbourhoods above 5%,
   ARGYLL +9.2%) is carried under its own item, unchanged.
+
+- [ ] **T-153. The roads notebook says the City's road file has only length and
+  class; it also has pavement type and thickness.** `notebooks/exploration/05_roads_cost_ideal_vs_ours.py`
+  §1 says "length and functional class and nothing else", and the gaps table
+  repeats it. `9j8t-zm52` carries `surface_layer_type` and
+  `surface_layer_thickness`; type is filled for 2,127 of 3,670 km (58%) of City
+  collector and local road (`data/raw/roads.geojson`, 2026-12-31, before the
+  neighbourhood clip). Fix the wording, note the columns in `data/DATA.md`, then
+  decide whether they explain any cost variation. Owner: report session. No
+  served number moves.
 
 ### GTFS Calendar Dates follow-on (refresh RED 2026-10-05, ✅ GREEN again 2026-10-08)
 - ✅ `f2sy-bth7` was reloaded full by the City (13,551 rows, re-measured 2026-10-10);
@@ -807,11 +817,6 @@ One small tools/tests PR, Peter merges. Neither touches a published number.
   go from 300 to about 403 of 550. CMU, HA and CCA also need a street boundary.
   (b) Check `zoningbylaw.edmonton.ca/amendments` for a new bylaw and file an issue;
   nothing looks today. Evidence: `docs/FINDINGS_permitted_scale.md` F2, F6.
-- [ ] **T-137. Check the July 2026 Downtown figures** ("$1.35B", "-24%, not
-  -31%", pipeline session): they treated the current roll as 2025, and it was the
-  2026 roll. See whether any live doc or page still states them for 2025. The
-  other half, 2,448 given as the 2024 count (it is 2025's; 2024 is 2,322), is
-  fixed in `README.md` and `web/notebooks/index.html`; the notebook was right.
 - [ ] **T-136. Neighbourhood `far` counts buildings with no recorded floor area
   as unbuilt** (ASSUMPTIONS B12, found by T-132). 29 of the 355 neighbourhoods
   Infill scores have over half their lot land in that state, all of them
@@ -2132,6 +2137,7 @@ Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — 
 
 - [x] **T-141. Permitted-scale wording (web session).** — DONE 2026-12-30 · `docs/TODO_archive.md`
 - [x] **T-138. Two app sentences from the public cold read (web session).** — 2026-12-30 · `docs/TODO_archive.md`
+- [x] **T-137. Check the July 2026 Downtown figures** — CLOSED 2026-12-31 · `docs/TODO_archive.md`
 
 - [x] **T-18. Does not block: close "50 or 25 years" as keep 50.** — CLOSED 2026-12-30 · `docs/TODO_archive.md`
 - [x] **T-20. Does not block: size ASSUMPTIONS A9 per neighbourhood** — CLOSED 2026-12-30 · `docs/TODO_archive.md`
