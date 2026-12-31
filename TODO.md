@@ -506,7 +506,9 @@ audit's findings are claims to reproduce, not a task list.**
     Held until the industry-source round is in, so each is edited once:
     `roads_lifecycle_rate.py` §8 and its `.ipynb`, `SPEC_cost_gaps.md` §3.1,
     `FINDINGS_road_life_crossread.md` and `FINDINGS_roadway_implied_life.md`
-    (the 1.66× lines), and the `floor` note in `data/city_unit_costs.json`.
+    (the 1.66× lines), the `floor` note in `data/city_unit_costs.json`, and
+    `notebooks/exploration/05_roads_cost_ideal_vs_ours.py` and its `.ipynb` (§4
+    effect, §8, and the closing table's lifecycle and check-against-money rows).
     Evidence, outside the repo:
     `/home/opc/research/edmonton-tax-viz/road_cost/road_prices_eval_2026-12-31.md`.
 
