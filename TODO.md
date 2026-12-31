@@ -495,6 +495,16 @@ audit's findings are claims to reproduce, not a task list.**
     $12-vs-operating gap above, which was closed on 2026-09-06 by re-scoping the
     operating rate to $9.32/m/yr. **This finding is unaffected**: both bases now
     read as floors, for independent reasons.
+  - ⚠️ **2026-12-31: a cost split now exists, and "floor" is not supported by
+    these budgets alone.** A 2026 City slide splits Neighbourhood/Alley Renewal
+    into Roads 47%, Concrete 30%, other 23%. On the 2026-10-04 figures ($3,139/m,
+    median $3,488/m), roads alone are 0.78× / 0.86× the $1,900/m; with all
+    concrete, 1.27× / 1.41×. The sign turns on how much of the concrete is curb,
+    which no source states. The split is program-wide, not rebuild-only, so it
+    doesn't show $50 is too high either; the rate stays. **PETER'S CALL:** reword
+    `REPORT_CLAIMS.md` R10 and `roads_lifecycle_rate.py` §8, which both conclude
+    "floor" from the budgets. Evidence, outside the repo:
+    `/home/opc/research/edmonton-tax-viz/road_cost/road_prices_eval_2026-12-31.md`.
 
 - [ ] **T-34. PETER'S CALL — road-per-dwelling is a good DIAGNOSTIC and a bad MAP.**
   Measured 2026-09-03 on a fresh pull:
