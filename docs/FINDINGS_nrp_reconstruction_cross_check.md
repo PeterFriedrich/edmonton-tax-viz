@@ -1,5 +1,8 @@
 # Findings — Observed NRP Reconstruction Spend vs the Modelled $50/road-m/yr
 
+> ⚠️ **2026-12-31: this comparison alone no longer supports calling $50 a
+> floor.** See the dated note at the end of §4 before citing the direction.
+
 Captured 2026-09-03 (S136). **The first check the roads cost model has ever
 faced against observed money.** Every prior verification — the S114 back-solve,
 the demoted 3% set-aside, the two-bases rule — compared the model to published
@@ -174,6 +177,29 @@ maintenance and snow with no capital; reconstruction spend belongs to the
 lifecycle basis only. See `city_unit_costs.json._two_bases` — the 2.6× gap
 between $12/m/yr and $4.635/m/yr is a separate open question and nothing here
 speaks to it.
+
+⚠️ **UPDATE 2026-12-31 — a cost split exists, and the direction depends on it.**
+A 2026 City of Edmonton slide (Integrated Infrastructure Services, CEA
+Transportation Connects Alberta, slide 5) gives a "Typical Cost Breakdown" for
+Neighbourhood/Alley Renewal: Roads 47%, Concrete 30%, Lighting/Electrical 10%,
+Landscaping 6%, Active Transportation 4%, Traffic Safety 3%. Applied to the
+re-measured budgets:
+
+| Share counted as road | Aggregate ($3,139/m) | Median ($3,488/m) |
+|---|---|---|
+| Needed to reach $1,900/m | 60.5% | 54.5% |
+| Roads, 47% | $1,475/m, 0.78× | $1,639/m, 0.86× |
+| Roads + all concrete, 77% | $2,417/m, 1.27× | $2,686/m, 1.41× |
+
+Curb and gutter belongs with the road and sidewalks don't, and no source held
+says how the concrete divides. So the budgets alone don't show that $1,900/m is
+too low. They don't show it is too high either: the split covers the whole
+program, not rebuilds only; "Roads" may include alleys and drainage; the
+deflating biases above still stand; and $1.9M is renewal over the road's life,
+not the price of one rebuild. **No rate changes.** The other reasons for reading
+$50 as low (a 25-year life, collectors costing more) don't rest on this document.
+Full check, outside the repo:
+`/home/opc/research/edmonton-tax-viz/road_cost/road_prices_eval_2026-12-31.md`.
 
 ## 5. Reproduction
 
