@@ -8,6 +8,14 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-137. Check the July 2026 Downtown figures** ("$1.35B", "-24%, not
+  -31%", pipeline session): they treated the current roll as 2025, and it was the
+  2026 roll. See whether any live doc or page still states them for 2025. The
+  other half, 2,448 given as the 2024 count (it is 2025's; 2024 is 2,322), is
+  fixed in `README.md` and `web/notebooks/index.html`; the notebook was right.
+  **Closed 2026-12-31:** no public page states them. `docs/ANALYSIS_BACKLOG.md`
+  and `data/DATA.md` §0 did, and now carry a dated year correction.
+
 - [x] **T-18. Does not block: close "50 or 25 years" as keep 50.** The City page's
   CLOSED 2026-12-30 (S331, backlog triage): folded into T-79.
   own 3% and 6% figures fit only the long life. Closes the older "PETER'S

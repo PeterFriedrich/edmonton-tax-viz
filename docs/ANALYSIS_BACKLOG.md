@@ -715,6 +715,21 @@ feasible. **Resolved the same day at the data layer.** Two intermediate readings
 were recorded and both were wrong; the trail is kept because the *method* that
 settled it is the reusable part.
 
+> ⚠️ **Year correction, 2026-12-31 (T-137): read "2025 (current roll)" below as
+> 2026.** The current roll was already the **2026** roll on 2026-07-28
+> (`docs/DATA_ISSUES.md` §2). The published 2026 point agrees: $7.77B in
+> `web/data/temporal.json`, against the $7.81B here.
+> - The fall of $1.35B (-14.7%) is **2023 to 2026**, and the -24% is **peak to
+>   2026**. Downtown's real 2025 value is unknown and unrecoverable.
+> - The -31% and -$2.07B are 2025 readings from the incomplete slice. They cover
+>   a different period, so "a third of the drop was the defect" is not
+>   established.
+> - The "909-account hole" compares 2026 with 2025. The defect is the
+>   account-by-account count: 1,292 Downtown, 2,448 citywide.
+> - Recomputing the 2025 shares "from the current roll" would give 2026 shares.
+>
+> The class table and the revaluation reading stand, as 2023 to 2026.
+
 ### What it looked like, and why that was wrong
 
 `qi6a-xuwt` alone says Downtown ran $7.30B (2012) -> **$10.28B (2016 peak)** ->
