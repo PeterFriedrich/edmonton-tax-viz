@@ -8,6 +8,20 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-141. Permitted-scale wording (web session).** ✅ Done 2026-12-30: BH1, BF1,
+  and Peter's yes on the estimate sentence (BRB1). The height blurb named Direct
+  Control and special areas as the grey; they are 18% of it (F1). No lens said the
+  Mixed Use FAR leaves homes out at 10% inclusive units (F5). Peter's call: should
+  Room to build say how much of it is estimate (F3, F4)? Same findings doc; copy
+  rows BH1, BF1, BRB1.
+
+- [x] **T-138. Two app sentences from the public cold read (web session).** (a) ✅ The
+  "Since 2019" button title said a seventh of neighbourhoods changed direction; it
+  is about a tenth now (35 of 360), and the figure is dropped (2026-12-24). (b) ✅ Reworded
+  2026-12-30 (Peter): the Ratio note "too low for comparison" was false for MILL WOODS PARK
+  ($11,631 per acre), true for the other 47 grey neighbourhoods (copy row F5).
+  Evidence: `docs/FINDINGS_public_build_cold_read.md` findings 1 and 7.
+
 - [x] **T-137. Check the July 2026 Downtown figures** ("$1.35B", "-24%, not
   -31%", pipeline session): they treated the current roll as 2025, and it was the
   2026 roll. See whether any live doc or page still states them for 2025. The

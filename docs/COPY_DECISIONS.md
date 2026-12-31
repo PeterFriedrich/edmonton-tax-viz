@@ -259,7 +259,12 @@ to skip (`docs/FINDINGS_roads_release.md` §6, confirmed rendered S243).
 **Wording (Peter, 2026-11-10):** *"Predominantly river valley, parks and
 undeveloped land (90% or more of its area). The resulting city tax collected is
 too low for comparison."* It replaces the bars and the note on set-aside hoods
-only; the tax line, the road reading and its rank stay. ⚠️ **The 90% is the
+only; the tax line, the road reading and its rank stay.
+**Reworded 2026-12-30 (Peter, S333, T-138):** *"Predominantly river valley, parks
+and undeveloped land (90% or more of its area), so costs are not shown as a share
+of its city tax."* "Too low for comparison" was false for MILL WOODS PARK ($11,631
+per acre), true for the other 47. The new line gives the land reason, which holds
+for all 48. ⚠️ **The 90% is the
 LAND test** (`SET_ASIDE_THRESHOLD`, `src/load_zoning.py`), not a tax threshold.
 Peter's first draft put the threshold on the tax, and that would have been false.
 Guards: `tests/test_load_zoning.py::test_ratio_set_aside_note_states_the_live_threshold`,
@@ -497,12 +502,12 @@ P2 is *"Brighter costs more per acre; colour is linear. Grey = set-aside land."*
 | legend | label `Floor area the zoning permits`; classes `Up to 1.5× the lot` · `Up to 2×` · `Up to 2.5×` · `Up to 3.5×` · `Up to 5×` · `Over 5×` · `Limit not known` |
 | tooltip | `Permitted floor area {x}× the lot (FAR {x.xx})`; when `far_est_frac` > 0, muted `Estimated for {p}% of it: small-scale zones set no FAR limit, so site coverage × storeys stands in`; `Built {x}× the lot (FAR {x.xx})` |
 
-**BRB1 — Development → Room to build** (status: **blurb, legend label and the tooltip's main line locked — Peter, 2026-12-03, S278: "yeah this is all fine for now"; title, the "Not known" grey row, the button label and its place after Permitted floor area: Peter, 2026-12-04, S281, from renders of the full build at 1280 and 360 px, both themes, with a hovered tooltip and the 600 m band; the tooltip's estimate and grey-cell lines are still PROPOSED (shown in that render, not asked)**; full build only, so `verify-height.js` checks the shape and the 400-character budget, at no band and at 800 m with future ticked). Same internal view as BH1/BF1 (`state.scale = "room"`), so P3 is BH1's P3 verbatim. 286 characters with no band, 352 at 800 m with a five-digit count. No "Grey =" sentence: the locked text has none, and the legend's grey row and the tooltip say why a cell is grey.
+**BRB1 — Development → Room to build** (status: **blurb, legend label and the tooltip's main line locked — Peter, 2026-12-03, S278: "yeah this is all fine for now"; title, the "Not known" grey row, the button label and its place after Permitted floor area: Peter, 2026-12-04, S281, from renders of the full build at 1280 and 360 px, both themes, with a hovered tooltip and the 600 m band; the tooltip's estimate and grey-cell lines are still PROPOSED (shown in that render, not asked)**; full build only, so `verify-height.js` checks the shape and the 400-character budget, at no band and at 800 m with future ticked). Same internal view as BH1/BF1 (`state.scale = "room"`), so P3 is BH1's P3 verbatim. 286 characters with no band, 352 at 800 m with a five-digit count (40 more since 2026-12-30). No "Grey =" sentence: the locked text has none, and the legend's grey row and the tooltip say why a cell is grey.
 
 | part | text |
 |---|---|
 | P1 | `Each 100 m cell's built floor area as a **share of what its zoning permits**. A low share means more room to build.` |
-| P2 | `In small-scale residential zones the permitted figure is our estimate from site coverage and storeys; setbacks usually allow less, so the room shown is the most it could be.` |
+| P2 | `In small-scale residential zones the permitted figure is our estimate from site coverage and storeys; citywide, most cells rest wholly on it. Setbacks usually allow less, so the room shown is the most it could be.` (the "citywide" clause: Peter, 2026-12-30, S333, T-141; 88% of coloured cells and 62% of all cells. Near stations it can be under half, so "citywide" stays) |
 | P3 (band on) | as BH1 |
 | title | `Edmonton: Floor Area Built vs Permitted` |
 | button | `Room to build` |

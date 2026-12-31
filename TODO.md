@@ -31,7 +31,7 @@ tools/todo_ids.py --next` gives the next free one. Sub-steps are cited as
 
 ### Release order (from the 2026-12-30 triage, `docs/FINDINGS_backlog_triage.md` §3)
 
-T-133 · T-1 · T-5 · T-6 · T-138 · T-76 · T-150 · T-8 · T-46 · T-3 · T-122 (a) · T-25 · T-131.
+T-133 · T-1 · T-5 · T-6 · T-76 · T-150 · T-8 · T-46 · T-3 · T-122 (a) · T-25 · T-131.
 Everything else is later. T-145 is dated, not ranked.
 
 - [ ] **T-145. Roll the activity windows forward once 2026 is over.** `docs/RUNBOOK.md` §1 step 4:
@@ -817,18 +817,6 @@ One small tools/tests PR, Peter merges. Neither touches a published number.
   go from 300 to about 403 of 550. CMU, HA and CCA also need a street boundary.
   (b) Check `zoningbylaw.edmonton.ca/amendments` for a new bylaw and file an issue;
   nothing looks today. Evidence: `docs/FINDINGS_permitted_scale.md` F2, F6.
-- [ ] **T-141. Permitted-scale wording (web session).** ✅ The first two are done
-  (2026-12-30: BH1, BF1); only Peter's call is left. The height blurb named Direct
-  Control and special areas as the grey; they are 18% of it (F1). No lens said the
-  Mixed Use FAR leaves homes out at 10% inclusive units (F5). Peter's call: should
-  Room to build say how much of it is estimate (F3, F4)? Same findings doc; copy
-  rows BH1, BF1, BRB1.
-- [ ] **T-138. Two app sentences from the public cold read (web session).** (a) ✅ The
-  "Since 2019" button title said a seventh of neighbourhoods changed direction; it
-  is about a tenth now (35 of 360), and the figure is dropped (2026-12-24). (b) Peter's
-  call: the Ratio note "too low for comparison" is false for MILL WOODS PARK
-  ($11,631 per acre), true for the other 47 grey neighbourhoods (copy row F5).
-  Evidence: `docs/FINDINGS_public_build_cold_read.md` findings 1 and 7.
 - [ ] **T-136. Neighbourhood `far` counts buildings with no recorded floor area
   as unbuilt** (ASSUMPTIONS B12, found by T-132). 29 of the 355 neighbourhoods
   Infill scores have over half their lot land in that state, all of them
@@ -2147,6 +2135,8 @@ archive"*) is not, and this span is 2,533 lines.
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
 
+- [x] **T-141. Permitted-scale wording (web session).** — DONE 2026-12-30 · `docs/TODO_archive.md`
+- [x] **T-138. Two app sentences from the public cold read (web session).** — 2026-12-30 · `docs/TODO_archive.md`
 - [x] **T-137. Check the July 2026 Downtown figures** — CLOSED 2026-12-31 · `docs/TODO_archive.md`
 
 - [x] **T-18. Does not block: close "50 or 25 years" as keep 50.** — CLOSED 2026-12-30 · `docs/TODO_archive.md`

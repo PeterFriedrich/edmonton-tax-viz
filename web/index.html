@@ -1606,8 +1606,8 @@
       const lead = `Each ${CELL.cellGlass} cell's built floor area as a **share of what its ` +
         "zoning permits**. A low share means more room to build.";
       const read = "In small-scale residential zones the permitted figure is our estimate " +
-        "from site coverage and storeys; setbacks usually allow less, so the room " +
-        "shown is the most it could be.";
+        "from site coverage and storeys; citywide, most cells rest wholly on it. " +
+        "Setbacks usually allow less, so the room shown is the most it could be.";
       if (!(gridData && amenityActive())) return lead + "\n\n" + read;
       return lead + "\n\n" + read + "\n\nShowing " + (lrtFuture() ? "" : "the ") +
         heightCells().length.toLocaleString() + " cells within " + amenityWhichPhrase() + " by road.";
@@ -6280,8 +6280,8 @@
     // from Services on 2026-09-24 (Peter). It follows the ratio's DENOMINATOR the
     // way the Services panel follows the colour driver.
     const SET_ASIDE_RATIO_NOTE = "Predominantly river valley, parks and undeveloped "
-      + "land (90% or more of its area). The resulting city tax is too "
-      + "low for comparison.";
+      + "land (90% or more of its area), so costs are not shown as a "
+      + "share of its city tax.";
     function renderRatioCost(p) {
       const rev = p.revenue_per_acre;
       const driver = state.ratioDenom;

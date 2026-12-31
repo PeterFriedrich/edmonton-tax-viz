@@ -412,7 +412,7 @@ were the audits' own errors, and 10 audits started from a false premise.
 | 12-24 S322 | Reports index dates and check counts lag all five evidence pages | claim | yes | scoped | fixed 2026-12-25 (T-139) |
 | 12-24 S322 | Evidence pages say nothing re-runs them on a schedule; a monthly recheck has since 2026-09-21 | claim | yes | scoped | fixed 2026-12-25 (T-139) |
 | 12-24 S322 | `02_methods` §7 omits permits and the historical roll from its sources and names two of the four weekly pages | claim | yes | scoped | fixed 2026-12-25 (T-139) |
-| 12-24 S322 | Ratio panel says grey land's tax is "too low for comparison"; false for MILL WOODS PARK ($11,631 per acre), true for the other 47 | claim | yes | scoped | open (T-138) |
+| 12-24 S322 | Ratio panel says grey land's tax is "too low for comparison"; false for MILL WOODS PARK ($11,631 per acre), true for the other 47 | claim | yes | scoped | fixed 2026-12-30 (T-138) |
 | 12-24 S322 | Exemption page's prose says 95.5%, its own table 96.7% | claim | yes | scoped | fixed 2026-12-25 (T-139) |
 | 12-24 S322 | Permit page's "retired id + live id = rename" rule misreads `CHAPPELLE AREA, HERITAGE VALLEY AREA` | claim | yes | scoped | fixed 2026-12-25 (T-139) |
 | 12-24 S322 | Audit's own instrument: 16 comparison misses were wrong expected formats; two blurbs captured stale because the harness wrote `state` directly; the 2,448 error drafted as new was T-137 | audit-error | no | scoped | fixed |
