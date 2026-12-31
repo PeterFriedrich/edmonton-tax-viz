@@ -501,9 +501,13 @@ audit's findings are claims to reproduce, not a task list.**
     median $3,488/m), roads alone are 0.78× / 0.86× the $1,900/m; with all
     concrete, 1.27× / 1.41×. The sign turns on how much of the concrete is curb,
     which no source states. The split is program-wide, not rebuild-only, so it
-    doesn't show $50 is too high either; the rate stays. **PETER'S CALL:** reword
-    `REPORT_CLAIMS.md` R10 and `roads_lifecycle_rate.py` §8, which both conclude
-    "floor" from the budgets. Evidence, outside the repo:
+    doesn't show $50 is too high either; the rate stays. **Peter agreed the
+    rewording 2026-12-31:** `REPORT_CLAIMS.md` R10 now, by the report session.
+    Held until the industry-source round is in, so each is edited once:
+    `roads_lifecycle_rate.py` §8 and its `.ipynb`, `SPEC_cost_gaps.md` §3.1,
+    `FINDINGS_road_life_crossread.md` and `FINDINGS_roadway_implied_life.md`
+    (the 1.66× lines), and the `floor` note in `data/city_unit_costs.json`.
+    Evidence, outside the repo:
     `/home/opc/research/edmonton-tax-viz/road_cost/road_prices_eval_2026-12-31.md`.
 
 - [ ] **T-34. PETER'S CALL — road-per-dwelling is a good DIAGNOSTIC and a bad MAP.**
